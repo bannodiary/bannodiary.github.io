@@ -20053,9 +20053,9 @@ cr.behaviors.Sin = function(runtime)
 cr.getObjectRefTable = function () { return [
 	cr.plugins_.AJAX,
 	cr.plugins_.Mouse,
+	cr.plugins_.Touch,
 	cr.plugins_.Sprite,
 	cr.plugins_.SpriteFontPlus,
-	cr.plugins_.Touch,
 	cr.plugins_.TextBox,
 	cr.behaviors.Fade,
 	cr.behaviors.Sin,
