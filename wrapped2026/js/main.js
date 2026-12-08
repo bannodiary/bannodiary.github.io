@@ -64,11 +64,11 @@ $('#pickBack').addEventListener('click', () => show(film ? 'gate' : 'land'));
 function genericFilm(d) { return { nickname: $('#nick').value.trim() || 'คุณ', card: { design_id: d.id, printed: d.printed }, generic: true }; }
 
 // ── player ─────────────────────────────────────
-function start(f) {
+function start(f, at) {
   film = f; list = SCENES.filter(s => { try { return s.when(f); } catch { return false; } });
   Sound.unlock(); show('player'); idx = -1;
   $('#bars').innerHTML = list.map(() => '<b><i></i></b>').join('');
-  go(0);
+  go(Math.max(0, list.findIndex(s => s.id === at)));
 }
 const api = {
   sky, sound: Sound,
@@ -162,6 +162,43 @@ async function shareCard(f) {
   x.font = '500 30px Outfit, sans-serif'; x.fillStyle = '#3b3780'; x.fillText('bannodiary.github.io/wrapped2026', W / 2, 1830);
   return c.toDataURL('image/jpeg', 0.9);
 }
+
+// ── test menu (open with ?test) ────────────────
+const TESTS = [
+  ['demo-regular', 'เพื่อนประจำ', 'ติด Top 3 · มีปี 2025 เทียบ · รางวัล Banno Award · ภาพความทรงจำ · การ์ด'],
+  ['demo-new', 'เพื่อนใหม่ปีนี้', 'ซีซันแรก · Rookie · ไม่มีภาพความทรงจำ'],
+  ['demo-reunion', 'กลับมาเจอกัน', 'ห่างกันไป 540 วัน · The Comeback'],
+  ['demo-memorial', 'Memorial', 'ซ่อนซีนอันดับและ Dump · ไม่มีการ์ด'],
+  ['demo-quiet', 'ปีนี้ไม่ได้เจอกัน', '0 เฟรม · ข้ามซีน Dump · การ์ด Golden Glory'],
+];
+function testMenu() {
+  const box = document.createElement('div'); box.className = 'testmenu'; box.id = 'testmenu';
+  box.innerHTML = `<button class="tm-toggle" aria-expanded="false">TEST</button>
+  <div class="tm-panel" hidden>
+    <p class="tm-h">ทดสอบแต่ละแบบ <small>ข้อมูลสมมติจาก films/demo-*</small></p>
+    <label class="tm-row">เริ่มที่ซีน <select id="tmScene"><option value="">ซีนแรก</option>${SCENES.map(s => `<option value="${s.id}">${s.id} · ${CHAPTERS[s.ch]}</option>`).join('')}</select></label>
+    <div class="tm-list">${TESTS.map(([id, t, d]) => `<div class="tm-item"><button class="tm-play" data-film="${id}"><b>${t}</b><span>${d}</span></button><a class="tm-gate" href="?c=${id}&test" title="เปิดผ่านหน้าสแกนการ์ด">ผ่านหน้าสแกน</a></div>`).join('')}</div>
+    <p class="tm-h">ไม่มีลิงก์ส่วนตัว · เลือกลายการ์ด</p>
+    <div class="tm-designs">${DESIGNS.map(d => `<button class="tm-d" data-design="${d.id}" title="${esc(d.name)}"><img src="${d.image}" alt="${esc(d.name)}"></button>`).join('')}</div>
+    <p class="tm-h">ข้ามไปหน้าจอ</p>
+    <div class="tm-screens"><button data-screen="land">หน้าแรก</button><button data-screen="pick">เลือกลาย</button><a href="./?test">รีเซ็ต</a></div>
+  </div>`;
+  document.body.appendChild(box);
+  const panel = box.querySelector('.tm-panel'), tog = box.querySelector('.tm-toggle');
+  const setOpen = (o) => { panel.hidden = !o; tog.setAttribute('aria-expanded', o); };
+  tog.addEventListener('click', (e) => { e.stopPropagation(); setOpen(panel.hidden); });
+  box.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const at = $('#tmScene').value, b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.film) {
+      try { const f = await fetch(`films/${b.dataset.film}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); setOpen(false); start(f, at); }
+      catch { b.querySelector('span').textContent = 'ไม่พบไฟล์ films/' + b.dataset.film + '.json'; }
+    } else if (b.dataset.design) { setOpen(false); start(genericFilm(DESIGNS.find(d => d.id === b.dataset.design)), at); }
+    else if (b.dataset.screen) { setOpen(false); if (b.dataset.screen === 'pick') renderPick(DESIGNS); show(b.dataset.screen); sky.theme('gateway'); }
+  });
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => box.addEventListener(ev, (e) => e.stopPropagation()));
+}
+if (params.has('test')) testMenu();
 
 boot();
 }

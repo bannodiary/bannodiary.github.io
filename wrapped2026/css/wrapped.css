@@ -288,3 +288,21 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 @media (max-height:680px){.scene{padding-top:76px;gap:6px}.huge{font-size:60px}.gate{top:9%;width:180px}}
+
+/* test menu (?test) */
+.testmenu{position:fixed;z-index:30;left:10px;bottom:max(10px,env(safe-area-inset-bottom));font:14px/1.4 "IBM Plex Sans Thai",sans-serif;color:#fff}
+.tm-toggle{min-height:36px;padding:0 14px;border-radius:999px;background:#ff5d8f;color:#fff;font:700 12px Outfit,sans-serif;letter-spacing:.08em;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.tm-panel{position:absolute;left:0;bottom:46px;width:min(92vw,380px);max-height:78vh;overflow:auto;padding:14px;border-radius:18px;background:rgba(14,12,44,.96);box-shadow:0 0 0 1px rgba(255,255,255,.15),0 20px 50px rgba(0,0,0,.6);backdrop-filter:blur(10px)}
+.tm-panel[hidden]{display:none}
+.tm-h{font-weight:600;margin:10px 0 6px}.tm-h:first-child{margin-top:0}.tm-h small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+.tm-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+.tm-row select{flex:1;min-height:36px;border-radius:10px;background:#221e5c;color:#fff;border:1px solid rgba(255,255,255,.25);font:13px "IBM Plex Sans Thai",sans-serif}
+.tm-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.tm-item{display:flex;gap:6px;align-items:stretch}
+.tm-play{flex:1;text-align:start;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;flex-direction:column}
+.tm-play:hover{background:rgba(255,255,255,.16)}
+.tm-play span{font-size:12px;color:var(--soft)}
+.tm-gate{display:grid;place-items:center;padding:0 10px;border-radius:12px;font-size:12px;color:var(--soft);background:rgba(255,255,255,.04);text-decoration:none;text-align:center;width:72px}
+.tm-designs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.tm-d{aspect-ratio:1;border-radius:10px;background:#fff;padding:2px}.tm-d img{width:100%;height:100%;object-fit:contain}
+.tm-screens{display:flex;gap:6px}.tm-screens>*{flex:1;min-height:36px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:13px}
