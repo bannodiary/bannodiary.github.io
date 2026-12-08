@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Banno Wrapped 2026 — build per-friend films from private CSVs.
+
+  python tools/build_wrapped.py                       # private/ -> films/<access_token>.json
+  python tools/build_wrapped.py --src tools/demo --prefix demo-   # demo films (fictional)
+  python tools/build_wrapped.py import-lifeline "D:/Self System/Lifeline/data"
+        # seeds private/people.csv + private/dump_appearances.csv from Lifeline (never overwrites)
+
+Private CSVs live in wrapped2026/private/ (gitignored). Only the minimal per-person JSON
+is written to films/, and only for rows with publish=yes. Memorial rows also need
+publish=yes plus story_mode=memorial; the player then skips the ranking scenes.
+"""
+import csv, json, sys, secrets, argparse
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+YEAR, PREV = 2026, 2025
+CELLS_DEFAULT = 24
+ACH_ORDER = ['reigning_champion', 'new_champion', 'rising_star', 'record_breaker', 'consistent', 'rookie',
+             'comeback', 'the_og', 'anniversary', 'multiverse', 'rare_cameo', 'unexpected']
+
+
+def read(src, name):
+    p = src / name
+    if not p.exists():
+        return []
+    with p.open(encoding='utf-8-sig', newline='') as fh:
+        return [{k.strip(): (v or '').strip() for k, v in r.items() if k} for r in csv.DictReader(fh)]
+
+
+def yes(v): return str(v).lower() in ('1', 'yes', 'y', 'true')
+def toint(v):
+    try: return int(float(v))
+    except (TypeError, ValueError): return None
+def tofloat(v):
+    try: return float(v)
+    except (TypeError, ValueError): return None
+
+
+def rank_table(counts):
+    """Competition ranking: ties share a rank, next rank skips (1,2,2,4)."""
+    order = sorted(counts.items(), key=lambda kv: -kv[1])
+    ranks, prev, r = {}, None, 0
+    for i, (pid, n) in enumerate(order, 1):
+        if n != prev: r, prev = i, n
+        ranks[pid] = r
+    return ranks
+
+
+def dump_year(src, year):
+    """slots per person (distinct cells), total cells, images per person."""
+    months = {r['month']: r for r in read(src, 'dump_months.csv') if r.get('month', '').startswith(str(year))}
+    cells = defaultdict(set); images = defaultdict(list); seen_months = set()
+    for r in read(src, 'dump_appearances.csv'):
+        m = r.get('month', '')
+        if not m.startswith(str(year)) or not r.get('person_id'): continue
+        seen_months.add(m)
+        cells[r['person_id']].add((m, r.get('cell', '')))
+        img = r.get('image') or months.get(m, {}).get('image')
+        if img and img not in images[r['person_id']]: images[r['person_id']].append(img)
+    all_months = set(months) | seen_months
+    total = sum(toint(months.get(m, {}).get('cells')) or CELLS_DEFAULT for m in all_months)
+    slots = {pid: len(c) for pid, c in cells.items()}
+    return slots, total, images
+
+
+def build(src, out, prefix):
+    people = read(src, 'people.csv')
+    slots, total, images = dump_year(src, YEAR)
+    pslots, ptotal, _ = dump_year(src, PREV)
+    prev_rows = {r['person_id']: r for r in read(src, 'prev_stats.csv')}  # manual 2025 numbers if no raw data
+    for pid, r in prev_rows.items():
+        if pid not in pslots and toint(r.get('slots')) is not None: pslots[pid] = toint(r['slots'])
+    ranks, pranks = rank_table(slots), rank_table(pslots)
+    for pid, r in prev_rows.items():
+        if toint(r.get('rank')): pranks[pid] = toint(r['rank'])
+    ptotal = ptotal or toint((next(iter(prev_rows.values()), {}) or {}).get('total_slots')) or 0
+
+    mems = defaultdict(list)
+    for r in read(src, 'memories.csv'):
+        if r.get('date', '').startswith(str(YEAR)): mems[r['person_id']].append(r)
+    cards = [r for r in read(src, 'collectibles.csv')]
+    this_year = sorted([c for c in cards if c.get('year') == str(YEAR)], key=lambda c: (c.get('received_date') or '9', c.get('serial', '')))
+    collector_no = {c['person_id']: i for i, c in enumerate(this_year, 1)}
+    design_count = Counter(c.get('design_id') for c in this_year)
+    history = defaultdict(list)
+    for c in cards: history[c['person_id']].append(int(c['year']))
+    manual_ach = defaultdict(list)
+    for r in read(src, 'achievements.csv'):
+        if r.get('year', str(YEAR)) == str(YEAR): manual_ach[r['person_id']].append(r)
+    designs_printed = {}
+    for r in read(src, 'designs.csv'): designs_printed[r['design_id']] = toint(r.get('printed'))
+
+    new_ids = [p['person_id'] for p in people if p.get('story_type') == 'new']
+    rookie = max(new_ids, key=lambda i: slots.get(i, 0), default=None)
+    if rookie and not slots.get(rookie): rookie = None
+
+    out.mkdir(parents=True, exist_ok=True)
+    written, skipped = [], []
+    for p in people:
+        pid = p['person_id']
+        if not yes(p.get('publish')):
+            skipped.append(pid); continue
+        card = next((c for c in this_year if c['person_id'] == pid), None)
+        token = (card or {}).get('access_token') or p.get('access_token')
+        if not token:
+            skipped.append(f'{pid} (no access_token)'); continue
+        memorial = p.get('story_mode') == 'memorial' or p.get('status') == 'memorial'
+        y0 = toint(p.get('first_met_year'))
+        f = {'nickname': p.get('nickname') or pid, 'story_type': p.get('story_type') or None}
+        if memorial: f['mode'] = 'memorial'
+        if y0: f['first_met_year'] = y0; f['friendship_years'] = YEAR - y0
+        if p.get('origin'): f['origin'] = {'name': p['origin'], 'color': p.get('origin_color') or None}
+        if p.get('first_photo'): f['first_photo'] = p['first_photo']
+        if toint(p.get('reunion_gap_days')): f['reunion_gap_days'] = toint(p['reunion_gap_days'])
+        if p.get('message'): f['message'] = p['message']
+
+        s = slots.get(pid, 0)
+        if total and not memorial:
+            f['dump'] = {'total_slots': total, 'slots': s, 'airtime': round(s / total * 100, 1),
+                         'rank': ranks.get(pid), 'total_people': len(slots), 'images': images.get(pid, [])[:8]}
+            ps = pslots.get(pid)
+            pr = prev_rows.get(pid, {})
+            if ps is not None or pid in prev_rows:
+                pa = tofloat(pr.get('airtime')) if pr.get('airtime') else (round(ps / ptotal * 100, 1) if ps and ptotal else None)
+                f['prev'] = {'slots': ps or 0, 'airtime': pa, 'rank': pranks.get(pid)}
+
+        # achievements: manual (Banno Award) first, then computed
+        ach = [({'title': a['title'], 'desc': a.get('desc', ''), 'kind': a.get('kind') or 'gold'} if a.get('title') else a.get('achievement_id'))
+               for a in manual_ach.get(pid, [])]
+        r, pr_ = ranks.get(pid), pranks.get(pid)
+        auto = set()
+        if not memorial and s:
+            if r == 1 and pr_ == 1: auto.add('reigning_champion')
+            elif r == 1: auto.add('new_champion')
+            if r and pr_ and pr_ - r >= 5: auto.add('rising_star')
+            if r and pr_ and r <= 10 and pr_ <= 10: auto.add('consistent')
+            if pid in pslots and s > pslots[pid]: auto.add('record_breaker')
+            if pid == rookie: auto.add('rookie')
+            if s == 1: auto.add('rare_cameo')
+        fy = f.get('friendship_years')
+        if fy and fy >= 5: auto.add('the_og')
+        if fy in (5, 10, 15, 20): auto.add('anniversary')
+        if p.get('story_type') == 'reunion' and (toint(p.get('reunion_gap_days')) or 0) >= 365: auto.add('comeback')
+        if p.get('story_type') == 'unexpected': auto.add('unexpected')
+        if len([u for u in p.get('universes', '').split('|') if u]) >= 2: auto.add('multiverse')
+        ach += [a for a in ACH_ORDER if a in auto and a not in ach]
+        if ach: f['achievements'] = ach[:3]
+
+        m = mems.get(pid, [])
+        if m:
+            months = Counter(x['date'][:7] for x in m)
+            f['memories'] = {'photo_count': len(m), 'event_count': len({x.get('event') for x in m if x.get('event')}) or None,
+                             'top_month': months.most_common(1)[0][0],
+                             'photos': [{'src': x.get('src'), 'caption': x.get('caption'), 'date': x['date']}
+                                        for x in sorted(m, key=lambda x: (x.get('highlight') != 'yes', x['date']))[:6]]}
+            f['highlights'] = [{'src': x.get('src'), 'caption': x.get('caption')} for x in m if x.get('highlight') == 'yes'][:6]
+        if p.get('then_src') and p.get('now_src'):
+            f['then_now'] = {'then': {'src': p['then_src'], 'label': p.get('then_label')}, 'now': {'src': p['now_src'], 'label': p.get('now_label')}}
+        if card:
+            d = card.get('design_id')
+            f['card'] = {'design_id': d, 'serial': card.get('serial') or None, 'received_date': card.get('received_date') or None,
+                         'collector_number': collector_no.get(pid), 'total_collectors': len(this_year),
+                         'same_design': design_count[d] - 1, 'printed': designs_printed.get(d),
+                         'history': sorted(set(history[pid]))}
+        f = prune(f)
+        (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
+        written.append(f'{prefix}{token}.json ← {pid}')
+    print(f'{len(written)} film(s) written to {out}')
+    for w in written: print('  ', w)
+    if skipped: print('skipped (publish≠yes or no token):', ', '.join(skipped))
+
+
+def prune(o):
+    if isinstance(o, dict): return {k: prune(v) for k, v in o.items() if v not in (None, '', [], {})}
+    if isinstance(o, list): return [prune(v) for v in o]
+    return o
+
+
+def import_lifeline(lifeline, dst):
+    lifeline, dst = Path(lifeline), dst
+    dst.mkdir(parents=True, exist_ok=True)
+    pp = dst / 'people.csv'
+    if not pp.exists():
+        rows = read(lifeline, 'people.csv')
+        with pp.open('w', encoding='utf-8-sig', newline='') as fh:
+            w = csv.writer(fh)
+            w.writerow(HEADERS['people.csv'])
+            for r in rows:
+                if r.get('role') == 'self' or yes(r.get('hidden')): continue
+                tags = [t for t in r.get('tags', '').split('|') if t]
+                w.writerow([r['id'], r.get('name'), (r.get('met') or '')[:4], tags[0] if tags else '', '', '', '', '', '',
+                            'memorial' if r.get('died') else 'active', 'memorial' if r.get('died') else 'normal', 'no',
+                            '', '|'.join(tags), '', '', '', '', ''])
+        print('wrote', pp)
+    else:
+        print('kept existing', pp)
+    ap = dst / 'dump_appearances.csv'
+    if not ap.exists():
+        with ap.open('w', encoding='utf-8-sig', newline='') as fh:
+            w = csv.writer(fh); w.writerow(HEADERS['dump_appearances.csv'])
+            for d in read(lifeline, 'dumps.csv'):
+                for cell in filter(None, d.get('cells', '').split('|')):
+                    idx, _, pid = cell.partition(':')
+                    if pid and pid != 'me': w.writerow([d['month'], idx, pid, ''])
+        print('wrote', ap)
+    else:
+        print('kept existing', ap)
+    print('next: fill story_type, publish, access_token (see tools/templates) — tokens:', secrets.token_urlsafe(9))
+
+
+HEADERS = {
+    'people.csv': ['person_id', 'nickname', 'first_met_year', 'origin', 'origin_color', 'story_type', 'reunion_gap_days', 'message',
+                   'first_photo', 'status', 'story_mode', 'publish', 'access_token', 'universes', 'then_src', 'then_label', 'now_src', 'now_label', 'note_private'],
+    'dump_months.csv': ['month', 'cells', 'image'],
+    'dump_appearances.csv': ['month', 'cell', 'person_id', 'image'],
+    'prev_stats.csv': ['person_id', 'slots', 'airtime', 'rank', 'total_slots'],
+    'memories.csv': ['person_id', 'date', 'event', 'src', 'caption', 'highlight'],
+    'collectibles.csv': ['person_id', 'year', 'design_id', 'serial', 'received_date', 'access_token'],
+    'achievements.csv': ['person_id', 'year', 'achievement_id', 'title', 'desc', 'kind'],
+    'designs.csv': ['design_id', 'printed'],
+}
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    if len(sys.argv) > 1 and sys.argv[1] == 'import-lifeline':
+        import_lifeline(sys.argv[2] if len(sys.argv) > 2 else r'D:\Self System\Lifeline\data', ROOT / 'private')
+        sys.exit()
+    if len(sys.argv) > 1 and sys.argv[1] == 'templates':
+        t = ROOT / 'tools' / 'templates'; t.mkdir(parents=True, exist_ok=True)
+        for n, h in HEADERS.items():
+            with (t / n).open('w', encoding='utf-8-sig', newline='') as fh: csv.writer(fh).writerow(h)
+        print('templates →', t); sys.exit()
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--src', default=str(ROOT / 'private'))
+    ap.add_argument('--out', default=str(ROOT / 'films'))
+    ap.add_argument('--prefix', default='')
+    a = ap.parse_args()
+    build(Path(a.src), Path(a.out), a.prefix)

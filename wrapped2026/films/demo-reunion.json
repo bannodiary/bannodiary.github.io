@@ -1,0 +1,52 @@
+{
+ "nickname": "ต้น (ตัวอย่าง)",
+ "story_type": "reunion",
+ "first_met_year": 2016,
+ "friendship_years": 10,
+ "origin": {
+  "name": "Old Town",
+  "color": "#c9b8ff"
+ },
+ "reunion_gap_days": 540,
+ "message": "ในที่สุดก็ได้เจอกันอีกครั้ง",
+ "dump": {
+  "total_slots": 288,
+  "slots": 4,
+  "airtime": 1.4,
+  "rank": 5,
+  "total_people": 6
+ },
+ "achievements": [
+  "comeback",
+  "the_og",
+  "anniversary"
+ ],
+ "memories": {
+  "photo_count": 1,
+  "event_count": 1,
+  "top_month": "2026-09",
+  "photos": [
+   {
+    "caption": "วันที่ได้เจอกันอีกครั้ง",
+    "date": "2026-09-02"
+   }
+  ]
+ },
+ "highlights": [
+  {
+   "caption": "วันที่ได้เจอกันอีกครั้ง"
+  }
+ ],
+ "card": {
+  "design_id": "ywc-grin",
+  "serial": "YG-02/05",
+  "received_date": "2026-12-02",
+  "collector_number": 3,
+  "total_collectors": 5,
+  "same_design": 0,
+  "printed": 5,
+  "history": [
+   2026
+  ]
+ }
+}

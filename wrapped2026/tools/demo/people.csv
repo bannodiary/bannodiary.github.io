@@ -1,0 +1,9 @@
+person_id,nickname,first_met_year,origin,origin_color,story_type,reunion_gap_days,message,first_photo,status,story_mode,publish,access_token,universes,then_src,then_label,now_src,now_label,note_private
+p1,มิ้นท์ (ตัวอย่าง),2019,Studio Night,#9ff0ff,long_time,,ขอบคุณที่อยู่ด้วยกันทุกซีซันนะ,,active,normal,yes,regular,Studio|Campus,,2019,,2026,
+p2,ฟ้า (ตัวอย่าง),2026,Workshop,#ffd873,new,,ดีใจที่ได้รู้จักปีนี้!,,active,normal,yes,new,Workshop,,,,,
+p3,ต้น (ตัวอย่าง),2016,Old Town,#c9b8ff,reunion,540,ในที่สุดก็ได้เจอกันอีกครั้ง,,active,normal,yes,reunion,Old Town|Campus,,,,,
+p4,ดาว (ตัวอย่าง),2012,Old Town,#f6b9e8,long_time,,คิดถึงเสมอ,,memorial,memorial,yes,memorial,Old Town,,,,,
+p5,เพื่อน A,2020,,,regular,,,,active,normal,no,,,,,,,
+p6,เพื่อน B,2021,,,regular,,,,active,normal,no,,,,,,,
+p7,เพื่อน C,2024,,,regular,,,,active,normal,no,,,,,,,
+p8,เพื่อน D,2023,,,no_encounter,,,,active,normal,yes,quiet,,,,,,

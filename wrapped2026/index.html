@@ -2,156 +2,82 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Banno's Diary Wrapped 2026</title>
-<meta name="claude:search" content="A year-end wrapped experience for a set of collectible character stickers. Visitors photograph their sticker, the page recognises which of eleven designs it is, then plays a tap-through story with the design's personality, rarity, playful stats and a shareable summary card. Looks like a night sky with mint clouds and gold sparkles; similar to a music-year recap story.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: playful year-end gift from a friend, warm and a bit cheeky
-   IDEA: the sticker's own world — a night sky ride on mint clouds, told as a tap-through story
-   PICTURE: the friend's own sticker, large, floating with gold sparkles
-   COLOUR+TYPE: deep teal night, mint cloud, star gold; Mitr (rounded like the sticker lettering) + Sarabun
-   LAYOUT: phone-first single column; stories fill the screen, desktop shows a centred phone-sized stage */
-:root{color-scheme:light dark;--night:#0d3440;--deep:#082630;--mint:#bfe8e0;--cloud:#e9f8f4;--gold:#f2c14e;--ink:#f4fbf9;--muted:#a9cfc8;--accent:var(--gold)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3,.big{font-family:Mitr,Sarabun,system-ui,sans-serif;font-weight:500;line-height:1.1;text-wrap:balance;margin:0}
-button,.btn{font:500 17px/1 Mitr,Sarabun,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;color:#0b2a31;background:var(--gold);display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
-button.ghost,.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px rgba(191,232,224,.45)}
-button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
-input[type=text]{font:16px Sarabun,sans-serif;min-height:48px;width:100%;padding:0 18px;border-radius:14px;border:2px solid rgba(191,232,224,.35);background:rgba(255,255,255,.06);color:var(--ink)}
-input[type=text]::placeholder{color:var(--muted)}
-.sky{position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 70% at 50% 0%,#185566 0%,var(--night) 45%,var(--deep) 100%)}
-.sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.6}
-.clouds{position:fixed;left:-10%;right:-10%;bottom:-40px;height:180px;z-index:-1;opacity:.9}
-.screen{min-height:100dvh;display:none;flex-direction:column;align-items:center;padding:max(20px,env(safe-area-inset-top)) 20px 28px;max-width:520px;margin:0 auto}
-.screen.on{display:flex}
-/* home */
-.brand{font:500 14px Mitr,sans-serif;color:var(--muted);margin-top:8px}
-.hero{position:relative;width:min(78vw,330px);aspect-ratio:1/1.06;margin:14px 0 8px}
-.hero img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35));animation:float 5s ease-in-out infinite}
-.spark{position:absolute;width:34px;height:34px;color:var(--gold);animation:tw 2.4s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-10px) rotate(-1.5deg)}}
-@keyframes tw{50%{transform:scale(.55) rotate(20deg);opacity:.6}}
-.home h1{font-size:clamp(32px,9vw,44px);text-align:center}
-.home h1 span{display:block;font-size:.5em;color:var(--mint);margin-bottom:6px}
-.lead{color:var(--muted);text-align:center;max-width:34ch;margin:10px auto 18px}
-.actions{display:grid;gap:12px;width:100%;max-width:360px}
-.actions label.btn{width:100%}
-.namefield{width:100%;max-width:360px;margin-bottom:14px}
-.namefield span{display:block;font-size:14px;color:var(--muted);margin:0 0 6px 4px}
-.dex{width:100%;max-width:420px;margin-top:26px}
-.dex h3{font-size:17px;margin-bottom:10px;display:flex;justify-content:space-between}
-.dex h3 small{font:400 14px Sarabun,sans-serif;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.cell{aspect-ratio:1/1.06;border-radius:14px;background:rgba(191,232,224,.08);display:grid;place-items:center;padding:4px;border:0;min-height:0;cursor:pointer}
-.cell img{width:100%;height:100%;object-fit:contain}
-.cell.locked img{filter:brightness(0) invert(1);opacity:.14}
-.tip{font-size:14px;color:var(--muted);text-align:center;margin-top:14px}
-/* scan */
-.scanbox{position:relative;width:min(84vw,380px);aspect-ratio:3/4;border-radius:24px;overflow:hidden;margin-top:24px;background:#000}
-.scanbox img{width:100%;height:100%;object-fit:cover;opacity:.85}
-.scanbox::after{content:"";position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,rgba(242,193,78,.55),transparent);animation:scan 1.6s ease-in-out infinite alternate}
-@keyframes scan{from{top:-30%}to{top:100%}}
-.stage{font:500 20px Mitr,sans-serif;margin-top:22px;text-align:center;min-height:1.4em}
-.sub{color:var(--muted);text-align:center}
-/* pick */
-.pick h2{font-size:28px;text-align:center;margin:22px 0 6px}
-.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;width:100%;margin:18px 0}
-.cand{background:rgba(191,232,224,.1);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:center;font:400 14px Sarabun,sans-serif;color:var(--ink);height:auto;min-height:0}
-.cand img{width:100%;aspect-ratio:1/1.06;object-fit:contain}
-.cand.best{box-shadow:inset 0 0 0 3px var(--gold)}
-/* story */
-.story{position:fixed;inset:0;display:none;background:var(--deep);z-index:5;user-select:none}
-.story.on{display:block}
-.stage-wrap{position:absolute;inset:0;margin:0 auto;max-width:520px;overflow:hidden;background:radial-gradient(110% 60% at 50% 15%,color-mix(in srgb,var(--accent) 38%,var(--night)) 0%,var(--night) 55%,var(--deep) 100%)}
-.bars{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;z-index:3}
-.bars b{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
-.bars b.done{background:#fff}
-.close{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 14px);right:10px;z-index:4;width:44px;height:44px;min-height:0;padding:0;background:transparent;color:#fff;font-size:26px}
-.slide{position:absolute;inset:0;padding:84px 26px 40px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;opacity:0;pointer-events:none;transition:opacity .35s}
-.slide.on{opacity:1;pointer-events:auto}
-.slide .k{font:500 16px Mitr,sans-serif;color:var(--mint)}
-.slide h2{font-size:clamp(34px,9vw,48px)}
-.slide p{font-size:18px;max-width:30ch;margin:0;color:#dcefeb}
-.slide .card{width:min(72vw,300px);aspect-ratio:1/1.06;object-fit:contain;filter:drop-shadow(0 20px 34px rgba(0,0,0,.45))}
-.slide.on .card{animation:pop .9s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes pop{from{transform:scale(.3) rotate(-12deg);opacity:0}}
-.huge{font:600 clamp(72px,24vw,120px)/1 Mitr,sans-serif;color:var(--accent)}
-.meter{width:100%;max-width:340px;text-align:start}
-.meter div{display:flex;justify-content:space-between;font:500 16px Mitr,sans-serif;margin-top:12px}
-.meter s{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden;text-decoration:none}
-.meter s i{display:block;height:100%;border-radius:6px;background:var(--accent);width:0;transition:width 1.1s .2s cubic-bezier(.2,.9,.3,1)}
-.small{font-size:13px;color:var(--muted)}
-.final img.share{width:min(68vw,300px);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
-.final .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.hint{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;color:rgba(255,255,255,.55);z-index:2;pointer-events:none}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Banno's Diary · 2026 Wrapped</title>
+<meta name="description" content="The Film of Unexpected Adventures — สแกนการ์ดของคุณเพื่อเปิดม้วนฟิล์มแห่งปี 2026">
+<meta name="theme-color" content="#0a0a2c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Outfit:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/wrapped.css">
 </head>
-<body>
-<div class="sky" id="sky"></div>
-<svg class="clouds" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#bfe8e0" opacity=".16" d="M0 70q30-40 70-15 25-35 65-10 30-30 70 0 35-35 75-5 35-30 70 5 30-15 50 5v70H0z"/><path fill="#bfe8e0" opacity=".22" d="M0 95q40-30 80-5 30-25 70 0 40-30 80 0 35-25 80 0 40-20 90 5v25H0z"/></svg>
+<body data-ch="gateway">
+<canvas id="sky" aria-hidden="true"></canvas>
 
-<!-- HOME -->
-<section class="screen home on" id="home">
-  <div class="brand">Banno's Diary · Wrapped 2026</div>
-  <div class="hero">
-    <img id="heroImg" src="assets/gold-wink.webp" alt="สติกเกอร์ Banno ขยิบตา">
-    <svg class="spark" style="left:-4%;top:30%" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z"/></svg>
-    <svg class="spark" style="right:-2%;top:56%;animation-delay:.8s" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z"/></svg>
-  </div>
-  <h1><span>การ์ดปีนี้ของคุณคือ…</span>สแกนแล้วรู้เลย</h1>
-  <p class="lead">ถ่ายรูปสติกเกอร์ที่ได้จาก Banno แล้วดูว่าปี 2026 ของคุณเป็นแบบไหน</p>
-  <label class="namefield"><span>ชื่อเล่นของคุณ (ไม่ใส่ก็ได้)</span><input type="text" id="nick" maxlength="20" placeholder="เช่น มิว" autocomplete="nickname"></label>
-  <div class="actions">
-    <label class="btn" for="cam">ถ่ายรูปการ์ด</label>
-    <input id="cam" type="file" accept="image/*" capture="environment" hidden>
-    <label class="btn ghost" for="lib">เลือกรูปจากเครื่อง</label>
-    <input id="lib" type="file" accept="image/*" hidden>
-  </div>
-  <p class="tip">วางการ์ดบนพื้นเรียบ ถ่ายตรง ๆ ให้เห็นทั้งใบ แสงไม่สะท้อน</p>
-  <div class="dex">
-    <h3>สมุดสะสมลาย <small id="dexCount"></small></h3>
-    <div class="grid" id="dexGrid"></div>
-    <p class="tip">ลายที่สแกนแล้วจะปลดล็อก · แตะลายที่ปลดแล้วเพื่อดูอีกครั้ง</p>
+<!-- Landing (no personal link) -->
+<section class="screen land" id="land">
+  <div class="land-in">
+    <p class="eyebrow en">Banno's Diary · 2026 Wrapped</p>
+    <h1 class="en-h">The Film of<br>Unexpected Adventures</h1>
+    <p class="lead">สแกนโปสการ์ดของคุณ เพื่อเปิดม้วนฟิล์มแห่งปี 2026</p>
+    <p class="mini" id="landMsg"></p>
+    <label class="field"><span>ชื่อเล่นของคุณ</span><input id="nick" type="text" maxlength="20" placeholder="เช่น มิว" autocomplete="nickname"></label>
+    <label class="cta" for="cam">ถ่ายรูปการ์ด</label><input id="cam" type="file" accept="image/*" capture="environment" hidden>
+    <label class="cta ghost" for="lib">เลือกรูปจากเครื่อง</label><input id="lib" type="file" accept="image/*" hidden>
+    <p class="mini">วางการ์ดบนพื้นเรียบ ถ่ายตรง ๆ ให้เห็นทั้งใบ</p>
   </div>
 </section>
 
-<!-- SCANNING -->
+<!-- Gate (personal link) -->
+<section class="screen gate-screen" id="gate">
+  <div class="land-in">
+    <p class="eyebrow en">A film reel is waiting for</p>
+    <h1 class="th-h" id="gateName"></h1>
+    <p class="lead">สแกนโปสการ์ดของคุณเพื่อเปิดม้วนฟิล์ม</p>
+    <p class="mini warn" id="gateMsg"></p>
+    <label class="cta" for="gateCam">ถ่ายรูปการ์ด</label><input id="gateCam" type="file" accept="image/*" capture="environment" hidden>
+    <label class="cta ghost" for="gateLib">เลือกรูปจากเครื่อง</label><input id="gateLib" type="file" accept="image/*" hidden>
+    <button class="link" id="gateSkip">ไม่มีการ์ดอยู่ใกล้ตัว? เปิดดูเลย</button>
+  </div>
+</section>
+
+<!-- Scanning -->
 <section class="screen" id="scan">
-  <div class="scanbox"><img id="scanImg" alt="รูปที่ถ่าย"></div>
-  <div class="stage" id="stageText">กำลังหาการ์ด…</div>
-  <p class="sub" id="stageSub">ใช้เวลาไม่กี่วินาที</p>
-</section>
-
-<!-- PICK / CONFIRM -->
-<section class="screen pick" id="pick">
-  <h2 id="pickTitle">ใช่ลายนี้ไหม?</h2>
-  <p class="sub" id="pickSub">หน้าตาคล้ายกันมาก ช่วยยืนยันหน่อย</p>
-  <div class="cands" id="cands"></div>
-  <div class="actions">
-    <button class="ghost" id="showAll">ไม่ใช่ทั้งหมด ขอเลือกเอง</button>
-    <label class="btn ghost" for="cam">ถ่ายใหม่</label>
-    <button class="ghost" id="backHome">กลับหน้าแรก</button>
+  <div class="land-in">
+    <div class="scanbox"><img id="scanImg" alt="รูปการ์ด"></div>
+    <p class="th-h small" id="stageText">กำลังหาการ์ด…</p>
   </div>
 </section>
 
-<!-- STORY -->
-<div class="story" id="story" role="dialog" aria-label="Wrapped story">
-  <div class="stage-wrap" id="stageWrap">
+<!-- Pick design -->
+<section class="screen" id="pick">
+  <div class="land-in">
+    <h2 class="th-h">ใช่ลายไหนนะ?</h2>
+    <p class="mini">แตะลายที่ตรงกับการ์ดของคุณ</p>
+    <div class="cands" id="cands"></div>
+    <div class="row"><button class="cta ghost" id="pickAll">ดูทุกลาย</button><button class="cta ghost" id="pickBack">ถ่ายใหม่</button></div>
+  </div>
+</section>
+
+<!-- Player -->
+<section class="screen player" id="player">
+  <div class="hud">
     <div class="bars" id="bars"></div>
-    <button class="close" id="closeStory" aria-label="ปิด">✕</button>
-    <div id="slides"></div>
-    <div class="hint" id="hint">แตะขวาเพื่อไปต่อ · แตะซ้ายเพื่อย้อน</div>
+    <div class="hud-row"><span class="chapter en" id="chapter"></span>
+      <button class="icon" id="mute" aria-label="ปิดเสียง"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13"/><path class="m" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+      <button class="icon" id="exit" aria-label="ออก"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   </div>
-</div>
+  <div class="stage" id="stage"></div>
+  <p class="tap-hint">แตะขวาเพื่อไปต่อ · แตะซ้ายเพื่อย้อน · แตะระหว่างแอนิเมชันเพื่อข้าม</p>
+</section>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-body" id="modalBody"></div></div>
 
 <script src="js/designs.js"></script>
 <script src="js/recognizer.js"></script>
-<script src="js/app.js"></script>
+<script src="js/art.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

@@ -1,0 +1,90 @@
+{
+ "nickname": "มิ้นท์ (ตัวอย่าง)",
+ "story_type": "long_time",
+ "first_met_year": 2019,
+ "friendship_years": 7,
+ "origin": {
+  "name": "Studio Night",
+  "color": "#9ff0ff"
+ },
+ "message": "ขอบคุณที่อยู่ด้วยกันทุกซีซันนะ",
+ "dump": {
+  "total_slots": 288,
+  "slots": 14,
+  "airtime": 4.9,
+  "rank": 2,
+  "total_people": 6
+ },
+ "prev": {
+  "slots": 8,
+  "airtime": 2.8,
+  "rank": 2
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: Best Co-Star",
+   "desc": "รางวัลพิเศษจาก Banno Award 2026 (ตัวอย่าง)",
+   "kind": "gold"
+  },
+  "record_breaker",
+  "consistent"
+ ],
+ "memories": {
+  "photo_count": 7,
+  "event_count": 5,
+  "top_month": "2026-04",
+  "photos": [
+   {
+    "caption": "คาเฟ่ลับ",
+    "date": "2026-02-14"
+   },
+   {
+    "caption": "สาดน้ำต่อ",
+    "date": "2026-04-14"
+   },
+   {
+    "caption": "พระอาทิตย์ตก",
+    "date": "2026-07-21"
+   },
+   {
+    "caption": "งานอาร์ต",
+    "date": "2026-11-08"
+   },
+   {
+    "caption": "สงกรานต์",
+    "date": "2026-04-13"
+   },
+   {
+    "caption": "ทริปทะเล",
+    "date": "2026-07-20"
+   }
+  ]
+ },
+ "highlights": [
+  {
+   "caption": "คาเฟ่ลับ"
+  },
+  {
+   "caption": "สาดน้ำต่อ"
+  },
+  {
+   "caption": "พระอาทิตย์ตก"
+  },
+  {
+   "caption": "งานอาร์ต"
+  }
+ ],
+ "card": {
+  "design_id": "gold-wink",
+  "serial": "GW-03/10",
+  "received_date": "2026-12-01",
+  "collector_number": 2,
+  "total_collectors": 5,
+  "same_design": 1,
+  "printed": 10,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

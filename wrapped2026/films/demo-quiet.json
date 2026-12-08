@@ -1,0 +1,24 @@
+{
+ "nickname": "เพื่อน D",
+ "story_type": "no_encounter",
+ "first_met_year": 2023,
+ "friendship_years": 3,
+ "dump": {
+  "total_slots": 288,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 6
+ },
+ "card": {
+  "design_id": "golden-glory",
+  "serial": "GG-01/01",
+  "received_date": "2026-12-05",
+  "collector_number": 5,
+  "total_collectors": 5,
+  "same_design": 0,
+  "printed": 1,
+  "history": [
+   2026
+  ]
+ }
+}

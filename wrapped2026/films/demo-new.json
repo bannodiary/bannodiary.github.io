@@ -1,0 +1,33 @@
+{
+ "nickname": "ฟ้า (ตัวอย่าง)",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
+ "origin": {
+  "name": "Workshop",
+  "color": "#ffd873"
+ },
+ "message": "ดีใจที่ได้รู้จักปีนี้!",
+ "dump": {
+  "total_slots": 288,
+  "slots": 9,
+  "airtime": 3.1,
+  "rank": 3,
+  "total_people": 6
+ },
+ "achievements": [
+  "rookie"
+ ],
+ "card": {
+  "design_id": "blue-excited",
+  "serial": "BE-07/10",
+  "received_date": "2026-12-03",
+  "collector_number": 4,
+  "total_collectors": 5,
+  "same_design": 0,
+  "printed": 10,
+  "history": [
+   2026
+  ]
+ }
+}

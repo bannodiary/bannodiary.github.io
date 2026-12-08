@@ -1,0 +1,15 @@
+{
+ "nickname": "ดาว (ตัวอย่าง)",
+ "story_type": "long_time",
+ "mode": "memorial",
+ "first_met_year": 2012,
+ "friendship_years": 14,
+ "origin": {
+  "name": "Old Town",
+  "color": "#f6b9e8"
+ },
+ "message": "คิดถึงเสมอ",
+ "achievements": [
+  "the_og"
+ ]
+}
