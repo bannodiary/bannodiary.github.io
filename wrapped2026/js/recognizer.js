@@ -224,7 +224,7 @@
       });
       results.sort((p, q) => q.score - p.score);
       const margin = results[0].score - results[1].score;
-      return { found: align > 0.3, align, margin, confident: (align > 0.4 && margin > 0.05) || (align > 0.8 && margin > 0.025) || margin > 0.4, results, T: best.T, warpL: WL };
+      return { found: align > 0.3, align, margin, confident: (align > 0.4 && margin > 0.05) || (align > 0.8 && margin > 0.025) || margin > 0.4, results, T: best.T, fw, fh, outline: this.coarse.pts, warpL: WL };
     }
 
     descend(P, w, h, T) {

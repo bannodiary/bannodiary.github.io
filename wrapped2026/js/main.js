@@ -13,17 +13,67 @@ let film = null, list = [], idx = -1, busyUntil = 0, transitioning = false;
 let rec = null;
 const recReady = new StickerRecognizer().init(DESIGNS).then(r => (rec = r)).catch(() => null);
 
-async function recognizeFile(file) {
-  const url = URL.createObjectURL(file);
-  $('#scanImg').src = url; show('scan');
-  const stages = { search: 'กำลังหาการ์ด…', retry: 'ขอดูใกล้ ๆ อีกที…', refine: 'เจอแล้ว! จัดให้ตรง…', compare: 'เทียบลายการ์ด…' };
-  const st = (s) => { if (stages[s]) $('#stageText').textContent = stages[s]; };
-  st('search');
-  try {
-    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    await recReady; if (!rec) throw 0;
-    return await rec.recognize(im, st);
-  } catch { return { found: false }; }
+// ── scan: photo → analysing overlay → 3D reveal ──
+const STAGES = {
+  search: ['กำลังหาการ์ด…', 'ส่องหาก้อนเมฆกับแว่นตา'], retry: ['ขอดูใกล้ ๆ อีกที…', 'มุมกล้องเอียงนิดหน่อย กำลังลองใหม่'],
+  refine: ['เจอขอบการ์ดแล้ว! จัดให้ตรง…', 'ปรับมุมการ์ดให้ตรง'], compare: ['เทียบหน้าตา…', 'ขยิบตา? ยิ้มกว้าง? ดาวสีอะไร?'],
+};
+const ORDER = ['search', 'refine', 'compare', 'found'];
+function setStep(s, sub) {
+  const k = ORDER.indexOf(s === 'retry' ? 'search' : s);
+  document.querySelectorAll('.scan-steps li').forEach((li, i) => { li.classList.toggle('done', i < k); li.classList.toggle('now', i === k); });
+  if (STAGES[s]) { $('#stageText').textContent = STAGES[s][0]; $('#stageSub').textContent = STAGES[s][1]; }
+  if (sub != null) $('#stageSub').textContent = sub;
+}
+async function runScan(source, mode) {
+  Reveal3D.preload();
+  const im = $('#scanImg');
+  im.src = source instanceof HTMLCanvasElement ? source.toDataURL('image/jpeg', .9) : URL.createObjectURL(source);
+  await im.decode().catch(() => {});
+  show('scan'); setStep('search'); $('#scan').classList.remove('locked');
+  const an = ScanFX.analyzer($('#scanBox'), im), t0 = performance.now();
+  let r;
+  try { await recReady; if (!rec) throw 0; r = await rec.recognize(im, (st) => setStep(st)); } catch { r = { found: false }; }
+  await ScanFX.wait(Math.max(0, 1800 - (performance.now() - t0))); // let the search read on screen
+  let d = null;
+  if (mode === 'gate') {
+    const want = film.card?.design_id, got = r.found !== false && r.results[0];
+    const match = !want ? !!got : got && r.results.slice(0, 3).some(x => x.id === want);
+    if (!match) { an.stop(); show('gate'); $('#gateMsg').textContent = got ? 'อืม… การ์ดใบนี้ดูไม่ใช่ลายของม้วนฟิล์มนี้นะ ลองสแกนอีกครั้ง หรือเปิดดูต่อได้เลย' : 'ยังมองไม่ชัดเลย ลองถ่ายให้เห็นทั้งใบ หรือเปิดดูต่อได้เลย'; return; }
+    d = DESIGNS.find(x => x.id === want) || got.design;
+  } else {
+    if (!(r.found !== false && r.confident)) { an.stop(); show('pick'); renderPick(r.found !== false ? r.results.slice(0, 4).map(x => x.design) : DESIGNS); return; }
+    d = r.results[0].design;
+  }
+  setStep('compare'); $('#stageText').textContent = 'กำลังล็อกเป้า…';
+  const rect = await an.found(r);
+  setStep('found', d.name); $('#stageText').textContent = 'เจอแล้ว!'; $('#scan').classList.add('locked');
+  await ScanFX.wait(500); an.fadeOut();
+  await reveal(d, rect, mode === 'gate' ? { eyebrow: `Card of ${film.nickname}`, meta: film.card?.serial ? `การ์ด ${film.card.serial}` : '', go: 'เปิดม้วนฟิล์มของฉัน' } : {});
+  an.stop();
+  start(mode === 'gate' ? film : genericFilm(d));
+}
+async function reveal(d, rect, o = {}) {
+  const scr = $('#reveal'); scr.classList.remove('landed');
+  $('#revEyebrow').textContent = o.eyebrow || 'Your 2026 Card'; $('#revName').textContent = d.name; $('#revTh').textContent = d.th || '';
+  $('#revMeta').textContent = o.meta || ''; $('#revGo').textContent = o.go || 'เปิดม้วนฟิล์ม';
+  show('reveal'); Sound.whoosh();
+  const ctl = await Reveal3D.play($('#revealGL'), { design: d, from: rect, serial: o.serial });
+  const skip = () => ctl.skip(); scr.addEventListener('click', skip);
+  ctl.landed.then(() => { scr.classList.add('landed'); Sound.chime(); sky.burst(innerWidth / 2, innerHeight * .4, { n: 90, colors: ['#ffe08a', '#fff', '#c9b8ff', '#9ff0ff'] }); });
+  await new Promise((res) => { $('#revGo').onclick = (e) => { e.stopPropagation(); res(); }; });
+  scr.removeEventListener('click', skip);
+  Sound.whoosh(); scr.classList.remove('landed');
+  await Promise.all([ctl.exit(), sky.warpPulse(900)]);
+}
+async function scanWithCamera(mode) {
+  Sound.unlock(); Reveal3D.preload();
+  const lib = $(mode === 'gate' ? '#gateLib' : '#lib');
+  let shot;
+  try { shot = await ScanFX.openCamera(() => lib.click()); }
+  catch { $(mode === 'gate' ? '#gateCam' : '#cam').click(); return; } // no live camera: use the phone's camera app
+  if (!shot) return show(mode);
+  runScan(shot, mode);
 }
 
 // ── landing / gate ─────────────────────────────
@@ -39,26 +89,14 @@ async function boot() {
   } else show('land');
 }
 
-function bindScan(input, onResult) {
-  input.addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; onResult(await recognizeFile(f)); });
-}
-// gate: personal film — scan unlocks
-for (const id of ['#gateCam', '#gateLib']) bindScan($(id), (r) => {
-  const want = film.card?.design_id, got = r.found !== false && r.results[0];
-  const match = got && (got.id === want || r.results.slice(0, 3).some(x => x.id === want));
-  if (match || !want) return start(film);
-  show('gate');
-  $('#gateMsg').textContent = got ? 'อืม… การ์ดใบนี้ดูไม่ใช่ลายของม้วนฟิล์มนี้นะ ลองสแกนอีกครั้ง หรือเปิดดูต่อได้เลย' : 'ยังมองไม่ชัดเลย ลองถ่ายให้เห็นทั้งใบ หรือเปิดดูต่อได้เลย';
-});
+for (const [id, mode] of [['#cam', 'land'], ['#lib', 'land'], ['#gateCam', 'gate'], ['#gateLib', 'gate']])
+  $(id).addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) { Sound.unlock(); runScan(f, mode); } });
+$('#camBtn').addEventListener('click', () => scanWithCamera('land'));
+$('#gateCamBtn').addEventListener('click', () => scanWithCamera('gate'));
 $('#gateSkip').addEventListener('click', () => start(film));
-// land: no personal link — design-only film
-for (const id of ['#cam', '#lib']) bindScan($(id), (r) => {
-  if (r.found !== false && r.confident) return start(genericFilm(r.results[0].design));
-  show('pick'); renderPick(r.found !== false ? r.results.slice(0, 4).map(x => x.design) : DESIGNS);
-});
 $('#nick').addEventListener('input', () => store.set('bw26.nick', $('#nick').value.trim()));
 function renderPick(ds) { $('#cands').innerHTML = ds.map(d => `<button class="cand" data-id="${d.id}"><img src="${d.image}" alt="">${esc(d.name)}</button>`).join(''); }
-$('#cands').addEventListener('click', (e) => { const b = e.target.closest('.cand'); if (b) start(genericFilm(DESIGNS.find(d => d.id === b.dataset.id))); });
+$('#cands').addEventListener('click', async (e) => { const b = e.target.closest('.cand'); if (!b) return; const d = DESIGNS.find(x => x.id === b.dataset.id); const q = b.querySelector('img').getBoundingClientRect(); await reveal(d, { x: q.left, y: q.top, w: q.width, h: q.height }); start(genericFilm(d)); });
 $('#pickAll').addEventListener('click', () => renderPick(DESIGNS));
 $('#pickBack').addEventListener('click', () => show(film ? 'gate' : 'land'));
 function genericFilm(d) { return { nickname: $('#nick').value.trim() || 'คุณ', card: { design_id: d.id, printed: d.printed }, generic: true }; }
@@ -176,6 +214,7 @@ function testMenu() {
   box.innerHTML = `<button class="tm-toggle" aria-expanded="false">TEST</button>
   <div class="tm-panel" hidden>
     <p class="tm-h">ทดสอบแต่ละแบบ <small>ข้อมูลสมมติจาก films/demo-*</small></p>
+    <label class="tm-row tm-check"><input type="checkbox" id="tmSim" checked> จำลองการสแกนการ์ดก่อนเข้าฟิล์ม</label>
     <label class="tm-row">เริ่มที่ซีน <select id="tmScene"><option value="">ซีนแรก</option>${SCENES.map(s => `<option value="${s.id}">${s.id} · ${CHAPTERS[s.ch]}</option>`).join('')}</select></label>
     <div class="tm-list">${TESTS.map(([id, t, d]) => `<div class="tm-item"><button class="tm-play" data-film="${id}"><b>${t}</b><span>${d}</span></button><a class="tm-gate" href="?c=${id}&test" title="เปิดผ่านหน้าสแกนการ์ด">ผ่านหน้าสแกน</a></div>`).join('')}</div>
     <p class="tm-h">ไม่มีลิงก์ส่วนตัว · เลือกลายการ์ด</p>
@@ -191,9 +230,17 @@ function testMenu() {
     e.stopPropagation();
     const at = $('#tmScene').value, b = e.target.closest('button'); if (!b) return;
     if (b.dataset.film) {
-      try { const f = await fetch(`films/${b.dataset.film}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); setOpen(false); start(f, at); }
+      try {
+        const f = await fetch(`films/${b.dataset.film}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); setOpen(false);
+        if (!$('#tmSim').checked) return start(f, at);
+        film = f; $('#gateName').textContent = f.nickname; Sound.unlock();
+        runScan(await ScanFX.samplePhoto(DESIGNS.find(d => d.id === f.card?.design_id) || DESIGNS[0]), 'gate');
+      }
       catch { b.querySelector('span').textContent = 'ไม่พบไฟล์ films/' + b.dataset.film + '.json'; }
-    } else if (b.dataset.design) { setOpen(false); start(genericFilm(DESIGNS.find(d => d.id === b.dataset.design)), at); }
+    } else if (b.dataset.design) {
+      const d = DESIGNS.find(x => x.id === b.dataset.design); setOpen(false);
+      if ($('#tmSim').checked) { film = null; Sound.unlock(); runScan(await ScanFX.samplePhoto(d), 'land'); } else start(genericFilm(d), at);
+    }
     else if (b.dataset.screen) { setOpen(false); if (b.dataset.screen === 'pick') renderPick(DESIGNS); show(b.dataset.screen); sky.theme('gateway'); }
   });
   ['pointerdown', 'touchstart', 'keydown'].forEach(ev => box.addEventListener(ev, (e) => e.stopPropagation()));

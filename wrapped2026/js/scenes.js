@@ -263,7 +263,15 @@
         const card = el.querySelector('.env-card');
         card.innerHTML = `<div class="holo-card"><div class="hc-face hc-back"><span class="en">Banno's Diary</span><b>2026</b></div><div class="hc-face hc-front">${d ? `<img src="${d.image}" alt="${esc(d.name)}">` : ''}<i class="holo"></i></div></div>`;
         const open = (e) => { e && e.stopPropagation(); if (el.dataset.opened) return; el.dataset.opened = 1; el.classList.add('opened'); api.sound.whoosh();
-          later(el, 900, () => { el.classList.add('flipped'); api.sound.chime(); api.burstAt(el.querySelector('.pack'), { n: 70 }); }); };
+          later(el, 900, () => {
+            if (d && window.Reveal3D && Reveal3D.hasGL) {
+              const host = document.createElement('div'); host.className = 'pack-gl'; el.appendChild(host);
+              const q = el.querySelector('.env-card').getBoundingClientRect(), hr = el.getBoundingClientRect();
+              el.classList.add('flipped', 'gl');
+              Reveal3D.play(host, { design: d, from: { x: q.left - hr.left, y: q.top - hr.top, w: q.width, h: q.height }, serial: f.card.serial })
+                .then((ctl) => ctl.landed.then(() => { api.sound.chime(); api.burstAt(host, { n: 80 }); }));
+            } else { el.classList.add('flipped'); api.sound.chime(); api.burstAt(el.querySelector('.pack'), { n: 70 }); }
+          }); };
         el.querySelector('.open-pack').addEventListener('click', open); el.querySelector('.pack').addEventListener('click', open);
         const hc = el.querySelector('.holo-card');
         el.addEventListener('pointermove', (e) => { if (!el.classList.contains('flipped')) return; const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; hc.style.setProperty('--tx', x); hc.style.setProperty('--ty', y); });

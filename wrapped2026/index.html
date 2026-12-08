@@ -21,7 +21,7 @@
     <p class="lead">สแกนโปสการ์ดของคุณ เพื่อเปิดม้วนฟิล์มแห่งปี 2026</p>
     <p class="mini" id="landMsg"></p>
     <label class="field"><span>ชื่อเล่นของคุณ</span><input id="nick" type="text" maxlength="20" placeholder="เช่น มิว" autocomplete="nickname"></label>
-    <label class="cta" for="cam">ถ่ายรูปการ์ด</label><input id="cam" type="file" accept="image/*" capture="environment" hidden>
+    <button class="cta" id="camBtn">สแกนการ์ดด้วยกล้อง</button><input id="cam" type="file" accept="image/*" capture="environment" hidden>
     <label class="cta ghost" for="lib">เลือกรูปจากเครื่อง</label><input id="lib" type="file" accept="image/*" hidden>
     <p class="mini">วางการ์ดบนพื้นเรียบ ถ่ายตรง ๆ ให้เห็นทั้งใบ</p>
   </div>
@@ -34,17 +34,46 @@
     <h1 class="th-h" id="gateName"></h1>
     <p class="lead">สแกนโปสการ์ดของคุณเพื่อเปิดม้วนฟิล์ม</p>
     <p class="mini warn" id="gateMsg"></p>
-    <label class="cta" for="gateCam">ถ่ายรูปการ์ด</label><input id="gateCam" type="file" accept="image/*" capture="environment" hidden>
+    <button class="cta" id="gateCamBtn">สแกนการ์ดด้วยกล้อง</button><input id="gateCam" type="file" accept="image/*" capture="environment" hidden>
     <label class="cta ghost" for="gateLib">เลือกรูปจากเครื่อง</label><input id="gateLib" type="file" accept="image/*" hidden>
     <button class="link" id="gateSkip">ไม่มีการ์ดอยู่ใกล้ตัว? เปิดดูเลย</button>
   </div>
 </section>
 
+<!-- Live camera -->
+<section class="screen camera" id="camera">
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div class="cam-shade"></div>
+  <div class="cam-guide" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="cam-sweep"></b></div>
+  <p class="cam-hint">วางการ์ดให้อยู่ในกรอบ แล้วกดชัตเตอร์</p>
+  <div class="cam-bar">
+    <button class="cam-side" id="camClose">ยกเลิก</button>
+    <button class="shutter" id="camShutter" aria-label="ถ่ายรูปการ์ด"><i></i></button>
+    <button class="cam-side" id="camAlbum">อัลบั้ม</button>
+  </div>
+</section>
+
 <!-- Scanning -->
-<section class="screen" id="scan">
-  <div class="land-in">
-    <div class="scanbox"><img id="scanImg" alt="รูปการ์ด"></div>
-    <p class="th-h small" id="stageText">กำลังหาการ์ด…</p>
+<section class="screen scan" id="scan">
+  <div class="scan-in">
+    <p class="eyebrow en">Reading your card</p>
+    <div class="scan-photo" id="scanBox"><img id="scanImg" alt="รูปการ์ดที่ถ่าย"><canvas aria-hidden="true"></canvas></div>
+    <ol class="scan-steps" aria-hidden="true"><li data-s="search">หาการ์ด</li><li data-s="refine">จัดมุม</li><li data-s="compare">เทียบลาย</li><li data-s="found">เจอแล้ว</li></ol>
+    <p class="th-h small" id="stageText" aria-live="polite">กำลังหาการ์ด…</p>
+    <p class="mini" id="stageSub"></p>
+  </div>
+</section>
+
+<!-- 3D card reveal -->
+<section class="screen reveal" id="reveal">
+  <div class="rv-gl" id="revealGL"></div>
+  <div class="rv-flash"></div>
+  <div class="rv-copy">
+    <p class="eyebrow en" id="revEyebrow">Your 2026 Card</p>
+    <h2 class="en-h" id="revName"></h2>
+    <p class="lead" id="revTh"></p>
+    <p class="mini" id="revMeta"></p>
+    <button class="cta" id="revGo">เปิดม้วนฟิล์ม</button>
   </div>
 </section>
 
@@ -78,6 +107,8 @@
 <script src="js/fx.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/scenes.js"></script>
+<script src="js/scanfx.js"></script>
+<script src="js/reveal3d.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
