@@ -1,0 +1,36 @@
+{
+ "nickname": "ที",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Chula"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 6,
+  "airtime": 1.67,
+  "rank": 12
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสาขา CEO สาวกับร่าง 3 บททองคำ",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-01-31",
+  "collector_number": 14,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

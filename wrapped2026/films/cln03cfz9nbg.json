@@ -1,0 +1,21 @@
+{
+ "nickname": "ปิ่น",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Chula"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 21
+ },
+ "achievements": [
+  "multiverse"
+ ]
+}

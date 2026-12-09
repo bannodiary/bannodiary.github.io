@@ -1,0 +1,30 @@
+{
+ "nickname": "มีมี่",
+ "story_type": "long_time",
+ "origin": {
+  "name": "JWC14"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสุดยอดจูเนียร์มาร์เก็ตติ้ง สาขายอดนัก evaluate",
+   "kind": "gold"
+  }
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-03",
+  "collector_number": 77,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

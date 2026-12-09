@@ -1,0 +1,30 @@
+{
+ "nickname": "อาจารย์แจ๊ส",
+ "story_type": "long_time",
+ "origin": {
+  "name": "M.ID Chula"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลขอบพระคุณผู้ทรงคุณวุฒิ",
+   "kind": "gold"
+  }
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-04-21",
+  "collector_number": 50,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

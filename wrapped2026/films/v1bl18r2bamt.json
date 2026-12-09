@@ -1,0 +1,40 @@
+{
+ "nickname": "แดน",
+ "story_type": "long_time",
+ "first_met_year": 2015,
+ "friendship_years": 11,
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 29
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลอะไรวะ รางวัลสุดยอดนักวาร์ป พ่วงรางวัลพิเศษอินฟลูหนุ่มขี่ม้าทองคำ พ่วงรางวัลผู้ประกอบการดีเด่น",
+   "kind": "gold"
+  },
+  "the_og",
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-02-28",
+  "collector_number": 33,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

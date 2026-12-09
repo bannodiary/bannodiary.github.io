@@ -1,0 +1,32 @@
+{
+ "nickname": "ฟ้อนต์",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลนักวิจัยดีเด่น สาขาหนีที่ปรึกษา",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-11-05",
+  "collector_number": 127,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

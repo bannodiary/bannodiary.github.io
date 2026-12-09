@@ -1,0 +1,21 @@
+{
+ "nickname": "กฤษฎ์",
+ "story_type": "long_time",
+ "origin": {
+  "name": "PSU"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 5,
+  "airtime": 1.39,
+  "rank": 15
+ },
+ "achievements": [
+  "multiverse"
+ ]
+}

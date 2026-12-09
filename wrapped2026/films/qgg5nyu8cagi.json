@@ -1,0 +1,18 @@
+{
+ "nickname": "ช้าง",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 7,
+  "airtime": 1.94,
+  "rank": 10
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "nickname": "แทน",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลบันโน่ทองคำสาขาเจอกันอีกทีก็เป็นซีเนียร์ซะแล้ว",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-05-17",
+  "collector_number": 55,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

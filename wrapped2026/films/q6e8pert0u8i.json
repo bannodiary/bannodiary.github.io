@@ -1,0 +1,37 @@
+{
+ "nickname": "หยก",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 10,
+  "airtime": 2.78,
+  "rank": 7
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลบันโน่ทองคำสาขาหยกกี้",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-05",
+  "collector_number": 85,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "nickname": "แนน",
+ "story_type": "long_time",
+ "origin": {
+  "name": "PSU"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 4,
+  "airtime": 1.11,
+  "rank": 16
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลตัวละครลับ Designer สาว สาขาเสรีบูลลี่ เอกหอศิลป์",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-05-17",
+  "collector_number": 57,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "nickname": "แฝดพี่จ้อ",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลหน้าใหม่ สาขาเจอครั้งแรกก็โดนถ่ายเลย",
+   "kind": "gold"
+  }
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-23",
+  "collector_number": 98,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

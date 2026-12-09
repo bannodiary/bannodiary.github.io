@@ -1,0 +1,20 @@
+{
+ "nickname": "ไข่มุก",
+ "story_type": "long_time",
+ "first_met_year": 2023,
+ "friendship_years": 3,
+ "origin": {
+  "name": "BangkokDesignWeek2023"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 21
+ }
+}

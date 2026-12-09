@@ -1,0 +1,56 @@
+{
+ "nickname": "เจมส์",
+ "story_type": "long_time",
+ "first_met_year": 2016,
+ "friendship_years": 10,
+ "origin": {
+  "name": "Bannobrave"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 18,
+  "airtime": 5.0,
+  "rank": 3
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลเพื่อนหลงเหลือในหาดใหญ่ดีเด่น",
+   "desc": "ผู้ได้รับรางวัล DUMP Bingo 2025 รางวัลที่ 3",
+   "kind": "gold"
+  },
+  {
+   "title": "Banno Award: รางวัลพิเศษเหยี่ยนหม้อไฟ ยามาอูมิราเมน",
+   "desc": "ผู้ได้รับรางวัล DUMP Bingo 2025 รางวัลที่ 3",
+   "kind": "gold"
+  },
+  "the_og"
+ ],
+ "memories": {
+  "photo_count": 1,
+  "event_count": 1,
+  "top_month": "2026-04",
+  "photos": [
+   {
+    "caption": "เจมส์ช่วยวางระบบเบื้องหลัง: LINE OA และฐานข้อมูลใหม่",
+    "date": "2026-04"
+   }
+  ]
+ },
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-01-22",
+  "collector_number": 8,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

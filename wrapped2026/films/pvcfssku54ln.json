@@ -1,0 +1,31 @@
+{
+ "nickname": "ครูเอ็ม",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Teacher"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลบันโน่อะวอร์ดสาขาคุณครู",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-09-18",
+  "collector_number": 114,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

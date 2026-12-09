@@ -1,0 +1,31 @@
+{
+ "nickname": "มนัส",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสุดยอด MC หนุ่ม สาขาไม่ได้นอน",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-03",
+  "collector_number": 72,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

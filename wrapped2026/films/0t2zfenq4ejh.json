@@ -1,0 +1,32 @@
+{
+ "nickname": "เมษา",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลบันโน่ทองคำเอกสำเนียงหาดใหญ่ สาขานิวซีแลนด์",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-07",
+  "collector_number": 89,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

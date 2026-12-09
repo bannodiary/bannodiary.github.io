@@ -1,0 +1,40 @@
+{
+ "nickname": "เฟิร์ส",
+ "story_type": "long_time",
+ "first_met_year": 2018,
+ "friendship_years": 8,
+ "origin": {
+  "name": "PSUIC"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 10,
+  "airtime": 2.78,
+  "rank": 7
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสาขาปวดหัวดีเด่น",
+   "kind": "gold"
+  },
+  "the_og",
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-01-20",
+  "collector_number": 3,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

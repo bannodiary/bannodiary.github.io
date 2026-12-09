@@ -1,0 +1,30 @@
+{
+ "nickname": "เอ็กซ์",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลผู้เหลือรอดในชีวิต สาขาหาดใหญ่",
+   "kind": "gold"
+  }
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-11-08",
+  "collector_number": 137,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "nickname": "พี่พีชพลอย",
+ "story_type": "long_time",
+ "first_met_year": 2015,
+ "friendship_years": 11,
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลเจ้าของวันเกิด สาขาส้วมทองคำ",
+   "kind": "gold"
+  },
+  "the_og",
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-03-18",
+  "collector_number": 44,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

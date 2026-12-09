@@ -1,0 +1,37 @@
+{
+ "nickname": "มะมุก",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC16"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 20,
+  "airtime": 5.56,
+  "rank": 2
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลเอเจนซี่ทองคำ สาขาคุณหนูมะมุก",
+   "desc": "ผู้ได้รับรางวัล DUMP Bingo 2025 รางวัลที่ 2",
+   "kind": "gold"
+  }
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-02-06",
+  "collector_number": 22,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

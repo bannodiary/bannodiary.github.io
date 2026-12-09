@@ -1,0 +1,31 @@
+{
+ "nickname": "เจส",
+ "story_type": "long_time",
+ "origin": {
+  "name": "JWC13"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสุดยอดเดฟแยกร่าง สาขานอนบ้างไหมวะ",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-03",
+  "collector_number": 74,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

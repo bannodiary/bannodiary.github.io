@@ -1,0 +1,31 @@
+{
+ "nickname": "โจอี้",
+ "story_type": "long_time",
+ "origin": {
+  "name": "PSU"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: บันโน่อะวอร์ดสาขาผู้บริหารแห่งอิ้งค์แลนด์",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-07-05",
+  "collector_number": 102,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

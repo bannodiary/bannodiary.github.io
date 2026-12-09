@@ -1,0 +1,30 @@
+{
+ "nickname": "โอม",
+ "story_type": "long_time",
+ "origin": {
+  "name": "PSU"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลผู้เหลือรอดในชีวิต สาขาบันโน่ล่องหน ลืมเอาไปแจก ได้ก็ได้นะ",
+   "kind": "gold"
+  }
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-08-14",
+  "collector_number": 104,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

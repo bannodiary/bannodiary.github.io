@@ -1,0 +1,35 @@
+{
+ "nickname": "เนปจูน",
+ "story_type": "long_time",
+ "first_met_year": 2016,
+ "friendship_years": 10,
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลพีอาสาวทองคำ สาขาเม้าท์แซ่บ",
+   "kind": "gold"
+  },
+  "the_og",
+  "anniversary"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-07",
+  "collector_number": 88,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

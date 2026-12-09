@@ -1,0 +1,35 @@
+{
+ "nickname": "ฟิล์ม",
+ "story_type": "long_time",
+ "first_met_year": 2012,
+ "friendship_years": 14,
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 1,
+  "airtime": 0.4,
+  "rank": 1,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลพิเศษแห่งบุคคลที่เคยหายสาบสูญ สาขาออสเตรเลีย",
+   "kind": "gold"
+  },
+  "new_champion",
+  "the_og"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-09-02",
+  "collector_number": 108,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

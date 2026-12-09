@@ -1,0 +1,40 @@
+{
+ "nickname": "จีจี้",
+ "story_type": "long_time",
+ "first_met_year": 2018,
+ "friendship_years": 8,
+ "origin": {
+  "name": "PSUIC"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 21
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลผู้เหลือรอดในชีวิต สาขาศิลปินมือทอง",
+   "kind": "gold"
+  },
+  "the_og",
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-10-01",
+  "collector_number": 119,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "nickname": "พี่หนึ่ง",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลผู้จัดการค่าย สาขาพี่หนึ่งสุดสวย",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "memories": {
+  "photo_count": 2,
+  "event_count": 2,
+  "top_month": "2026-05",
+  "photos": [
+   {
+    "caption": "เป็นหลังบ้านผู้จัดค่าย JWC14",
+    "date": "2026-05-30"
+   },
+   {
+    "caption": "กรรมการสัมภาษณ์น้องเข้าฝ่าย Design ค่าย YWC21",
+    "date": "2026-10-31"
+   }
+  ]
+ },
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-03",
+  "collector_number": 59,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "nickname": "ปุ๊กกี้",
+ "story_type": "long_time",
+ "first_met_year": 2017,
+ "friendship_years": 9,
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 3,
+  "airtime": 0.83,
+  "rank": 20
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสาขาปุ๊กกี้ทองคำ สาขานางงามมิตรภาพ สส หาดใหญ่ เซี่ย ๆ",
+   "kind": "gold"
+  },
+  "the_og",
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-03-07",
+  "collector_number": 37,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

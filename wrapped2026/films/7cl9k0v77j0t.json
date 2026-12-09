@@ -1,0 +1,38 @@
+{
+ "nickname": "รติ",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Chula"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 22,
+  "airtime": 6.11,
+  "rank": 1
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลพิเศษผู้ถือกล้องแห่งทริป",
+   "desc": "ผู้ชนะรางวัล DUMP Bingo 2025 รางวัลที่ 1",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-01-31",
+  "collector_number": 13,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ }
+}

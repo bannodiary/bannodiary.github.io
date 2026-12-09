@@ -1,0 +1,31 @@
+{
+ "nickname": "จีโน่",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสาขาพี่จีโน่ ผู้เฒ่าเต่าผู้ชงกาแฟในตู้เต่าบิน",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-03",
+  "collector_number": 64,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "nickname": "ปาร์ค",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
+ "origin": {
+  "name": "PSU"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสาขานานาชาติก้าวไกล V.1",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-04-07",
+  "collector_number": 45,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

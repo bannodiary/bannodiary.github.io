@@ -1,0 +1,37 @@
+{
+ "nickname": "เน็ตตี้",
+ "story_type": "long_time",
+ "first_met_year": 2015,
+ "friendship_years": 11,
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสาขา 28 รียูเนี่ยนในรอบกี่ปีเอ่ย",
+   "kind": "gold"
+  },
+  {
+   "title": "Banno Award: รางวัลสาขาผู้เหลือรอดในชีวิต สาขาหาดใหญ่",
+   "kind": "gold"
+  },
+  "the_og"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-23",
+  "collector_number": 95,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "nickname": "ครูจอย",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 1,
+  "airtime": 0.4,
+  "rank": 1,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลบันโน่อะวอร์ดสาขาคุณครู",
+   "kind": "gold"
+  },
+  "new_champion",
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-09-18",
+  "collector_number": 113,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

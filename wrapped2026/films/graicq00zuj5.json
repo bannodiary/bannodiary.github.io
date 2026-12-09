@@ -1,0 +1,36 @@
+{
+ "nickname": "โต",
+ "story_type": "long_time",
+ "origin": {
+  "name": "M.ID Chula"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 6,
+  "airtime": 1.67,
+  "rank": 12
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลผู้บริหารยอดเยี่ยมแห่งปี ผู้ที่สามารถทำทุกอย่างได้ในวันเดียว",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-11-07",
+  "collector_number": 131,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

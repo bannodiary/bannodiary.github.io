@@ -1,0 +1,31 @@
+{
+ "nickname": "เฟรซ",
+ "story_type": "long_time",
+ "origin": {
+  "name": "PSU"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลพิเศษสาขาอดีตน้องค่ายที่โดนหลอกมา",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-02-24",
+  "collector_number": 32,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

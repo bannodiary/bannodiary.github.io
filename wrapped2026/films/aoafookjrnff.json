@@ -1,0 +1,32 @@
+{
+ "nickname": "บอส",
+ "story_type": "long_time",
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 21
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสาขาผู้เหลือรอดในชีวิต สาขาจากเอเจนซี่พลิกบทบาทเป็นลูกค้ามือทอง",
+   "kind": "gold"
+  }
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-06-30",
+  "collector_number": 101,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "nickname": "เต๊นท์",
+ "story_type": "long_time",
+ "first_met_year": 2015,
+ "friendship_years": 11,
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 1,
+  "airtime": 0.4,
+  "rank": 1,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลพิเศษแห่งบุคคลที่เคยหายสาบสูญ สาขาสนามบิน",
+   "kind": "gold"
+  },
+  "new_champion",
+  "the_og"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-09-03",
+  "collector_number": 110,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "nickname": "เฟิร์น",
+ "story_type": "reunion",
+ "first_met_year": 2019,
+ "friendship_years": 7,
+ "origin": {
+  "name": "PSU"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลบันโน่อะวอร์ดสาขาเริ่ดเลยแหละ",
+   "kind": "gold"
+  },
+  "the_og",
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-04-07",
+  "collector_number": 48,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

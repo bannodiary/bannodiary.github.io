@@ -1,0 +1,18 @@
+{
+ "nickname": "ครูเมย์",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
+ "origin": {
+  "name": "Teacher"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  "multiverse"
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "nickname": "ป๋อ",
+ "story_type": "long_time",
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลน้องป๋อ โพรุกี้ทองคำ สาขาโพนี่เทลโตะชูชู",
+   "kind": "gold"
+  }
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-10-0",
+  "collector_number": 122,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}

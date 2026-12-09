@@ -1,0 +1,21 @@
+{
+ "nickname": "ปุณ",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Yorwor"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 29
+ },
+ "achievements": [
+  "multiverse"
+ ]
+}

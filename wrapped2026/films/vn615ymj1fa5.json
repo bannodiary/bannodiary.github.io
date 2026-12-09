@@ -1,0 +1,31 @@
+{
+ "nickname": "อาร์ม",
+ "story_type": "reunion",
+ "origin": {
+  "name": "PSU"
+ },
+ "dump": {
+  "total_slots": 264,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 9
+ },
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลบันโน่อะวอร์ดสาขาผู้เหลือรอดในหาดใหญ่ สาขาม.อ.",
+   "kind": "gold"
+  },
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-09-27",
+  "collector_number": 117,
+  "total_collectors": 144,
+  "history": [
+   2026
+  ]
+ }
+}
