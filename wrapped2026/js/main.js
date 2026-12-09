@@ -133,7 +133,27 @@ for (const [id, mode] of [['#cam', 'land'], ['#lib', 'land'], ['#gateCam', 'gate
 $('#camBtn').addEventListener('click', () => scanWithCamera('land'));
 $('#gateCamBtn').addEventListener('click', () => scanWithCamera('gate'));
 $('#gateSkip').addEventListener('click', () => start(film));
-$('#nick').addEventListener('input', () => store.set('bw26.nick', $('#nick').value.trim()));
+$('#nick').addEventListener('input', () => { store.set('bw26.nick', $('#nick').value.trim()); $('#nameHits').hidden = true; $('#landMsg').textContent = ''; });
+// type a nickname → open that friend's film. Lookups are hashed files, so the site never lists everyone.
+const nameKey = (s) => { s = (s || '').normalize('NFC').toLowerCase().replace(/[\s.\-_'’]+/g, '');
+  return s.replace(/^(พี่|น้อง|ครู|อาจารย์|อ\.|คุณ|p(?=[฀-๿]))/, '') || s; };
+async function nameHash(k) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('bw26:' + k));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 20); }
+const openFilm = (t) => { location.href = `?c=${encodeURIComponent(t)}`; };
+$('#nameForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); Sound.unlock();
+  const k = nameKey($('#nick').value); if (!k) { $('#nick').focus(); return; }
+  $('#nameGo').disabled = true;
+  let hits = [];
+  try { const r = await fetch(`films/n/${await nameHash(k)}.json`, { cache: 'no-cache' }); if (r.ok) hits = await r.json(); } catch {}
+  $('#nameGo').disabled = false;
+  if (hits.length === 1) return openFilm(hits[0].t);
+  if (!hits.length) { $('#landMsg').textContent = 'ยังไม่เจอม้วนฟิล์มของชื่อนี้ ลองพิมพ์ชื่อเล่นที่ Banno เรียก หรือสแกนการ์ดเพื่อดูเวอร์ชันทั่วไปได้เลย'; return; }
+  $('#landMsg').textContent = `มีหลายคนชื่อ "${$('#nick').value.trim()}" คุณอยู่สังกัดไหน?`;
+  $('#nameHits').innerHTML = hits.map((h, i) => `<button class="cta ghost" data-t="${esc(h.t)}"><b>${esc(h.n)}</b><span>${esc(h.o || `คนที่ ${i + 1}`)}</span></button>`).join('');
+  $('#nameHits').hidden = false;
+});
+$('#nameHits').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) openFilm(b.dataset.t); });
 function renderPick(ds) { $('#cands').innerHTML = ds.map(d => `<button class="cand" data-id="${d.id}"><img src="${d.image}" alt="" style="translate:${d.dx}% 0">${esc(d.name)}</button>`).join(''); }
 $('#cands').addEventListener('click', async (e) => { const b = e.target.closest('.cand'); if (!b) return; const d = DESIGNS.find(x => x.id === b.dataset.id); const q = b.querySelector('img').getBoundingClientRect(); await reveal(d, { x: q.left, y: q.top, w: q.width, h: q.height }); start(genericFilm(d)); });
 $('#pickAll').addEventListener('click', () => renderPick(DESIGNS));

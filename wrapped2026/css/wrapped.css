@@ -392,3 +392,8 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .bu-tally .guess{color:#9ff0ff}.bu-last.guess{box-shadow:inset 0 0 0 2px #9ff0ff}.bu-log .guess{color:#9ff0ff}
 .toast{position:fixed;z-index:50;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));padding:10px 14px;border-radius:14px;background:rgba(20,16,60,.92);box-shadow:0 0 0 1px #ff5d8f,0 10px 30px rgba(0,0,0,.4);color:#fff;font:13px/1.4 "IBM Plex Sans Thai",sans-serif;opacity:0;transform:translateY(-12px);transition:.3s;pointer-events:none}
 .toast.on{opacity:1;transform:none}
+.name-go{display:flex;flex-direction:column;gap:10px;width:100%}
+.name-hits{display:flex;flex-direction:column;gap:8px;width:100%}
+.name-hits .cta{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:start;padding-inline:20px}
+.name-hits .cta span{font-size:13px;font-weight:400;opacity:.8}
+.land .or{margin-top:14px}

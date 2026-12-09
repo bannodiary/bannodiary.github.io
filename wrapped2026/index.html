@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a0a2c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Outfit:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/wrapped.css">
+<link rel="stylesheet" href="css/wrapped.css?v=1210a">
 </head>
 <body data-ch="gateway">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -18,10 +18,13 @@
   <div class="land-in">
     <p class="eyebrow en">Banno's Diary · 2026 Wrapped</p>
     <h1 class="en-h">The Film of<br>Unexpected Adventures</h1>
-    <p class="lead">สแกนโปสการ์ดของคุณ เพื่อเปิดม้วนฟิล์มแห่งปี 2026</p>
+    <p class="lead">พิมพ์ชื่อเล่นของคุณ เพื่อเปิดม้วนฟิล์มแห่งปี 2026</p>
     <p class="mini" id="landMsg"></p>
-    <label class="field"><span>ชื่อเล่นของคุณ</span><input id="nick" type="text" maxlength="20" placeholder="เช่น มิว" autocomplete="nickname"></label>
-    <button class="cta" id="camBtn">สแกนการ์ดด้วยกล้อง</button><input id="cam" type="file" accept="image/*" capture="environment" hidden>
+    <form class="name-go" id="nameForm"><label class="field"><span>ชื่อเล่นของคุณ</span><input id="nick" type="text" maxlength="20" placeholder="เช่น มิว" autocomplete="nickname" enterkeyhint="go"></label>
+      <button class="cta" id="nameGo" type="submit">เปิดม้วนฟิล์มของฉัน</button></form>
+    <div class="name-hits" id="nameHits" hidden></div>
+    <p class="mini or">หรือสแกนการ์ดเพื่อดูเวอร์ชันทั่วไป</p>
+    <button class="cta ghost" id="camBtn">สแกนการ์ดด้วยกล้อง</button><input id="cam" type="file" accept="image/*" capture="environment" hidden>
     <label class="cta ghost" for="lib">เลือกรูปจากเครื่อง</label><input id="lib" type="file" accept="image/*" hidden>
     <p class="mini">วางการ์ดบนพื้นเรียบ ถ่ายตรง ๆ ให้เห็นทั้งใบ</p>
   </div>
@@ -101,15 +104,15 @@
 
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-body" id="modalBody"></div></div>
 
-<script src="js/designs.js"></script>
-<script src="js/recognizer.js"></script>
-<script src="js/art.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/scenes.js"></script>
-<script src="js/scanfx.js"></script>
-<script src="js/reveal3d.js"></script>
-<script src="js/burst.js"></script>
-<script src="js/main.js"></script>
+<script src="js/designs.js?v=1210a"></script>
+<script src="js/recognizer.js?v=1210a"></script>
+<script src="js/art.js?v=1210a"></script>
+<script src="js/fx.js?v=1210a"></script>
+<script src="js/sound.js?v=1210a"></script>
+<script src="js/scenes.js?v=1210a"></script>
+<script src="js/scanfx.js?v=1210a"></script>
+<script src="js/reveal3d.js?v=1210a"></script>
+<script src="js/burst.js?v=1210a"></script>
+<script src="js/main.js?v=1210a"></script>
 </body>
 </html>

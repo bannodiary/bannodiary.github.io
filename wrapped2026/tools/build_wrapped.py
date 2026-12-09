@@ -10,7 +10,7 @@ Private CSVs live in wrapped2026/private/ (gitignored). Only the minimal per-per
 is written to films/, and only for rows with publish=yes. Memorial rows also need
 publish=yes plus story_mode=memorial; the player then skips the ranking scenes.
 """
-import csv, json, sys, secrets, argparse
+import csv, json, sys, secrets, argparse, hashlib, re, unicodedata, shutil
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -103,7 +103,7 @@ def build(src, out, prefix):
     if rookie and not slots.get(rookie): rookie = None
 
     out.mkdir(parents=True, exist_ok=True)
-    written, skipped = [], []
+    written, skipped, by_name = [], [], defaultdict(list)
     for p in people:
         pid = p['person_id']
         if not yes(p.get('publish')):
@@ -113,6 +113,8 @@ def build(src, out, prefix):
         if not token:
             skipped.append(f'{pid} (no access_token)'); continue
         memorial = p.get('story_mode') == 'memorial' or p.get('status') == 'memorial'
+        if memorial and not yes(p.get('memorial_ok')):  # memorial films only go out after an explicit yes
+            skipped.append(f'{pid} (memorial: set memorial_ok=yes to publish)'); continue
         y0 = toint(p.get('first_met_year'))
         f = {'nickname': p.get('nickname') or pid, 'story_type': p.get('story_type') or None}
         if memorial: f['mode'] = 'memorial'
@@ -174,6 +176,18 @@ def build(src, out, prefix):
         f = prune(f)
         (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
         written.append(f'{prefix}{token}.json ← {pid}')
+        label = p.get('origin') or next((u for u in (p.get('universes') or '').split('|') if u), '') or             (f"รู้จักกันตั้งแต่ {p['first_met_year']}" if p.get('first_met_year') else '')
+        for nm in {name_key(x) for x in [p.get('nickname', '')] + re.split(r'[|,]', p.get('aliases') or '')} - {''}:
+            by_name[nm].append({'t': f'{prefix}{token}', 'n': p.get('nickname') or '', 'o': label})
+    # name lookup: films/n/<hash>.json, so a friend can type a nickname without the site exposing a list of everyone
+    nd = out / 'n'
+    if not prefix:
+        shutil.rmtree(nd, ignore_errors=True)
+    nd.mkdir(exist_ok=True)
+    for nm, hits in by_name.items():
+        (nd / f'{name_hash(nm)}.json').write_text(json.dumps(hits, ensure_ascii=False), encoding='utf-8')
+    dup = [h for h in by_name.values() if len(h) > 1]
+    print(f'name lookup: {len(by_name)} names, {len(dup)} shared by several people')
     print(f'{len(written)} film(s) written to {out}')
     for w in written: print('  ', w)
     if skipped: print('skipped (publish≠yes or no token):', ', '.join(skipped))
@@ -216,6 +230,14 @@ def import_lifeline(lifeline, dst):
         print('kept existing', ap)
     print('next: fill story_type, publish, access_token (see tools/templates) — tokens:', secrets.token_urlsafe(9))
 
+
+NAME_SALT = 'bw26:'
+def name_key(s):
+    s = unicodedata.normalize('NFC', s or '').lower()
+    s = re.sub(r"[\s.\-_'’]+", '', s)
+    return re.sub(r'^(พี่|น้อง|ครู|อาจารย์|อ\.|คุณ|p(?=[฀-๿]))', '', s) or s
+def name_hash(k):
+    return hashlib.sha256((NAME_SALT + k).encode('utf-8')).hexdigest()[:20]
 
 EDITION_ORDER = ['golden-glory', 'glory-awards', 'gold', 'ywc', 'blue']
 def edition_of(design_id):
