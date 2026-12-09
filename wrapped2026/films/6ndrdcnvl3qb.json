@@ -4,6 +4,11 @@
  "origin": {
   "name": "JWC14"
  },
+ "squad": {
+  "name": "JWC14",
+  "size": 5
+ },
+ "universes": 3,
  "dump": {
   "total_slots": 264,
   "slots": 0,

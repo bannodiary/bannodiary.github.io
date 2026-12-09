@@ -6,6 +6,15 @@
  "origin": {
   "name": "M.ID Chula"
  },
+ "squad": {
+  "name": "M.ID Chula",
+  "size": 9
+ },
+ "universes": 2,
+ "newbie": {
+  "no": 27,
+  "of": 27
+ },
  "dump": {
   "total_slots": 264,
   "slots": 0,

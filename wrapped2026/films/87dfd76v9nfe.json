@@ -4,6 +4,10 @@
  "origin": {
   "name": "JWC14"
  },
+ "squad": {
+  "name": "JWC14",
+  "size": 5
+ },
  "dump": {
   "total_slots": 264,
   "slots": 0,

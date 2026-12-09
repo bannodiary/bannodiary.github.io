@@ -8,6 +8,28 @@
   "color": "#9ff0ff"
  },
  "message": "ขอบคุณที่อยู่ด้วยกันทุกซีซันนะ",
+ "wish_next": "ปีหน้าขอให้ได้ไปทริปที่คุยกันไว้สักทีนะ! (ตัวอย่าง)",
+ "universes": 2,
+ "hall": [
+  {
+   "year": 2024,
+   "title": "Best Supporting Friend",
+   "desc": "ตัวอย่างรางวัลปี 2024"
+  },
+  {
+   "year": 2025,
+   "title": "Dump Bingo 2025 อันดับ 2"
+  }
+ ],
+ "award_day": [
+  {
+   "type": "video",
+   "src": "media/demo-regular-aw0.mp4",
+   "tease": true,
+   "caption": "วันมอบ Banno Award postcard (วิดีโอตัวอย่าง)",
+   "year": 2026
+  }
+ ],
  "dump": {
   "total_slots": 288,
   "slots": 14,

@@ -179,11 +179,11 @@ async function go(i) {
   transitioning = true;
   const s = list[i], prev = list[idx], stage = $('#stage');
   const chapterChange = !prev || prev.ch !== s.ch;
-  const old = stage.querySelector('.scene.on');
-  if (old) old.classList.add('out');
+  const olds = [...stage.querySelectorAll('.scene')]; // all of them: a scene added this frame isn't .on yet
+  olds.forEach((o) => o.classList.add('out'));
   if (chapterChange) { Sound.whoosh(); sky.theme(s.ch); await sky.warpPulse(i === 0 ? 700 : 1100); }
   else await new Promise(r => setTimeout(r, 380));
-  if (old) old.remove();
+  olds.forEach((o) => o.remove()); stage.querySelectorAll('.scene').forEach((o) => o.remove());
   const el = document.createElement('section');
   el.className = `scene sc-${s.id} ch-${s.ch}`; el.innerHTML = s.html(film); stage.appendChild(el);
   idx = i; document.body.dataset.ch = s.ch;
@@ -205,7 +205,7 @@ $('#stage').addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]');
   if (act) { e.stopPropagation(); const a = act.dataset.act; if (a === 'next') { busyUntil = 0; next(); } else if (a === 'share') share(); else if (a === 'replay') start(film); return; }
   const z = e.target.closest('[data-zoom]'); if (z && z.dataset.zoom) { e.stopPropagation(); zoom(z.dataset.zoom); return; }
-  if (e.target.closest('button,a,input')) return;
+  if (e.target.closest('button,a,input,video,.no-tap')) return;
   const r = $('#stage').getBoundingClientRect(); tap(e.clientX - r.left < r.width * 0.3 ? -1 : 1);
 });
 let sx = null;

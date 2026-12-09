@@ -3,6 +3,10 @@
  "story_type": "new",
  "first_met_year": 2026,
  "friendship_years": 0,
+ "newbie": {
+  "no": 24,
+  "of": 27
+ },
  "dump": {
   "total_slots": 264,
   "slots": 0,

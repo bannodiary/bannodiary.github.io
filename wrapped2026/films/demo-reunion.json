@@ -9,6 +9,14 @@
  },
  "reunion_gap_days": 540,
  "message": "ในที่สุดก็ได้เจอกันอีกครั้ง",
+ "universes": 2,
+ "hall": [
+  {
+   "year": 2025,
+   "title": "The Comeback Kid",
+   "desc": "ตัวอย่าง"
+  }
+ ],
  "dump": {
   "total_slots": 288,
   "slots": 4,

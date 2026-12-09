@@ -92,9 +92,21 @@ def build(src, out, prefix):
     collector_no = {pid: i for i, pid in enumerate(order, 1)}
     history = defaultdict(set)
     for c in cards: history[c['person_id']].add(int(c['year']))
-    manual_ach = defaultdict(list)
+    manual_ach, past_ach = defaultdict(list), defaultdict(list)
     for r in read(src, 'achievements.csv'):
         if r.get('year', str(YEAR)) == str(YEAR): manual_ach[r['person_id']].append(r)
+        elif toint(r.get('year')) and toint(r['year']) < YEAR and r.get('title'):
+            past_ach[r['person_id']].append({'year': toint(r['year']), 'title': r['title'].replace('Banno Award: ', ''), 'desc': r.get('desc') or None})
+    # award-day photos / videos (media files sit in <src>/media and are copied next to the films)
+    award_media = defaultdict(list)
+    for r in read(src, 'award_media.csv'):
+        if r.get('src'): award_media[r['person_id']].append(r)
+    media_out = out.parent / 'media'
+    # people in this year's film, by group and by first-met date (for newcomers)
+    published = [p for p in people if yes(p.get('publish')) and p.get('access_token')]
+    group_size = Counter(p.get('origin') for p in published if p.get('origin'))
+    newbies = sorted((p for p in published if p.get('story_type') == 'new'), key=lambda p: (p.get('first_met_date') or '9', p['person_id']))
+    newbie_no = {p['person_id']: i for i, p in enumerate(newbies, 1)}
     designs_printed = {}
     for r in read(src, 'designs.csv'): designs_printed[r['design_id']] = toint(r.get('printed'))
 
@@ -123,6 +135,24 @@ def build(src, out, prefix):
         if p.get('first_photo'): f['first_photo'] = p['first_photo']
         if toint(p.get('reunion_gap_days')): f['reunion_gap_days'] = toint(p['reunion_gap_days'])
         if p.get('message'): f['message'] = p['message']
+        if p.get('wish_next'): f['wish_next'] = p['wish_next']
+        if p.get('origin') and group_size[p['origin']] >= 3: f['squad'] = {'name': p['origin'], 'size': group_size[p['origin']]}
+        n_univ = len([u for u in (p.get('universes') or '').split('|') if u])
+        if n_univ >= 2: f['universes'] = n_univ
+        if pid in newbie_no:
+            f['newbie'] = {'no': newbie_no[pid], 'of': len(newbies), 'met': (p.get('first_met_date') or '')[:10] or None}
+        if past_ach.get(pid):
+            f['hall'] = sorted(past_ach[pid], key=lambda a: a['year'])[-8:]
+        am = []
+        for i, r in enumerate(award_media.get(pid, [])[:3]):
+            srcf = Path(src) / 'media' / r['src']
+            if not srcf.exists(): print('  missing award media:', srcf); continue
+            media_out.mkdir(exist_ok=True)
+            name = f'{prefix}{token}-aw{i}{srcf.suffix.lower()}'
+            shutil.copyfile(srcf, media_out / name)
+            kind = 'video' if srcf.suffix.lower() in ('.mp4', '.mov', '.m4v', '.webm') else 'photo'
+            am.append({'type': kind, 'src': f'media/{name}', 'tease': yes(r.get('tease')), 'caption': r.get('caption') or None, 'year': toint(r.get('year'))})
+        if am: f['award_day'] = am
 
         s = slots.get(pid, 0)
         if total and not memorial:
@@ -246,7 +276,8 @@ def edition_of(design_id):
 
 HEADERS = {
     'people.csv': ['person_id', 'nickname', 'first_met_year', 'origin', 'origin_color', 'story_type', 'reunion_gap_days', 'message',
-                   'first_photo', 'status', 'story_mode', 'publish', 'access_token', 'universes', 'then_src', 'then_label', 'now_src', 'now_label', 'note_private'],
+                   'first_photo', 'status', 'story_mode', 'publish', 'access_token', 'universes', 'then_src', 'then_label', 'now_src', 'now_label', 'note_private',
+                   'first_met_date', 'wish_next', 'aliases', 'memorial_ok'],
     'dump_months.csv': ['month', 'cells', 'image'],
     'dump_appearances.csv': ['month', 'cell', 'person_id', 'image'],
     'prev_stats.csv': ['person_id', 'slots', 'airtime', 'rank', 'total_slots'],
@@ -254,6 +285,7 @@ HEADERS = {
     'collectibles.csv': ['person_id', 'year', 'edition', 'serial', 'received_date', 'access_token'],
     'achievements.csv': ['person_id', 'year', 'achievement_id', 'title', 'desc', 'kind'],
     'designs.csv': ['design_id', 'printed'],
+    'award_media.csv': ['person_id', 'year', 'src', 'tease', 'caption'],
 }
 
 if __name__ == '__main__':

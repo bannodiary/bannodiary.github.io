@@ -138,6 +138,27 @@
         ${num(f.reunion_gap_days) && f.story_type === 'reunion' ? `<p class="mini">ห่างกันไป ${fmt(f.reunion_gap_days)} วัน</p>` : ''}</div>`; } },
 
     // ── Fragments of 2026 ────────────────────────────────────
+    { id: 'rookie', ch: 'clock', when: (f) => !!f.newbie,
+      html: (f) => { const n = f.newbie, days = n.met ? Math.max(1, Math.round((Date.now() - new Date(n.met)) / 864e5)) : 0;
+        return `
+        <div class="cast-badge"><span class="en">New Cast</span><b class="num">#<span class="cnt">0</span></b><small>of ${n.of}</small></div>
+        <div class="copy"><p class="eyebrow en">Welcome to the Cast</p>
+          <h2 class="th-h">นักแสดงหน้าใหม่ของปี 2026</h2>
+          <p>คุณคือเพื่อนใหม่คนที่ <b class="num">${n.no}</b> จาก <b class="num">${n.of}</b> คน ที่ปีนี้ได้เข้ามาอยู่ในม้วนฟิล์มของฉัน</p>
+          ${n.met ? `<p>เราเจอกันครั้งแรกเมื่อ <b>${thDate(n.met)}</b><br>รู้จักกันมาแล้ว <b class="num">${fmt(days)}</b> วัน</p>` : ''}
+          <p class="mini">ซีซันแรกของเราเพิ่งเริ่มต้นเท่านั้นเอง</p></div>`; },
+      enter: (el, f, api) => { countUp(el.querySelector('.cnt'), f.newbie.no, 1100); later(el, 1200, () => { api.sound.sparkle(); api.burstAt(el.querySelector('.cast-badge'), { n: 40 }); }); } },
+
+    { id: 'squad', ch: 'clock', when: (f) => !!f.squad,
+      html: (f) => `
+        <div class="squad">${Array.from({ length: Math.min(f.squad.size, 24) }, (_, i) => `<i style="--i:${i}" class="${i === 0 ? 'me' : ''}"></i>`).join('')}</div>
+        <div class="copy"><p class="eyebrow en">Your Universe</p>
+          <p>จากจักรวาล <b>${esc(f.squad.name)}</b></p>
+          <div class="huge num"><span class="cnt">0</span><small> คน</small></div>
+          <p>ที่ได้มีชื่ออยู่ในม้วนฟิล์มปีนี้ด้วยกัน รวมถึงคุณ</p>
+          ${num(f.universes) ? `<p class="mini">และเราเจอกันมาแล้วใน <b class="num">${f.universes}</b> จักรวาล</p>` : ''}</div>`,
+      enter: (el, f) => countUp(el.querySelector('.cnt'), f.squad.size, 1200) },
+
     { id: 'dump', ch: 'fragments', when: (f) => !!f.dump && f.dump.slots > 0 && f.mode !== 'memorial',
       html: (f) => `
         <div class="jigsaw">${Array.from({ length: 12 }, (_, i) => { const r = Math.floor(i / 4), c = i % 4, s = [r ? -1 : 0, c < 3 ? 1 : 0, r < 2 ? 1 : 0, c ? -1 : 0];
@@ -214,6 +235,16 @@
       enter: (el, f, api) => later(el, 1200, () => api.sound.sparkle()) },
 
     // ── Starlight Collection (awards) ────────────────────────
+    { id: 'hall', ch: 'starlight', when: (f) => (f.hall || []).length > 0,
+      html: (f) => { const yrs = [...new Set(f.hall.map(a => a.year))];
+        return `
+        <div class="copy"><p class="eyebrow en">Banno Award · Hall of Fame</p>
+          <h2 class="th-h">ก่อนจะเปิดรางวัลปีนี้…</h2>
+          <p>ย้อนดูเส้นทางรางวัลของคุณกันหน่อย คุณมีชื่ออยู่ใน Banno Award มาแล้ว <b class="num">${yrs.length}</b> ปี</p></div>
+        <ol class="hall">${f.hall.map((a, i) => `<li style="--i:${i}"><span class="en yr">${a.year}</span><div><b>${esc(a.title)}</b>${a.desc ? `<small>${esc(a.desc)}</small>` : ''}</div></li>`).join('')}
+          <li class="now" style="--i:${f.hall.length}"><span class="en yr">2026</span><div><b>?</b><small>แตะเพื่อไปดูรางวัลปีนี้</small></div></li></ol>`; },
+      enter: (el, f, api) => later(el, 400 + f.hall.length * 250, () => api.sound.sparkle()) },
+
     { id: 'achievements', ch: 'starlight', when: (f) => (f.achievements || []).some(a => ACH[a] || a.title),
       html: (f) => { const list = f.achievements.map(a => typeof a === 'string' ? ACH[a] && { id: a, t: ACH[a][0], d: ACH[a][1], k: ACH[a][2] } : { t: a.title, d: a.desc || '', k: a.kind || 'gold' }).filter(Boolean).slice(0, 3);
         return `
@@ -223,6 +254,28 @@
           <div class="aw-back ${a.k}"><div class="aw-star">${Art.sparkle('#fff')}</div><b class="en">${esc(a.t)}</b><span>${esc(a.d)}</span></div></div></button>`).join('')}</div>`; },
       enter: (el, f, api) => {
         el.querySelectorAll('.award').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (b.classList.contains('open')) return; b.classList.add('open'); api.sound.chime(); api.burstAt(b, { colors: ['#ffe08a', '#fff', '#ffd36b'], n: 50 }); }));
+      } },
+
+    { id: 'awardday', ch: 'starlight', when: (f) => (f.award_day || []).length > 0,
+      html: (f) => { const m = f.award_day[0], tease = m.tease, yr = m.year || 2026;
+        const media = m.type === 'video'
+          ? `<video class="ad-media" src="${esc(m.src)}" playsinline preload="metadata" ${tease ? '' : 'autoplay muted loop'}></video>`
+          : `<img class="ad-media" src="${esc(m.src)}" alt="">`;
+        return `
+        <div class="copy"><p class="eyebrow en">Award Day ${yr}</p>
+          <p>${tease ? 'จำได้ไหม… วันที่คุณรับ Banno Award' : 'ภาพจากวันที่คุณรับ Banno Award'}</p></div>
+        <div class="ad-frame no-tap ${m.type}${tease ? ' teased' : ''}">${media}
+          ${tease ? `<div class="ad-veil"><b>กล้าดูไหม?</b><span>ถ้าไม่เขินก็เปิดเลย!</span>
+            <button class="cta ad-open">เปิดเลย!</button><button class="link ad-skip">ไม่ดีกว่า เขิน &gt;///&lt;</button></div>` : ''}
+          ${m.type === 'video' && !tease ? '<button class="ad-sound" aria-label="เปิดเสียง">เปิดเสียง</button>' : ''}</div>
+        ${m.caption ? `<p class="mini ad-cap">${esc(m.caption)}</p>` : ''}`; },
+      enter: (el, f, api) => {
+        const fr = el.querySelector('.ad-frame'), v = el.querySelector('video');
+        el.querySelector('.ad-open')?.addEventListener('click', (e) => { e.stopPropagation(); fr.classList.remove('teased'); fr.classList.add('revealed');
+          api.sound.chime(); api.burstAt(fr, { n: 60, colors: ['#ffe08a', '#ff9ec7', '#fff'] }); if (v) { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); } });
+        el.querySelector('.ad-skip')?.addEventListener('click', (e) => { e.stopPropagation(); api.next(); });
+        el.querySelector('.ad-sound')?.addEventListener('click', (e) => { e.stopPropagation(); v.muted = !v.muted; e.target.textContent = v.muted ? 'เปิดเสียง' : 'ปิดเสียง'; if (v.paused) v.play().catch(() => {}); });
+        if (v) v.addEventListener('click', (e) => { e.stopPropagation(); if (!fr.classList.contains('teased')) v.paused ? v.play() : v.pause(); });
       } },
 
     // ── Memory Library ───────────────────────────────────────
@@ -297,6 +350,23 @@
       enter: (el, f) => countUp(el.querySelector('.cnt'), f.card.collector_number || 0, 1300) },
 
     // ── Beyond the Next Sky ──────────────────────────────────
+    { id: 'next', ch: 'beyond', when: (f) => f.mode !== 'memorial',
+      html: (f) => { const left = Math.ceil((new Date('2027-01-01T00:00:00+07:00') - Date.now()) / 864e5);
+        const teasers = [
+          f.card ? 'การ์ดสะสมลายใหม่ที่ยังไม่มีใครเคยเห็น' : 'ของที่ระลึกชิ้นใหม่ที่กำลังออกแบบอยู่',
+          f.dump && f.dump.slots ? `ปีหน้าคุณจะติด Dump กี่เฟรม? (ปีนี้ ${f.dump.slots} เฟรม)` : 'ม้วนฟิล์ม 12 เดือนใหม่ที่ยังว่างรอคุณอยู่',
+          (f.achievements || []).length || (f.hall || []).length ? 'Banno Award 2027 สาขาใหม่ ๆ' : 'Banno Award 2027 ที่อาจมีชื่อคุณ',
+        ];
+        return `
+        <div class="copy"><p class="eyebrow en">Coming Next Season</p>
+          <h2 class="en-h">2027</h2>
+          <p>ม้วนฟิล์มม้วนต่อไปกำลังจะเริ่มถ่ายทำ…</p></div>
+        <ul class="spoilers">${teasers.map((t, i) => `<li style="--i:${i}"><i>${Art.sparkle('#ffe08a')}</i><span>${esc(t)}</span><em class="en">coming soon</em></li>`).join('')}</ul>
+        <div class="copy bottom"><p class="lead">สวัสดีปีใหม่ 2027 ล่วงหน้านะ</p>
+          <p>${esc(f.wish_next || 'ขอให้ปีหน้าเป็นปีที่ใจดีกับคุณ มีเรื่องสนุก ๆ ให้เก็บไว้เยอะ ๆ แล้วมาเจอกันใหม่ในม้วนฟิล์มปีหน้านะ')}</p>
+          ${left > 0 && left < 60 ? `<p class="mini">อีก <b class="num">${left}</b> วันจะถึงปี 2027</p>` : ''}</div>`; },
+      enter: (el, f, api) => { later(el, 500, () => api.sound.whoosh()); [0, 1, 2].forEach((i) => later(el, 900 + i * 450, () => api.burstAt(el.querySelectorAll('.spoilers li')[i], { n: 24 }))); } },
+
     { id: 'credits', ch: 'beyond', when: () => true,
       html: (f) => `
         ${clouds('pearl', 'low bright')}

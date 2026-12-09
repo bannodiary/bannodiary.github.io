@@ -4,6 +4,17 @@
  "origin": {
   "name": "M.ID Chula"
  },
+ "squad": {
+  "name": "M.ID Chula",
+  "size": 9
+ },
+ "universes": 2,
+ "hall": [
+  {
+   "year": 2025,
+   "title": "Dump Bingo 2025 อันดับ 12 · 6 ครั้ง"
+  }
+ ],
  "dump": {
   "total_slots": 264,
   "slots": 0,

@@ -4,6 +4,17 @@
  "origin": {
   "name": "PSU"
  },
+ "squad": {
+  "name": "PSU",
+  "size": 25
+ },
+ "universes": 3,
+ "hall": [
+  {
+   "year": 2025,
+   "title": "Dump Bingo 2025 อันดับ 6 · 13 ครั้ง"
+  }
+ ],
  "dump": {
   "total_slots": 264,
   "slots": 0,

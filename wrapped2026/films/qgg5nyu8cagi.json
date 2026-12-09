@@ -4,6 +4,16 @@
  "origin": {
   "name": "YWC"
  },
+ "squad": {
+  "name": "YWC",
+  "size": 23
+ },
+ "hall": [
+  {
+   "year": 2025,
+   "title": "Dump Bingo 2025 อันดับ 10 · 7 ครั้ง"
+  }
+ ],
  "dump": {
   "total_slots": 264,
   "slots": 0,

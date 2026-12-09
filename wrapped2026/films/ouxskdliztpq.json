@@ -4,6 +4,10 @@
  "origin": {
   "name": "Yorwor"
  },
+ "squad": {
+  "name": "Yorwor",
+  "size": 40
+ },
  "dump": {
   "total_slots": 264,
   "slots": 0,

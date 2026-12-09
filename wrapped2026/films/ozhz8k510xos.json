@@ -4,6 +4,10 @@
  "origin": {
   "name": "PSU"
  },
+ "squad": {
+  "name": "PSU",
+  "size": 25
+ },
  "dump": {
   "total_slots": 264,
   "slots": 0,

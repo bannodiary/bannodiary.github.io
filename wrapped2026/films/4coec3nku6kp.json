@@ -6,6 +6,11 @@
  "origin": {
   "name": "Teacher"
  },
+ "squad": {
+  "name": "Teacher",
+  "size": 11
+ },
+ "universes": 4,
  "dump": {
   "total_slots": 264,
   "slots": 0,

@@ -6,6 +6,13 @@
  "origin": {
   "name": "Bannobrave"
  },
+ "universes": 12,
+ "hall": [
+  {
+   "year": 2025,
+   "title": "Dump Bingo 2025 อันดับ 3 · 18 ครั้ง"
+  }
+ ],
  "dump": {
   "total_slots": 264,
   "slots": 0,

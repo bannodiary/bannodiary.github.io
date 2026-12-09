@@ -4,6 +4,17 @@
  "origin": {
   "name": "Yorwor"
  },
+ "squad": {
+  "name": "Yorwor",
+  "size": 40
+ },
+ "universes": 2,
+ "hall": [
+  {
+   "year": 2025,
+   "title": "Dump Bingo 2025 อันดับ 29 · 1 ครั้ง"
+  }
+ ],
  "dump": {
   "total_slots": 264,
   "slots": 0,

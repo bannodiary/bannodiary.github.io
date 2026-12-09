@@ -8,6 +8,11 @@
   "color": "#ffd873"
  },
  "message": "ดีใจที่ได้รู้จักปีนี้!",
+ "newbie": {
+  "no": 1,
+  "of": 1,
+  "met": "2026-03-15"
+ },
  "dump": {
   "total_slots": 288,
   "slots": 9,

@@ -4,6 +4,10 @@
  "origin": {
   "name": "M.ID Chula"
  },
+ "squad": {
+  "name": "M.ID Chula",
+  "size": 9
+ },
  "dump": {
   "total_slots": 264,
   "slots": 0,
