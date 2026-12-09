@@ -207,14 +207,18 @@ async function share() {
     <div class="row"><a class="cta" href="${url}" download="banno-wrapped-2026.jpg">บันทึกรูป</a><button class="cta ghost x">ปิด</button></div>`);
 }
 async function shareCard(f) {
-  try { await document.fonts.ready; } catch {}
+  const FONTS = ['600 92px "IBM Plex Sans Thai"', '500 40px "IBM Plex Sans Thai"', '600 96px "Space Grotesk"', '600 40px Cinzel', 'italic 600 60px "Cormorant Garamond"', '500 30px Outfit'];
+  try { await Promise.race([Promise.all(FONTS.map((q) => document.fonts.load(q, 'กขค ABC 123'))), ScanFX.wait(2500)]); await document.fonts.ready; } catch {}
   const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0a2c'); g.addColorStop(.55, '#2b2f86'); g.addColorStop(1, '#c9c3f2'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   for (let i = 0; i < 140; i++) { x.globalAlpha = .2 + (i % 7) / 9; x.fillStyle = '#fff'; x.beginPath(); x.arc((i * 397) % W, (i * 211) % 1300, 1 + (i % 3), 0, 7); x.fill(); }
   x.globalAlpha = 1;
   const star = (cx, cy, s, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(cx, cy - s); x.quadraticCurveTo(cx + s * .1, cy - s * .1, cx + s, cy); x.quadraticCurveTo(cx + s * .1, cy + s * .1, cx, cy + s); x.quadraticCurveTo(cx - s * .1, cy + s * .1, cx - s, cy); x.quadraticCurveTo(cx - s * .1, cy - s * .1, cx, cy - s); x.fill(); };
   star(150, 260, 40, '#fff'); star(930, 420, 28, '#ffe08a'); star(880, 180, 18, '#fff');
-  x.textAlign = 'center';
+  x.textAlign = 'left';
+  const fill = x.fillText.bind(x); // centered by hand: iOS can misplace textAlign=center while a web font is still arriving
+  x.fillText = (t, cx, y, max) => { let w = x.measureText(t).width; const k = max && w > max ? max / w : 1; w *= k;
+    x.save(); x.translate(cx - w / 2, y); x.scale(k, 1); fill(t, 0, 0); x.restore(); };
   x.fillStyle = '#cfc4f5'; x.font = '600 40px Cinzel, serif'; x.fillText("BANNO'S DIARY · 2026 WRAPPED", W / 2, 140);
   const d = DESIGNS.find(z => z.id === f.card?.design_id);
   if (d) { const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = d.image; }); if (im) { x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 50; x.shadowOffsetY = 20; x.drawImage(im, 240 + d.dx / 100 * 600, 190, 600, 600 * im.height / im.width); x.restore(); } }

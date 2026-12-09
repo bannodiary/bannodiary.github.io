@@ -128,6 +128,7 @@
       };
       this.coarse = mk(9, Ec);
       this.fine = mk(3, Ef);
+      this.coarseS = mk(15, Ec); // sparse grid for the pyramid search
       // Classification points (step 2 over mask) and face points (every px in face box)
       const cp = [], fp = [];
       for (let y = 1; y < FH; y += 2) for (let x = 1; x < FW; x += 2) if (mask[y * FW + x]) cp.push(y * FW + x);
@@ -145,25 +146,55 @@
       return this;
     }
 
-    async recognize(img, onStage, dense) {
+    // Upside-down stickers: when nothing fits, retry on the photo turned 180° (wide tilt range),
+    // then map the pose back so the on-screen outline still lands on the real sticker.
+    async recognize(img, onStage) {
+      const r = await this.search(img, onStage);
+      if (r.found !== false && r.align >= 0.55) return r;
+      let best = r;
+      const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height, k = Math.min(1, 900 / Math.max(W0, H0));
+      const w = Math.round(W0 * k), h = Math.round(H0 * k);
+      for (const q of [2]) { // 90°/270° cost a lot and rescued nothing in testing; keep upside-down only
+        const c = document.createElement('canvas'); c.width = q % 2 ? h : w; c.height = q % 2 ? w : h;
+        const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); x.rotate(q * Math.PI / 2); x.drawImage(img, -w / 2, -h / 2, w, h);
+        onStage && onStage('retry');
+        const rr = await this.search(c, null, true, true); c.width = c.height = 0;
+        if (rr.found === false || !(rr.align > (best.align || 0))) continue;
+        const [tx, ty, a, b, cc, d] = rr.T, fw = q % 2 ? rr.fh : rr.fw, fh = q % 2 ? rr.fw : rr.fh;
+        rr.T = q === 2 ? [fw - tx, fh - ty, -a, -b, -cc, -d]
+          : q === 1 ? [ty, fh - tx, cc, d, -a, -b]
+          : [fw - ty, tx, -cc, -d, a, b];
+        rr.fw = fw; rr.fh = fh; best = rr;
+        if (rr.align >= 0.55) break;
+      }
+      return best;
+    }
+
+    async search(img, onStage, dense, quick) {
       const tick = () => new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = () => r(); m.port2.postMessage(0); });
       const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height;
       const sz = (L) => { const k = L / Math.max(W0, H0); return [Math.round(W0 * k), Math.round(H0 * k)]; };
-      const [cw, ch] = sz(COARSE), [fw, fh] = sz(FINE);
-      const cpx = pixels(img, cw, ch), fpx = pixels(img, fw, fh);
-      const Pc = edges(gray(cpx, cw * ch), cw, ch, 1);
+      const [fw, fh] = sz(FINE);
+      const fpx = pixels(img, fw, fh);
       const Pf = edges(gray(fpx, fw * fh), fw, fh, 1);
       onStage && onStage('search'); await tick();
 
-      // 1) coarse exhaustive search: scale (sticker width fraction), rotation, position
-      const { pts, tv } = this.coarse, top = [];
-      const minSide = Math.min(cw, ch);
-      const np = tv.length, maxOut = np * 0.12;
-      for (let f = 0.35; f <= 1.05; f *= dense ? 1.05 : 1.1) {
-        const s = f * minSide / FW;
-        for (let th = -21; th <= 21; th += dense ? 3 : 6) {
+      // 1) coarse exhaustive search over scale (sticker width as a share of the short side), rotation, position.
+      // Each scale is searched on a pyramid level where the sticker is ~TW px wide, so small stickers far
+      // from the camera get as much detail as big ones, at a similar cost per position.
+      const { pts, tv } = this.coarseS, np = tv.length, maxOut = np * 0.12, TW = 80, PS = 3;
+      const levels = new Map(), level = (L) => {
+        L = Math.max(96, Math.min(FINE, Math.round(L / 16) * 16));
+        if (!levels.has(L)) { const [w, h] = sz(L); levels.set(L, { w, h, P: edges(gray(pixels(img, w, h), w * h), w, h, 1) }); }
+        return levels.get(L);
+      };
+      const ratio = Math.max(W0, H0) / Math.min(W0, H0), bins = new Map(); let fi = 0;
+      const fMin = dense ? 0.15 : 0.28, fMul = dense ? 1.1 : 1.13, rMax = dense ? 48 : 24, rStep = 6;
+      for (let f = fMin; f <= 1.05; f *= fMul) {
+        const lv = level(TW / f * ratio), { w: cw, h: ch, P: Pc } = lv, s = f * Math.min(cw, ch) / FW, kf = fw / cw;
+        for (let th = -rMax; th <= rMax; th += rStep) {
           const r = th * Math.PI / 180, a = s * Math.cos(r), b = s * Math.sin(r);
-          for (let ty = (ch * 0.12) | 0; ty < ch * 0.88; ty += 2) for (let tx = (cw * 0.12) | 0; tx < cw * 0.88; tx += 2) {
+          for (let ty = (ch * 0.1) | 0; ty < ch * 0.9; ty += PS) for (let tx = (cw * 0.1) | 0; tx < cw * 0.9; tx += PS) {
             let sp = 0, spp = 0, stp = 0, out = 0;
             for (let i = 0; i < np; i++) {
               const px = pts[2 * i], py = pts[2 * i + 1];
@@ -173,32 +204,36 @@
             }
             if (out > maxOut) continue;
             const n = np - out, sc = stp / Math.sqrt(Math.max(1e-9, spp - sp * sp / n)) * (n / np);
-            if (sc > 0) top.push([sc, tx, ty, a, -b, b, a]);
+            if (sc > 0) { const key = (((tx * kf / 10) | 0) * 1000 + ((ty * kf / 10) | 0)) * 16 + ((fi / 3) | 0), o = bins.get(key);
+              if (!o || o[0] < sc) bins.set(key, [sc, tx * kf, ty * kf, a * kf, -b * kf, b * kf, a * kf]); }
           }
         }
-        await tick();
+        fi++; await tick();
       }
-      top.sort((p, q) => q[0] - p[0]);
-      const seeds = [];
+      for (const lv of levels.values()) lv.P = null;
+      const top = [...bins.values()].sort((p, q) => q[0] - p[0]);
+      // spatial non-max suppression: busy backgrounds (wood grain, keyboards) pile up near-duplicate
+      // candidates in one spot, so keep only the best per area and refine many areas
+      const seeds = [], want = dense ? 28 : 14;
       for (const c of top) {
-        if (seeds.length >= (dense ? 16 : 8)) break;
-        if (seeds.every(s => Math.hypot(s[1] - c[1], s[2] - c[2]) > 4 || Math.abs(s[3] - c[3]) > 0.05)) seeds.push(c);
+        if (seeds.length >= want) break;
+        const w = Math.hypot(c[3], c[4]) * FW;
+        if (seeds.every(s => Math.hypot(s[1] - c[1], s[2] - c[2]) > 0.3 * Math.min(w, Math.hypot(s[3], s[4]) * FW))) seeds.push(c);
       }
       if (!seeds.length) return { found: false };
       onStage && onStage('refine'); await tick();
 
       // 2) refine each seed on the fine level with a 6-dof affine coordinate descent
-      const k = fw / cw;
       let best = null;
       for (const s of seeds) {
-        let T = [s[1] * k, s[2] * k, s[3] * k, s[4] * k, s[5] * k, s[6] * k];
+        let T = s.slice(1);
         const res = this.descend(Pf, fw, fh, T);
         if (!best || res.score > best.score) best = res;
       }
       const align = best.score; this.lastSeeds = seeds;
-      if (!dense && align < 0.55) {
+      if (!dense && !quick && align < 0.55) {
         onStage && onStage('retry');
-        const again = await this.recognize(img, onStage, true);
+        const again = await this.search(img, onStage, true);
         if (again.found !== false && again.align > align) return again;
       }
       onStage && onStage('compare'); await tick();
@@ -226,7 +261,7 @@
       });
       results.sort((p, q) => q.score - p.score);
       const margin = results[0].score - results[1].score;
-      return { found: align > 0.3, align, margin, confident: (align > 0.4 && margin > 0.05) || (align > 0.8 && margin > 0.025) || margin > 0.4, results, T: best.T, fw, fh, outline: this.coarse.pts, warpL: WL };
+      return { found: align > 0.3, align, margin, confident: (align > 0.4 && margin > 0.05) || (align > 0.8 && margin > 0.025) || (align > 0.45 && margin > 0.4), results, T: best.T, fw, fh, outline: this.coarse.pts, warpL: WL };
     }
 
     descend(P, w, h, T) {

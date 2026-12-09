@@ -92,7 +92,7 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 @keyframes glow{50%{filter:drop-shadow(0 0 30px rgba(220,200,255,.8))}}
 .reel-float{position:absolute;top:44%;right:10%;width:74px;z-index:2;animation:bob 5s ease-in-out infinite}
 .art-reel{width:100%;display:block}.art-reel .spin{transform-origin:50% 50%;animation:spin 6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{50%{transform:translateY(-14px) rotate(-6deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{50%{translate:0 -14px;rotate:-6deg}}@keyframes spinR{to{rotate:360deg}}
 .sc-welcome .copy{margin-top:auto}
 
 /* 02 previously */
@@ -141,7 +141,7 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .tl i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
 .tl:last-child i{width:16px;height:16px;background:#fff}
 .timeline{background:linear-gradient(var(--gold),var(--gold)) 0 4px/100% 2px no-repeat}
-.route-orb{width:min(42vw,170px);animation:clockIn 1.2s both,spin 30s linear infinite}
+.route-orb{width:min(42vw,170px);animation:clockIn 1.2s both,spinR 30s linear infinite}
 .route-orb svg,.art-crystal{width:100%;display:block}
 
 /* 07 dump jigsaw */
