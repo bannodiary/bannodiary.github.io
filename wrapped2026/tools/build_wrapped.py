@@ -80,12 +80,18 @@ def build(src, out, prefix):
     mems = defaultdict(list)
     for r in read(src, 'memories.csv'):
         if r.get('date', '').startswith(str(YEAR)): mems[r['person_id']].append(r)
+    # Designs are handed out at random, so nobody records who got which design: a row only says a person
+    # received a card of an edition (gold / blue / ...). The design itself comes from the scan in the browser.
     cards = [r for r in read(src, 'collectibles.csv')]
-    this_year = sorted([c for c in cards if c.get('year') == str(YEAR)], key=lambda c: (c.get('received_date') or '9', c.get('serial', '')))
-    collector_no = {c['person_id']: i for i, c in enumerate(this_year, 1)}
-    design_count = Counter(c.get('design_id') for c in this_year)
-    history = defaultdict(list)
-    for c in cards: history[c['person_id']].append(int(c['year']))
+    mine = defaultdict(list)
+    for c in cards:
+        if c.get('year') == str(YEAR): mine[c['person_id']].append(c)
+    def editions(rows):
+        return sorted({(c.get('edition') or edition_of(c.get('design_id'))) for c in rows} - {''}, key=EDITION_ORDER.index)
+    order = sorted(mine, key=lambda pid: (min((c.get('received_date') or '9') for c in mine[pid]), pid))
+    collector_no = {pid: i for i, pid in enumerate(order, 1)}
+    history = defaultdict(set)
+    for c in cards: history[c['person_id']].add(int(c['year']))
     manual_ach = defaultdict(list)
     for r in read(src, 'achievements.csv'):
         if r.get('year', str(YEAR)) == str(YEAR): manual_ach[r['person_id']].append(r)
@@ -102,8 +108,8 @@ def build(src, out, prefix):
         pid = p['person_id']
         if not yes(p.get('publish')):
             skipped.append(pid); continue
-        card = next((c for c in this_year if c['person_id'] == pid), None)
-        token = (card or {}).get('access_token') or p.get('access_token')
+        rows = mine.get(pid) or []
+        token = next((c.get('access_token') for c in rows if c.get('access_token')), None) or p.get('access_token')
         if not token:
             skipped.append(f'{pid} (no access_token)'); continue
         memorial = p.get('story_mode') == 'memorial' or p.get('status') == 'memorial'
@@ -158,12 +164,13 @@ def build(src, out, prefix):
             f['highlights'] = [{'src': x.get('src'), 'caption': x.get('caption')} for x in m if x.get('highlight') == 'yes'][:6]
         if p.get('then_src') and p.get('now_src'):
             f['then_now'] = {'then': {'src': p['then_src'], 'label': p.get('then_label')}, 'now': {'src': p['now_src'], 'label': p.get('now_label')}}
-        if card:
-            d = card.get('design_id')
-            f['card'] = {'design_id': d, 'serial': card.get('serial') or None, 'received_date': card.get('received_date') or None,
-                         'collector_number': collector_no.get(pid), 'total_collectors': len(this_year),
-                         'same_design': design_count[d] - 1, 'printed': designs_printed.get(d),
-                         'history': sorted(set(history[pid]))}
+        if rows:
+            eds = editions(rows)
+            f['card'] = {'editions': eds, 'serial': next((c.get('serial') for c in rows if c.get('serial')), None),
+                         'received_date': min((c.get('received_date') or '9') for c in rows).strip('9') or None,
+                         'collector_number': collector_no.get(pid), 'total_collectors': len(order),
+                         'history': sorted(history[pid])}
+            if designs_printed: f['card']['printed'] = designs_printed
         f = prune(f)
         (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
         written.append(f'{prefix}{token}.json ← {pid}')
@@ -210,6 +217,11 @@ def import_lifeline(lifeline, dst):
     print('next: fill story_type, publish, access_token (see tools/templates) — tokens:', secrets.token_urlsafe(9))
 
 
+EDITION_ORDER = ['golden-glory', 'glory-awards', 'gold', 'ywc', 'blue']
+def edition_of(design_id):
+    d = design_id or ''
+    return d if d in ('golden-glory', 'glory-awards') else d.split('-')[0] if d else ''
+
 HEADERS = {
     'people.csv': ['person_id', 'nickname', 'first_met_year', 'origin', 'origin_color', 'story_type', 'reunion_gap_days', 'message',
                    'first_photo', 'status', 'story_mode', 'publish', 'access_token', 'universes', 'then_src', 'then_label', 'now_src', 'now_label', 'note_private'],
@@ -217,7 +229,7 @@ HEADERS = {
     'dump_appearances.csv': ['month', 'cell', 'person_id', 'image'],
     'prev_stats.csv': ['person_id', 'slots', 'airtime', 'rank', 'total_slots'],
     'memories.csv': ['person_id', 'date', 'event', 'src', 'caption', 'highlight'],
-    'collectibles.csv': ['person_id', 'year', 'design_id', 'serial', 'received_date', 'access_token'],
+    'collectibles.csv': ['person_id', 'year', 'edition', 'serial', 'received_date', 'access_token'],
     'achievements.csv': ['person_id', 'year', 'achievement_id', 'title', 'desc', 'kind'],
     'designs.csv': ['design_id', 'printed'],
 }

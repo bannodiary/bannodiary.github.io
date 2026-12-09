@@ -75,16 +75,22 @@
   }
  ],
  "card": {
-  "design_id": "gold-wink",
+  "editions": [
+   "gold"
+  ],
   "serial": "GW-03/10",
   "received_date": "2026-12-01",
   "collector_number": 2,
   "total_collectors": 5,
-  "same_design": 1,
-  "printed": 10,
   "history": [
    2025,
    2026
-  ]
+  ],
+  "printed": {
+   "gold-wink": 10,
+   "blue-excited": 10,
+   "ywc-grin": 5,
+   "golden-glory": 1
+  }
  }
 }

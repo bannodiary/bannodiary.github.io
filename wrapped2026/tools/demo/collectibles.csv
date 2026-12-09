@@ -1,7 +1,7 @@
-﻿person_id,year,design_id,serial,received_date,access_token
-p1,2025,blue-smile,,2025-12-20,
-p1,2026,gold-wink,GW-03/10,2026-12-01,regular
-p2,2026,blue-excited,BE-07/10,2026-12-03,new
-p3,2026,ywc-grin,YG-02/05,2026-12-02,reunion
-p5,2026,gold-wink,GW-01/10,2026-11-28,
+﻿person_id,year,edition,serial,received_date,access_token
+p1,2025,blue,,2025-12-20,
+p1,2026,gold,GW-03/10,2026-12-01,regular
+p2,2026,blue,BE-07/10,2026-12-03,new
+p3,2026,ywc,YG-02/05,2026-12-02,reunion
+p5,2026,gold,GW-01/10,2026-11-28,
 p8,2026,golden-glory,GG-01/01,2026-12-05,quiet

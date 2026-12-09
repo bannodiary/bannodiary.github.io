@@ -53,7 +53,8 @@ async function runScan(source, mode) {
     return;
   }
   if (!sure) testKeep(source, r, mode);
-  d = mode === 'gate' ? (DESIGNS.find(x => x.id === film.card?.design_id) || top.design) : top.design;
+  d = top.design; // designs are handed out at random: the scanned card is the person's card
+  if (mode === 'gate') film.card = { ...(film.card || {}), design_id: d.id };
   setStep('compare'); $('#stageText').textContent = 'กำลังล็อกเป้า…';
   const rect = await an.found(r);
   setStep('found', d.name); $('#stageText').textContent = 'เจอแล้ว!'; $('#scan').classList.add('locked');
@@ -284,7 +285,7 @@ function testMenu() {
         const f = await fetch(`films/${b.dataset.film}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); setOpen(false);
         if (!$('#tmSim').checked) return start(f, at);
         film = f; $('#gateName').textContent = f.nickname; Sound.unlock();
-        runScan(await ScanFX.samplePhoto(DESIGNS.find(d => d.id === f.card?.design_id) || DESIGNS[0]), 'gate');
+        runScan(await ScanFX.samplePhoto(DESIGNS.find(d => edKey(d.id) === (f.card?.editions || [])[0]) || DESIGNS[0]), 'gate');
       }
       catch { b.querySelector('span').textContent = 'ไม่พบไฟล์ films/' + b.dataset.film + '.json'; }
     } else if (b.dataset.design) {

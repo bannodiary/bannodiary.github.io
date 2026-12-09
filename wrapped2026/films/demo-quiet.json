@@ -10,15 +10,21 @@
   "total_people": 6
  },
  "card": {
-  "design_id": "golden-glory",
+  "editions": [
+   "golden-glory"
+  ],
   "serial": "GG-01/01",
   "received_date": "2026-12-05",
   "collector_number": 5,
   "total_collectors": 5,
-  "same_design": 0,
-  "printed": 1,
   "history": [
    2026
-  ]
+  ],
+  "printed": {
+   "gold-wink": 10,
+   "blue-excited": 10,
+   "ywc-grin": 5,
+   "golden-glory": 1
+  }
  }
 }

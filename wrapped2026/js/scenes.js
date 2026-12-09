@@ -286,12 +286,12 @@
         return `
         <div class="mini-card">${d ? `<img src="${d.image}" alt="" style="translate:${d.dx}% 0">` : ''}</div>
         <div class="copy"><p class="eyebrow en">Collector Statistics</p>
-          ${d ? `<h2 class="en-h">${esc(d.name)}</h2><p>${esc(d.th)}</p>` : ''}
+          ${d ? `<h2 class="en-h">${esc(d.name)}</h2><p>${esc(d.th)}</p>` : (c.editions || []).length ? `<h2 class="en-h">${esc(c.editions.map(edName).join(' + '))}</h2>` : ''}
           ${c.received_date ? `<p>คุณได้รับของที่ระลึกประจำปี 2026 เมื่อวันที่ <b>${thDate(c.received_date)}</b></p>` : ''}
           ${num(c.collector_number) ? `<p>เป็นผู้สะสมหมายเลข</p><div class="huge num">#<span class="cnt">0</span></div>${num(c.total_collectors) ? `<p>จากทั้งหมด <b class="num">${c.total_collectors}</b> คน</p>` : ''}` : ''}
           <div class="chips">
-            ${num(c.same_design) ? `<span>มีคนได้ลายเดียวกัน ${c.same_design} คน</span>` : ''}
-            ${num(c.printed) ? `<span>ลายนี้พิมพ์ ${c.printed} ใบ</span>` : ''}
+            ${d && num((c.printed || {})[d.id] ?? d.printed) ? `<span>ลายนี้พิมพ์ ${(c.printed || {})[d.id] ?? d.printed} ใบ · ${esc(d.edition)}</span>` : ''}
+            ${(c.editions || []).length > 1 ? `<span>ปีนี้ได้การ์ด ${c.editions.length} ใบ: ${esc(c.editions.map(edName).join(' + '))}</span>` : ''}
             ${(c.history || []).length > 1 ? `<span>สะสมมาแล้ว ${c.history.length} ปี (${c.history.join(', ')})</span>` : ''}
           </div></div>`; },
       enter: (el, f) => countUp(el.querySelector('.cnt'), f.card.collector_number || 0, 1300) },

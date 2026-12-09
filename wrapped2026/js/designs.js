@@ -47,4 +47,7 @@ window.DESIGNS = [
 ];
 // The art sits right of centre in its 720px frame (more empty space on the left);
 // dx is the horizontal shift, in % of the image width, that centres the visible sticker.
+// edition key used by the films (gold / blue / ywc / glory-awards / golden-glory)
+window.edKey = (id) => (/^(golden-glory|glory-awards)$/.test(id) ? id : String(id).split('-')[0]);
+window.edName = (k) => (DESIGNS.find((d) => edKey(d.id) === k) || {}).edition || k;
 for (const d of DESIGNS) d.dx = d.id.startsWith('ywc') ? -2.9 : -4.1;

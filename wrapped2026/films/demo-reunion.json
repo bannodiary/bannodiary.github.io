@@ -38,15 +38,21 @@
   }
  ],
  "card": {
-  "design_id": "ywc-grin",
+  "editions": [
+   "ywc"
+  ],
   "serial": "YG-02/05",
   "received_date": "2026-12-02",
   "collector_number": 3,
   "total_collectors": 5,
-  "same_design": 0,
-  "printed": 5,
   "history": [
    2026
-  ]
+  ],
+  "printed": {
+   "gold-wink": 10,
+   "blue-excited": 10,
+   "ywc-grin": 5,
+   "golden-glory": 1
+  }
  }
 }
