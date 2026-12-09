@@ -13,6 +13,7 @@
   const S = {
     get on() { return on; }, set on(v) { on = v; },
     unlock() { ensure(); },
+    reset() { try { ctx && ctx.close(); } catch {} ctx = null; master = null; ensure(); },
     sparkle() { if (!on || !ensure()) return; const t = ctx.currentTime; [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, t + i * 0.06, 0.5, 'sine', 0.08)); },
     chime() { if (!on || !ensure()) return; const t = ctx.currentTime; [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.09, 1.1, 'triangle', 0.09)); },
     shutter() { if (!on || !ensure()) return; const t = ctx.currentTime; const n = noise(0.12), f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500; n.connect(f); env(f, t, 0.002, 0.5, 0.05); n.start(t); const n2 = noise(0.1), f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1200; n2.connect(f2); env(f2, t + 0.08, 0.002, 0.35, 0.06); n2.start(t + 0.08); },

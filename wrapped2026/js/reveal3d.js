@@ -173,8 +173,9 @@
     function destroy() {
       if (!alive) return; alive = false;
       removeEventListener('pointermove', onMove); removeEventListener('touchmove', onMove); removeEventListener('deviceorientation', onOri); removeEventListener('resize', onResize);
-      scene.traverse((o) => { o.geometry && o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.uniforms?.map?.value?.dispose(); o.material.uniforms?.uMask?.value?.dispose(); o.material.dispose(); } });
-      renderer.dispose(); renderer.domElement.remove();
+      const freeTex = (t) => { if (!t) return; if (t.image && t.image.width) { t.image.width = t.image.height = 0; } t.dispose(); };
+      scene.traverse((o) => { o.geometry && o.geometry.dispose(); if (o.material) { freeTex(o.material.map); freeTex(o.material.uniforms?.map?.value); freeTex(o.material.uniforms?.uMask?.value); o.material.dispose(); } });
+      renderer.dispose(); try { renderer.forceContextLoss(); } catch {} renderer.domElement.width = renderer.domElement.height = 0; renderer.domElement.remove();
     }
     return {
       gl: true, landed,

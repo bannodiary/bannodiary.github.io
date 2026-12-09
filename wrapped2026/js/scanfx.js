@@ -14,13 +14,15 @@
     return new Promise((resolve) => {
       const stop = () => { stream.getTracks().forEach(t => t.stop()); v.srcObject = null; off(); };
       const shoot = () => {
-        const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
-        if (!c.width) return; c.getContext('2d').drawImage(v, 0, 0);
-        scr.classList.add('flash'); setTimeout(() => scr.classList.remove('flash'), 400); Sound.shutter();
-        stop(); resolve(c);
+        const vw = v.videoWidth, vh = v.videoHeight; if (!vw) return;
+        const k = Math.min(1, 1600 / Math.max(vw, vh)), c = document.createElement('canvas');
+        c.width = Math.round(vw * k); c.height = Math.round(vh * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        stop(); Sound.reset(); Sound.shutter();
+        scr.classList.add('flash'); setTimeout(() => scr.classList.remove('flash'), 400);
+        resolve(c);
       };
-      const close = () => { stop(); resolve(null); };
-      const album = () => { stop(); resolve(null); onAlbum && onAlbum(); };
+      const close = () => { stop(); Sound.reset(); resolve(null); };
+      const album = () => { stop(); Sound.reset(); resolve(null); onAlbum && onAlbum(); };
       const off = () => { $('#camShutter').removeEventListener('click', shoot); $('#camClose').removeEventListener('click', close); $('#camAlbum').removeEventListener('click', album); };
       $('#camShutter').addEventListener('click', shoot); $('#camClose').addEventListener('click', close); $('#camAlbum').addEventListener('click', album);
     });
@@ -115,7 +117,7 @@
     x.save(); x.translate(450, 610); x.rotate(-.12); const w = 600, h = w * im.height / im.width;
     x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 30; x.shadowOffsetY = 14;
     const m = document.createElement('canvas'); m.width = im.width; m.height = im.height; const mx = m.getContext('2d'); mx.fillStyle = '#fff'; mx.fillRect(0, 0, m.width, m.height); mx.globalCompositeOperation = 'destination-in'; mx.drawImage(im, 0, 0); mx.globalCompositeOperation = 'source-over'; mx.drawImage(im, 0, 0);
-    x.drawImage(m, -w / 2, -h / 2, w, h); x.restore();
+    x.drawImage(m, -w / 2, -h / 2, w, h); x.restore(); m.width = m.height = 0;
     return c;
   }
 

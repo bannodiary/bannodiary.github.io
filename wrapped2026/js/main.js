@@ -28,21 +28,29 @@ function setStep(s, sub) {
 async function runScan(source, mode) {
   Reveal3D.preload();
   const im = $('#scanImg');
+  if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src);
   im.src = source instanceof HTMLCanvasElement ? source.toDataURL('image/jpeg', .9) : URL.createObjectURL(source);
   await im.decode().catch(() => {});
   show('scan'); setStep('search'); $('#scan').classList.remove('locked');
   const an = ScanFX.analyzer($('#scanBox'), im), t0 = performance.now();
   let r;
-  try { await recReady; if (!rec) throw 0; r = await rec.recognize(im, (st) => setStep(st)); } catch { r = { found: false }; }
+  try { await recReady; if (!rec) throw new Error('recognizer-not-ready'); r = await rec.recognize(im, (st) => setStep(st)); }
+  catch (e1) { // a crash is not "card not found": rebuild the recognizer once and retry
+    try { rec = await new StickerRecognizer().init(DESIGNS); r = await rec.recognize(im, (st) => setStep(st)); }
+    catch (e2) { r = { found: false, error: String((e2 && e2.message) || e2) + ' (first: ' + String((e1 && e1.message) || e1) + ')' }; }
+  }
   await ScanFX.wait(Math.max(0, 1800 - (performance.now() - t0))); // let the search read on screen
   let d = null;
   if (mode === 'gate') {
     const want = film.card?.design_id, got = r.found !== false && r.results[0];
-    const match = !want ? !!got : got && r.results.slice(0, 3).some(x => x.id === want);
+    // the link already says which card it is: any card found is enough, unless the expected card is gold (needs a real match)
+    const match = !want ? !!got : got && (r.results.slice(0, 3).some(x => x.id === want) || !isGold(want));
     if (!match) { an.stop(); show('gate'); testFail(source, r, 'gate'); $('#gateMsg').textContent = got ? 'อืม… การ์ดใบนี้ดูไม่ใช่ลายของม้วนฟิล์มนี้นะ ลองสแกนอีกครั้ง หรือเปิดดูต่อได้เลย' : 'ยังมองไม่ชัดเลย ลองถ่ายให้เห็นทั้งใบ หรือเปิดดูต่อได้เลย'; return; }
     d = DESIGNS.find(x => x.id === want) || got.design;
   } else {
-    if (!(r.found !== false && r.confident)) { an.stop(); show('pick'); testFail(source, r, 'land'); renderPick(r.found !== false ? r.results.slice(0, 4).map(x => x.design) : DESIGNS); return; }
+    // found but unsure → take the best guess, except gold cards, which need a confident match
+    const ok = r.found !== false && (r.confident || !isGold(r.results[0].id));
+    if (!ok) { an.stop(); show('pick'); testFail(source, r, 'land'); renderPick(r.found !== false ? r.results.slice(0, 4).map(x => x.design) : DESIGNS); return; }
     d = r.results[0].design;
   }
   setStep('compare'); $('#stageText').textContent = 'กำลังล็อกเป้า…';
@@ -53,16 +61,18 @@ async function runScan(source, mode) {
   an.stop();
   start(mode === 'gate' ? film : genericFilm(d));
 }
+const isGold = (id) => /^gold|glory/.test(id); // Golden Star, Golden Glory, Glory Awards
 // test mode (?test): when a scan fails, offer to save the photo so it can be sent back for tuning
 function testFail(source, r, mode) {
   if (!params.has('test')) return;
   const top = (r.results || []).slice(0, 3);
   const ts = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-  const name = `scan-fail_${ts}_${mode}_a${r.align != null ? r.align.toFixed(2) : 'x'}_m${r.margin != null ? r.margin.toFixed(2) : 'x'}_${top.map(x => x.id).join('-') || 'none'}.jpg`;
+  const name = `scan-fail_${ts}_${mode}${r.error ? '_CRASH' : ''}_a${r.align != null ? r.align.toFixed(2) : 'x'}_m${r.margin != null ? r.margin.toFixed(2) : 'x'}_${top.map(x => x.id).join('-') || 'none'}.jpg`;
   const thumb = $('#scanImg').src;
   openModal(`<p class="eyebrow en">Test mode · scan failed</p>
     <img class="share-img" src="${thumb}" alt="ภาพที่สแกนไม่ผ่าน">
-    <p class="mini">${r.found === false ? 'ระบบหาการ์ดในภาพไม่เจอ' : 'เจอการ์ดแต่ไม่มั่นใจว่าเป็นลายไหน'} · align ${r.align != null ? r.align.toFixed(2) : '–'} · margin ${r.margin != null ? r.margin.toFixed(2) : '–'}<br>${top.map(x => `${esc(x.design.name)} ${x.score.toFixed(2)}`).join(' · ') || ''}</p>
+    ${r.error ? `<p class="mini warn">ระบบสแกนล่ม: ${esc(r.error)}</p>` : ''}
+    <p class="mini">${r.error ? 'ไม่ได้แปลว่าหาการ์ดไม่เจอ' : r.found === false ? 'ระบบหาการ์ดในภาพไม่เจอ' : 'เจอการ์ดแต่ไม่มั่นใจว่าเป็นลายไหน (การ์ดทองต้องมั่นใจ)'} · align ${r.align != null ? r.align.toFixed(2) : '–'} · margin ${r.margin != null ? r.margin.toFixed(2) : '–'}<br>${top.map(x => `${esc(x.design.name)} ${x.score.toFixed(2)}`).join(' · ') || ''}</p>
     <div class="row"><button class="cta" id="tfSave">บันทึกภาพลงเครื่อง</button><button class="cta ghost x">ปิด</button></div>
     <p class="mini" id="tfMsg">ชื่อไฟล์มีค่าวิเคราะห์อยู่แล้ว ส่งไฟล์นี้ให้ Claude ได้เลย</p>`);
   $('#tfSave').onclick = async () => {
@@ -225,7 +235,8 @@ async function shareCard(f) {
   if (msg) x.fillText(msg, W / 2, 1610, 960);
   x.font = 'italic 600 60px "Cormorant Garamond", serif'; x.fillText('New Day, Same Joy.', W / 2, 1720);
   x.font = '500 30px Outfit, sans-serif'; x.fillStyle = '#3b3780'; x.fillText('bannodiary.github.io/wrapped2026', W / 2, 1830);
-  return c.toDataURL('image/jpeg', 0.9);
+  const url = c.toDataURL('image/jpeg', 0.9); c.width = c.height = 0;
+  return url;
 }
 
 // ── test menu (open with ?test) ────────────────

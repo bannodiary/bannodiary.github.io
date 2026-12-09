@@ -9,9 +9,11 @@
     const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src;
   });
 
+  let scratch = null; // one reusable canvas: iOS Safari caps total canvas memory, and many short-lived canvases can exhaust it
   function pixels(img, w, h) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const c = scratch || (scratch = document.createElement('canvas')); c.width = w; c.height = h;
     const x = c.getContext('2d', { willReadFrequently: true });
+    if (!x) throw new Error('canvas-unavailable');
     x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
     return x.getImageData(0, 0, w, h).data;
   }
