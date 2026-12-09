@@ -25,6 +25,13 @@ function setStep(s, sub) {
   if (STAGES[s]) { $('#stageText').textContent = STAGES[s][0]; $('#stageSub').textContent = STAGES[s][1]; }
   if (sub != null) $('#stageSub').textContent = sub;
 }
+async function safeRecognize(im, onStage) {
+  try { await recReady; if (!rec) throw new Error('recognizer-not-ready'); return await rec.recognize(im, onStage); }
+  catch (e1) { // a crash is not "card not found": rebuild the recognizer once and retry
+    try { rec = await new StickerRecognizer().init(DESIGNS); return await rec.recognize(im, onStage); }
+    catch (e2) { return { found: false, error: String((e2 && e2.message) || e2) + ' (first: ' + String((e1 && e1.message) || e1) + ')' }; }
+  }
+}
 async function runScan(source, mode) {
   Reveal3D.preload();
   const im = $('#scanImg');
@@ -33,26 +40,20 @@ async function runScan(source, mode) {
   await im.decode().catch(() => {});
   show('scan'); setStep('search'); $('#scan').classList.remove('locked');
   const an = ScanFX.analyzer($('#scanBox'), im), t0 = performance.now();
-  let r;
-  try { await recReady; if (!rec) throw new Error('recognizer-not-ready'); r = await rec.recognize(im, (st) => setStep(st)); }
-  catch (e1) { // a crash is not "card not found": rebuild the recognizer once and retry
-    try { rec = await new StickerRecognizer().init(DESIGNS); r = await rec.recognize(im, (st) => setStep(st)); }
-    catch (e2) { r = { found: false, error: String((e2 && e2.message) || e2) + ' (first: ' + String((e1 && e1.message) || e1) + ')' }; }
-  }
+  const r = await safeRecognize(im, (st) => setStep(st));
   await ScanFX.wait(Math.max(0, 1800 - (performance.now() - t0))); // let the search read on screen
   let d = null;
-  if (mode === 'gate') {
-    const want = film.card?.design_id, got = r.found !== false && r.results[0];
-    // the link already says which card it is: any card found is enough, unless the expected card is gold (needs a real match)
-    const match = !want ? !!got : got && (r.results.slice(0, 3).some(x => x.id === want) || !isGold(want));
-    if (!match) { an.stop(); show('gate'); testFail(source, r, 'gate'); $('#gateMsg').textContent = got ? 'อืม… การ์ดใบนี้ดูไม่ใช่ลายของม้วนฟิล์มนี้นะ ลองสแกนอีกครั้ง หรือเปิดดูต่อได้เลย' : 'ยังมองไม่ชัดเลย ลองถ่ายให้เห็นทั้งใบ หรือเปิดดูต่อได้เลย'; return; }
-    d = DESIGNS.find(x => x.id === want) || got.design;
-  } else {
-    // found but unsure → take the best guess, except gold cards, which need a confident match
-    const ok = r.found !== false && (r.confident || !isGold(r.results[0].id));
-    if (!ok) { an.stop(); show('pick'); testFail(source, r, 'land'); renderPick(r.found !== false ? r.results.slice(0, 4).map(x => x.design) : DESIGNS); return; }
-    d = r.results[0].design;
+  // Keep the flow going: whenever the scan has any guess at all, go with the closest design.
+  // Only a photo with nothing card-like in it stops here.
+  const top = r.results && r.results[0], sure = r.found !== false && r.confident;
+  if (!top) {
+    an.stop(); testKeep(source, r, mode);
+    if (mode === 'gate') { show('gate'); $('#gateMsg').textContent = 'ยังมองไม่เห็นการ์ดเลย ลองถ่ายให้เห็นทั้งใบ หรือเปิดดูต่อได้เลย'; }
+    else { show('pick'); renderPick(DESIGNS); }
+    return;
   }
+  if (!sure) testKeep(source, r, mode);
+  d = mode === 'gate' ? (DESIGNS.find(x => x.id === film.card?.design_id) || top.design) : top.design;
   setStep('compare'); $('#stageText').textContent = 'กำลังล็อกเป้า…';
   const rect = await an.found(r);
   setStep('found', d.name); $('#stageText').textContent = 'เจอแล้ว!'; $('#scan').classList.add('locked');
@@ -61,31 +62,34 @@ async function runScan(source, mode) {
   an.stop();
   start(mode === 'gate' ? film : genericFilm(d));
 }
-const isGold = (id) => /^gold|glory/.test(id); // Golden Star, Golden Glory, Glory Awards
-// test mode (?test): when a scan fails, offer to save the photo so it can be sent back for tuning
-function testFail(source, r, mode) {
+// test mode (?test): unsure / failed scans are collected quietly (the flow keeps going);
+// the TEST menu saves them all at once. Filenames carry the scan numbers for tuning.
+const testKept = [];
+async function testKeep(source, r, mode) {
   if (!params.has('test')) return;
-  const top = (r.results || []).slice(0, 3);
-  const ts = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-  const name = `scan-fail_${ts}_${mode}${r.error ? '_CRASH' : ''}_a${r.align != null ? r.align.toFixed(2) : 'x'}_m${r.margin != null ? r.margin.toFixed(2) : 'x'}_${top.map(x => x.id).join('-') || 'none'}.jpg`;
-  const thumb = $('#scanImg').src;
-  openModal(`<p class="eyebrow en">Test mode · scan failed</p>
-    <img class="share-img" src="${thumb}" alt="ภาพที่สแกนไม่ผ่าน">
-    ${r.error ? `<p class="mini warn">ระบบสแกนล่ม: ${esc(r.error)}</p>` : ''}
-    <p class="mini">${r.error ? 'ไม่ได้แปลว่าหาการ์ดไม่เจอ' : r.found === false ? 'ระบบหาการ์ดในภาพไม่เจอ' : 'เจอการ์ดแต่ไม่มั่นใจว่าเป็นลายไหน (การ์ดทองต้องมั่นใจ)'} · align ${r.align != null ? r.align.toFixed(2) : '–'} · margin ${r.margin != null ? r.margin.toFixed(2) : '–'}<br>${top.map(x => `${esc(x.design.name)} ${x.score.toFixed(2)}`).join(' · ') || ''}</p>
-    <div class="row"><button class="cta" id="tfSave">บันทึกภาพลงเครื่อง</button><button class="cta ghost x">ปิด</button></div>
-    <p class="mini" id="tfMsg">ชื่อไฟล์มีค่าวิเคราะห์อยู่แล้ว ส่งไฟล์นี้ให้ Claude ได้เลย</p>`);
-  $('#tfSave').onclick = async () => {
-    try {
-      const blob = source instanceof HTMLCanvasElement ? await new Promise((res) => source.toBlob(res, 'image/jpeg', .92)) : source;
-      const file = new File([blob], name, { type: 'image/jpeg' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: name }); $('#tfMsg').textContent = 'เรียบร้อย ✓ (เลือก "บันทึกรูปภาพ" เพื่อเก็บลงม้วนฟิล์ม)'; return; } catch (e) { if (e.name === 'AbortError') return; }
-      }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      $('#tfMsg').textContent = 'ดาวน์โหลดแล้ว ✓ ' + name;
-    } catch { $('#tfMsg').textContent = 'บันทึกไม่สำเร็จ ลองกดค้างที่รูปด้านบนแล้วเลือกบันทึกแทน'; }
-  };
+  const top = (r.results || []).slice(0, 3), f2 = (v) => (v != null ? v.toFixed(2) : 'x');
+  const ts = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+  const kind = r.error ? 'CRASH' : !top.length ? 'none' : r.found === false ? 'notfound' : 'unsure';
+  const name = `scan-${kind}_${ts}_${mode}_a${f2(r.align)}_m${f2(r.margin)}_${top.map(x => x.id).join('-') || 'none'}.jpg`;
+  try {
+    const c = source instanceof HTMLCanvasElement ? source : (() => { const i = $('#scanImg'), k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), cc = document.createElement('canvas'); cc.width = Math.round(i.naturalWidth * k); cc.height = Math.round(i.naturalHeight * k); cc.getContext('2d').drawImage(i, 0, 0, cc.width, cc.height); return cc; })();
+    const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', .9));
+    if (c !== source) c.width = c.height = 0;
+    if (testKept.length >= 40) testKept.shift();
+    testKept.push(new File([blob], name, { type: 'image/jpeg' }));
+  } catch {}
+  const msg = r.error ? `ระบบสแกนล่ม (${r.error}) — ลองต่อให้แล้ว` : !top.length ? 'ไม่เห็นการ์ดในภาพเลย' : `ไม่มั่นใจ เลยเดาว่าเป็น ${top[0].design.name} (align ${f2(r.align)})`;
+  toast(`TEST · ${msg} · เก็บภาพไว้แล้ว ${testKept.length} ภาพ`);
+  const btn = document.querySelector('.tm-savekept'); if (btn) btn.querySelector('b').textContent = `บันทึกภาพที่ไม่มั่นใจ (${testKept.length})`;
+}
+function toast(text) {
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = text; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3200);
+}
+async function saveFiles(files) {
+  if (!files.length) return;
+  if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files, title: 'scan test' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise((r) => setTimeout(r, 300)); }
 }
 async function reveal(d, rect, o = {}) {
   const scr = $('#reveal'); scr.classList.remove('landed');
@@ -252,6 +256,8 @@ function testMenu() {
   box.innerHTML = `<button class="tm-toggle" aria-expanded="false">TEST</button>
   <div class="tm-panel" hidden>
     <p class="tm-h">ทดสอบแต่ละแบบ <small>ข้อมูลสมมติจาก films/demo-*</small></p>
+    <button class="tm-burst tm-savekept" data-savekept="1"><b>บันทึกภาพที่ไม่มั่นใจ (0)</b><span>ภาพที่ระบบเดาลาย/หาไม่เจอ ระหว่างเล่นปกติ · ส่งให้ Claude</span></button>
+    <button class="tm-burst" data-burst="1"><b>โหมดสแกนรัว ๆ</b><span>กล้องถ่ายต่อเนื่องหรือเลือกหลายรูป · นับติด/ไม่ติด · เก็บภาพที่ไม่ติด</span></button>
     <label class="tm-row tm-check"><input type="checkbox" id="tmSim" checked> จำลองการสแกนการ์ดก่อนเข้าฟิล์ม</label>
     <label class="tm-row">เริ่มที่ซีน <select id="tmScene"><option value="">ซีนแรก</option>${SCENES.map(s => `<option value="${s.id}">${s.id} · ${CHAPTERS[s.ch]}</option>`).join('')}</select></label>
     <div class="tm-list">${TESTS.map(([id, t, d]) => `<div class="tm-item"><button class="tm-play" data-film="${id}"><b>${t}</b><span>${d}</span></button><a class="tm-gate" href="?c=${id}&test" title="เปิดผ่านหน้าสแกนการ์ด">ผ่านหน้าสแกน</a></div>`).join('')}</div>
@@ -267,6 +273,8 @@ function testMenu() {
   box.addEventListener('click', async (e) => {
     e.stopPropagation();
     const at = $('#tmScene').value, b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.savekept) return saveFiles(testKept.slice());
+    if (b.dataset.burst) { setOpen(false); Sound.unlock(); return Burst.open({ recognize: (im) => safeRecognize(im), designs: DESIGNS }); }
     if (b.dataset.film) {
       try {
         const f = await fetch(`films/${b.dataset.film}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); setOpen(false);
