@@ -39,10 +39,10 @@ async function runScan(source, mode) {
   if (mode === 'gate') {
     const want = film.card?.design_id, got = r.found !== false && r.results[0];
     const match = !want ? !!got : got && r.results.slice(0, 3).some(x => x.id === want);
-    if (!match) { an.stop(); show('gate'); $('#gateMsg').textContent = got ? 'อืม… การ์ดใบนี้ดูไม่ใช่ลายของม้วนฟิล์มนี้นะ ลองสแกนอีกครั้ง หรือเปิดดูต่อได้เลย' : 'ยังมองไม่ชัดเลย ลองถ่ายให้เห็นทั้งใบ หรือเปิดดูต่อได้เลย'; return; }
+    if (!match) { an.stop(); show('gate'); testFail(source, r, 'gate'); $('#gateMsg').textContent = got ? 'อืม… การ์ดใบนี้ดูไม่ใช่ลายของม้วนฟิล์มนี้นะ ลองสแกนอีกครั้ง หรือเปิดดูต่อได้เลย' : 'ยังมองไม่ชัดเลย ลองถ่ายให้เห็นทั้งใบ หรือเปิดดูต่อได้เลย'; return; }
     d = DESIGNS.find(x => x.id === want) || got.design;
   } else {
-    if (!(r.found !== false && r.confident)) { an.stop(); show('pick'); renderPick(r.found !== false ? r.results.slice(0, 4).map(x => x.design) : DESIGNS); return; }
+    if (!(r.found !== false && r.confident)) { an.stop(); show('pick'); testFail(source, r, 'land'); renderPick(r.found !== false ? r.results.slice(0, 4).map(x => x.design) : DESIGNS); return; }
     d = r.results[0].design;
   }
   setStep('compare'); $('#stageText').textContent = 'กำลังล็อกเป้า…';
@@ -52,6 +52,30 @@ async function runScan(source, mode) {
   await reveal(d, rect, mode === 'gate' ? { eyebrow: `Card of ${film.nickname}`, meta: film.card?.serial ? `การ์ด ${film.card.serial}` : '', go: 'เปิดม้วนฟิล์มของฉัน' } : {});
   an.stop();
   start(mode === 'gate' ? film : genericFilm(d));
+}
+// test mode (?test): when a scan fails, offer to save the photo so it can be sent back for tuning
+function testFail(source, r, mode) {
+  if (!params.has('test')) return;
+  const top = (r.results || []).slice(0, 3);
+  const ts = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  const name = `scan-fail_${ts}_${mode}_a${r.align != null ? r.align.toFixed(2) : 'x'}_m${r.margin != null ? r.margin.toFixed(2) : 'x'}_${top.map(x => x.id).join('-') || 'none'}.jpg`;
+  const thumb = $('#scanImg').src;
+  openModal(`<p class="eyebrow en">Test mode · scan failed</p>
+    <img class="share-img" src="${thumb}" alt="ภาพที่สแกนไม่ผ่าน">
+    <p class="mini">${r.found === false ? 'ระบบหาการ์ดในภาพไม่เจอ' : 'เจอการ์ดแต่ไม่มั่นใจว่าเป็นลายไหน'} · align ${r.align != null ? r.align.toFixed(2) : '–'} · margin ${r.margin != null ? r.margin.toFixed(2) : '–'}<br>${top.map(x => `${esc(x.design.name)} ${x.score.toFixed(2)}`).join(' · ') || ''}</p>
+    <div class="row"><button class="cta" id="tfSave">บันทึกภาพลงเครื่อง</button><button class="cta ghost x">ปิด</button></div>
+    <p class="mini" id="tfMsg">ชื่อไฟล์มีค่าวิเคราะห์อยู่แล้ว ส่งไฟล์นี้ให้ Claude ได้เลย</p>`);
+  $('#tfSave').onclick = async () => {
+    try {
+      const blob = source instanceof HTMLCanvasElement ? await new Promise((res) => source.toBlob(res, 'image/jpeg', .92)) : source;
+      const file = new File([blob], name, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: name }); $('#tfMsg').textContent = 'เรียบร้อย ✓ (เลือก "บันทึกรูปภาพ" เพื่อเก็บลงม้วนฟิล์ม)'; return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      $('#tfMsg').textContent = 'ดาวน์โหลดแล้ว ✓ ' + name;
+    } catch { $('#tfMsg').textContent = 'บันทึกไม่สำเร็จ ลองกดค้างที่รูปด้านบนแล้วเลือกบันทึกแทน'; }
+  };
 }
 async function reveal(d, rect, o = {}) {
   const scr = $('#reveal'); scr.classList.remove('landed');
@@ -95,14 +119,16 @@ $('#camBtn').addEventListener('click', () => scanWithCamera('land'));
 $('#gateCamBtn').addEventListener('click', () => scanWithCamera('gate'));
 $('#gateSkip').addEventListener('click', () => start(film));
 $('#nick').addEventListener('input', () => store.set('bw26.nick', $('#nick').value.trim()));
-function renderPick(ds) { $('#cands').innerHTML = ds.map(d => `<button class="cand" data-id="${d.id}"><img src="${d.image}" alt="">${esc(d.name)}</button>`).join(''); }
+function renderPick(ds) { $('#cands').innerHTML = ds.map(d => `<button class="cand" data-id="${d.id}"><img src="${d.image}" alt="" style="translate:${d.dx}% 0">${esc(d.name)}</button>`).join(''); }
 $('#cands').addEventListener('click', async (e) => { const b = e.target.closest('.cand'); if (!b) return; const d = DESIGNS.find(x => x.id === b.dataset.id); const q = b.querySelector('img').getBoundingClientRect(); await reveal(d, { x: q.left, y: q.top, w: q.width, h: q.height }); start(genericFilm(d)); });
 $('#pickAll').addEventListener('click', () => renderPick(DESIGNS));
 $('#pickBack').addEventListener('click', () => show(film ? 'gate' : 'land'));
 function genericFilm(d) { return { nickname: $('#nick').value.trim() || 'คุณ', card: { design_id: d.id, printed: d.printed }, generic: true }; }
 
 // ── player ─────────────────────────────────────
-function start(f, at) {
+async function start(f, at) {
+  Sound.unlock(); // while still inside the tap, before any await
+  try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch {} // avoid text jumping when fonts swap in
   film = f; list = SCENES.filter(s => { try { return s.when(f); } catch { return false; } });
   Sound.unlock(); show('player'); idx = -1;
   $('#bars').innerHTML = list.map(() => '<b><i></i></b>').join('');
@@ -110,6 +136,7 @@ function start(f, at) {
 }
 const api = {
   sky, sound: Sound,
+  next() { busyUntil = 0; next(); },
   burstAt(el, o) { if (!el) return; const r = el.getBoundingClientRect(), s = $('#sky').getBoundingClientRect(); sky.burst(r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top, o); },
 };
 async function go(i) {
@@ -176,7 +203,7 @@ async function shareCard(f) {
   x.textAlign = 'center';
   x.fillStyle = '#cfc4f5'; x.font = '600 40px Cinzel, serif'; x.fillText("BANNO'S DIARY · 2026 WRAPPED", W / 2, 140);
   const d = DESIGNS.find(z => z.id === f.card?.design_id);
-  if (d) { const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = d.image; }); if (im) { x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 50; x.shadowOffsetY = 20; x.drawImage(im, 240, 190, 600, 600 * im.height / im.width); x.restore(); } }
+  if (d) { const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = d.image; }); if (im) { x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 50; x.shadowOffsetY = 20; x.drawImage(im, 240 + d.dx / 100 * 600, 190, 600, 600 * im.height / im.width); x.restore(); } }
   x.fillStyle = '#fff'; x.font = '600 92px "IBM Plex Sans Thai", sans-serif'; x.fillText(f.nickname, W / 2, 940, 960);
   x.fillStyle = '#e9e4ff'; x.font = '500 40px "IBM Plex Sans Thai", sans-serif';
   const sub = [d && d.name, f.first_met_year && `รู้จักกันตั้งแต่ ${f.first_met_year}`, f.origin && f.origin.name].filter(Boolean).join('  ·  ');
@@ -218,7 +245,7 @@ function testMenu() {
     <label class="tm-row">เริ่มที่ซีน <select id="tmScene"><option value="">ซีนแรก</option>${SCENES.map(s => `<option value="${s.id}">${s.id} · ${CHAPTERS[s.ch]}</option>`).join('')}</select></label>
     <div class="tm-list">${TESTS.map(([id, t, d]) => `<div class="tm-item"><button class="tm-play" data-film="${id}"><b>${t}</b><span>${d}</span></button><a class="tm-gate" href="?c=${id}&test" title="เปิดผ่านหน้าสแกนการ์ด">ผ่านหน้าสแกน</a></div>`).join('')}</div>
     <p class="tm-h">ไม่มีลิงก์ส่วนตัว · เลือกลายการ์ด</p>
-    <div class="tm-designs">${DESIGNS.map(d => `<button class="tm-d" data-design="${d.id}" title="${esc(d.name)}"><img src="${d.image}" alt="${esc(d.name)}"></button>`).join('')}</div>
+    <div class="tm-designs">${DESIGNS.map(d => `<button class="tm-d" data-design="${d.id}" title="${esc(d.name)}"><img src="${d.image}" alt="${esc(d.name)}" style="translate:${d.dx}% 0"></button>`).join('')}</div>
     <p class="tm-h">ข้ามไปหน้าจอ</p>
     <div class="tm-screens"><button data-screen="land">หน้าแรก</button><button data-screen="pick">เลือกลาย</button><a href="./?test">รีเซ็ต</a></div>
   </div>`;

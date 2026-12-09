@@ -38,6 +38,7 @@
 
   function countUp(el, to, ms = 1400, dec = 0, onTick) {
     if (!el) return; const t0 = performance.now(), from = Number(el.dataset.from || 0);
+    el.style.display = 'inline-block'; el.style.minWidth = `${Math.max(String(Math.round(to)).length, String(Math.round(from)).length) + (dec ? dec + 1 : 0) + (Math.abs(to) >= 1000 && !el.dataset.plain ? 1 : 0)}ch`;
     const show = (v) => el.dataset.plain ? String(Math.round(v)) : fmt(v, dec);
     const step = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = show(from + (to - from) * e); onTick && onTick(k); if (k < 1 && !el.closest('.fast')) requestAnimationFrame(step); else el.textContent = show(to); };
     requestAnimationFrame(step);
@@ -163,8 +164,10 @@
           const right = Number(b.dataset.v) === f.dump.slots;
           el.querySelectorAll('.opt').forEach(o => o.classList.add(Number(o.dataset.v) === f.dump.slots ? 'right' : 'dim'));
           if (!right) b.classList.add('wrong');
-          el.querySelector('.quiz-msg').textContent = right ? 'ถูกเป๊ะ! ความจำดีมาก' : 'ใกล้แล้ว! แตะเพื่อดูเฉลยเต็ม ๆ';
-          right ? (api.sound.chime(), api.burstAt(b)) : api.sound.tick();
+          el.querySelector('.quiz-msg').textContent = right ? 'ถูกเป๊ะ! ความจำดีมาก ✦ ไปดูกันต่อเลย' : `เฉลย: ${f.dump.slots} เฟรม! ไปดูกันต่อเลย`;
+          el.querySelector('.quiz-msg').classList.add('lead');
+          right ? (api.sound.chime(), api.burstAt(b)) : (api.sound.tick(), api.burstAt(el.querySelector('.opt.right'), { n: 24 }));
+          setTimeout(() => { if (el.isConnected && el.classList.contains('on') && !el.classList.contains('out')) api.next(); }, 2200);
         });
       } },
 
@@ -193,6 +196,7 @@
         </div>`; },
       enter: (el, f, api) => {
         const s = el.querySelector('.slot'), max = Math.max(f.dump.total_people, 10); let i = 0;
+        s.style.display = 'inline-block'; s.style.minWidth = `${String(max).length}ch`; s.style.textAlign = 'left';
         const spin = setInterval(() => { s.textContent = 1 + Math.floor(Math.random() * max); api.sound.tick(); if (++i > 18 || el.closest('.fast')) { clearInterval(spin); s.textContent = f.dump.rank; el.querySelector('.rank-badge').classList.add('landed'); api.sound.chime(); api.burstAt(s, { n: f.dump.rank <= 10 ? 70 : 30 }); } }, 70);
       } },
 
@@ -261,7 +265,7 @@
       enter: (el, f, api) => {
         const d = (window.DESIGNS || []).find(x => x.id === f.card.design_id);
         const card = el.querySelector('.env-card');
-        card.innerHTML = `<div class="holo-card"><div class="hc-face hc-back"><span class="en">Banno's Diary</span><b>2026</b></div><div class="hc-face hc-front">${d ? `<img src="${d.image}" alt="${esc(d.name)}">` : ''}<i class="holo"></i></div></div>`;
+        card.innerHTML = `<div class="holo-card"><div class="hc-face hc-back"><span class="en">Banno's Diary</span><b>2026</b></div><div class="hc-face hc-front">${d ? `<img src="${d.image}" alt="${esc(d.name)}" style="translate:${d.dx}% 0">` : ''}<i class="holo"></i></div></div>`;
         const open = (e) => { e && e.stopPropagation(); if (el.dataset.opened) return; el.dataset.opened = 1; el.classList.add('opened'); api.sound.whoosh();
           later(el, 900, () => {
             if (d && window.Reveal3D && Reveal3D.hasGL) {
@@ -280,7 +284,7 @@
     { id: 'collector', ch: 'starlight', when: (f) => !!f.card,
       html: (f) => { const c = f.card, d = (window.DESIGNS || []).find(x => x.id === c.design_id);
         return `
-        <div class="mini-card">${d ? `<img src="${d.image}" alt="">` : ''}</div>
+        <div class="mini-card">${d ? `<img src="${d.image}" alt="" style="translate:${d.dx}% 0">` : ''}</div>
         <div class="copy"><p class="eyebrow en">Collector Statistics</p>
           ${d ? `<h2 class="en-h">${esc(d.name)}</h2><p>${esc(d.th)}</p>` : ''}
           ${c.received_date ? `<p>คุณได้รับของที่ระลึกประจำปี 2026 เมื่อวันที่ <b>${thDate(c.received_date)}</b></p>` : ''}

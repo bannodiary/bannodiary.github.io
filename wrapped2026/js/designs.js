@@ -45,3 +45,6 @@ window.DESIGNS = [
     vibe: 'เปล่งประกายจนแสบตา', power: 'คือคนพิเศษที่สุดของปี',
     wish: 'ปีหน้าขอให้ทุกอย่างเป็นทองแบบการ์ดใบนี้ ✨' },
 ];
+// The art sits right of centre in its 720px frame (more empty space on the left);
+// dx is the horizontal shift, in % of the image width, that centres the visible sticker.
+for (const d of DESIGNS) d.dx = d.id.startsWith('ywc') ? -2.9 : -4.1;

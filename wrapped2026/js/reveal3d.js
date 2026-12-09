@@ -18,7 +18,7 @@
     x.fillStyle = gr; x.fillRect(0, 0, CW, CH);
     x.globalAlpha = .5; for (let i = 0; i < 70; i++) { const px = (i * 197) % CW, py = (i * 331) % CH, s = 2 + (i % 4); x.fillStyle = '#fff'; x.beginPath(); x.arc(px, py, s, 0, 7); x.fill(); } x.globalAlpha = 1;
     const ir = img.width / img.height, w = CW * .86, h = w / ir; x.shadowColor = 'rgba(40,30,90,.25)'; x.shadowBlur = 30; x.shadowOffsetY = 12;
-    x.drawImage(img, (CW - w) / 2, 70, w, h); x.shadowColor = 'transparent';
+    x.drawImage(img, (CW - w) / 2 + (d.dx || 0) / 100 * w, 70, w, h); x.shadowColor = 'transparent';
     x.fillStyle = 'rgba(29,26,82,.9)'; x.textAlign = 'center';
     x.font = '700 58px Cinzel, serif'; x.fillText(d.name || '', CW / 2, CH - 150, CW - 80);
     x.font = '500 32px "IBM Plex Sans Thai", sans-serif'; x.fillText(d.th || '', CW / 2, CH - 98, CW - 80);
@@ -26,12 +26,12 @@
     x.restore(); x.lineWidth = 10; x.strokeStyle = 'rgba(255,255,255,.9)'; rr(x, c, CW, CH, 54); x.stroke();
     return c;
   }
-  function maskCanvas(img) {
+  function maskCanvas(img, d) {
     const c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d');
     x.fillStyle = '#fff'; x.fillRect(0, 0, CW, CH);
     const ir = img.width / img.height, w = CW * .86, h = w / ir;
     const m = document.createElement('canvas'); m.width = CW; m.height = CH; const mx = m.getContext('2d');
-    mx.drawImage(img, (CW - w) / 2, 70, w, h); mx.globalCompositeOperation = 'source-in'; mx.fillStyle = '#141414'; mx.fillRect(0, 0, CW, CH);
+    mx.drawImage(img, (CW - w) / 2 + (d.dx || 0) / 100 * w, 70, w, h); mx.globalCompositeOperation = 'source-in'; mx.fillStyle = '#141414'; mx.fillRect(0, 0, CW, CH);
     x.filter = 'blur(6px)'; x.drawImage(m, 0, 0); x.filter = 'none';
     x.filter = 'blur(28px)'; x.fillStyle = 'rgba(0,0,0,.6)'; x.beginPath(); x.ellipse(CW / 2, CH - 110, CW * .42, 80, 0, 0, 7); x.fill(); x.filter = 'none'; // keep the title readable
     return c;
@@ -93,7 +93,7 @@
     const cardW = Math.min(2.6, 2 * 9 * Math.tan(17.5 * Math.PI / 180) * (W() / H()) * .62), cardH = cardW * CH / CW;
 
     const card = new THREE.Group(); scene.add(card);
-    const uni = { map: { value: tex(frontCanvas(img, d, opts.serial)) }, uMask: { value: tex(maskCanvas(img)) }, uTime: { value: 0 }, uSweep: { value: -1 }, uHolo: { value: 0 }, uTilt: { value: new THREE.Vector2() } };
+    const uni = { map: { value: tex(frontCanvas(img, d, opts.serial)) }, uMask: { value: tex(maskCanvas(img, d)) }, uTime: { value: 0 }, uSweep: { value: -1 }, uHolo: { value: 0 }, uTilt: { value: new THREE.Vector2() } };
     const front = new THREE.Mesh(new THREE.PlaneGeometry(cardW, cardH), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VS, fragmentShader: FRONT_FS, transparent: true }));
     front.position.z = .012; card.add(front);
     const back = new THREE.Mesh(new THREE.PlaneGeometry(cardW, cardH), new THREE.MeshBasicMaterial({ map: tex(backCanvas()), transparent: true }));

@@ -63,15 +63,15 @@ body[data-ch=beyond] .tap-hint,body[data-ch=beyond] .chapter{color:rgba(40,30,90
 body[data-ch=beyond] .icon svg{stroke:#3b3780}body[data-ch=beyond] .icon svg path:first-child{fill:#3b3780}
 body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .bars b.done,body[data-ch=beyond] .bars b.now i{background:#3b3780}
 
-.scene{position:absolute;inset:0;padding:86px 26px 46px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;opacity:0;filter:blur(10px);transform:scale(1.04);transition:opacity .7s,filter .7s,transform .9s cubic-bezier(.2,.8,.2,1)}
-.scene.on{opacity:1;filter:none;transform:none}
-.scene.out{opacity:0;filter:blur(12px);transform:scale(.96);transition-duration:.35s}
+.scene{position:absolute;inset:0;padding:86px 26px 46px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;opacity:0;transform:scale(1.03);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1);will-change:opacity,transform;backface-visibility:hidden}
+.scene.on{opacity:1;transform:scale(1)}
+.scene.out{opacity:0;transform:scale(.98);transition-duration:.35s}
 .scene.fast *,.scene.fast *::before,.scene.fast *::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}
 .copy{position:relative;z-index:3;max-width:400px;text-shadow:0 2px 18px rgba(10,10,44,.6)}
 .copy.bottom{margin-top:auto}
 .copy > *{animation:rise .8s both}
 .copy > *:nth-child(2){animation-delay:.15s}.copy > *:nth-child(3){animation-delay:.3s}.copy > *:nth-child(4){animation-delay:.45s}.copy > *:nth-child(5){animation-delay:.6s}.copy > *:nth-child(n+6){animation-delay:.75s}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 .huge{font:700 clamp(64px,20vw,96px)/1 "Space Grotesk",sans-serif;color:var(--gold);text-shadow:0 0 30px rgba(255,216,115,.45);margin:6px 0}
 .huge small{font:500 22px "IBM Plex Sans Thai",sans-serif;color:var(--ink)}
 .spk{position:absolute;width:18px;height:18px;animation:twinkle 2.4s ease-in-out infinite;z-index:1;pointer-events:none}
