@@ -24,6 +24,7 @@
   // finer routes picked in Lifeline (story_kind); anything else falls back to STORY[story_type]
   const KIND = {
     new_close: ['Instant Connection', 'เพิ่งรู้จักกันปีนี้ แต่สนิทกันเร็วเหมือนรู้จักกันมานาน'],
+    family: ['Family', 'ไม่ว่าจะกี่ซีซัน ก็มีกันและกันอยู่ในทุกตอนของเรื่องราว'],
     closer: ['Finally, Our Episode', 'ได้ยินชื่อกันมานาน รู้จักกันมาก็นาน แต่ปีนี้เพิ่งได้คุยกันจริงจังสักที'],
   };
   const route = (f) => KIND[f.story_kind] || STORY[f.story_type];
@@ -142,7 +143,8 @@
       html: (f) => { const [t, m] = route(f);
         return `<div class="route-orb">${Art.crystalStar('ice')}</div>
         <div class="copy"><p class="eyebrow en">Special Story Route</p><h2 class="en-h">${t}</h2><p class="lead">${m}</p>
-        ${num(f.reunion_gap_days) && f.story_type === 'reunion' ? `<p class="mini">ห่างกันไป ${fmt(f.reunion_gap_days)} วัน</p>` : ''}</div>`; } },
+        ${num(f.reunion_gap_days) && f.story_type === 'reunion' ? `<p class="mini">ห่างกันไป ${fmt(f.reunion_gap_days)} วัน</p>` : ''}
+        ${f.unexpected && f.story_type !== 'unexpected' ? '<p class="mini">และเป็นการพบกันที่ไม่ได้อยู่ในแผนเลยสักนิด</p>' : ''}</div>`; } },
 
     // ── Fragments of 2026 ────────────────────────────────────
     { id: 'rookie', ch: 'clock', when: (f) => !!f.newbie,
