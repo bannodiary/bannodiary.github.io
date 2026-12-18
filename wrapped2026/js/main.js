@@ -25,6 +25,7 @@ function setStep(s, sub) {
   if (STAGES[s]) { $('#stageText').textContent = STAGES[s][0]; $('#stageSub').textContent = STAGES[s][1]; }
   if (sub != null) $('#stageSub').textContent = sub;
 }
+const CARD_SEEN = 0.45;
 async function safeRecognize(im, onStage) {
   try { await recReady; if (!rec) throw new Error('recognizer-not-ready'); return await rec.recognize(im, onStage); }
   catch (e1) { // a crash is not "card not found": rebuild the recognizer once and retry
@@ -45,11 +46,13 @@ async function runScan(source, mode) {
   let d = null;
   // Keep the flow going: whenever the scan has any guess at all, go with the closest design.
   // Only a photo with nothing card-like in it stops here.
-  const top = r.results && r.results[0], sure = r.found !== false && r.confident;
-  if (!top) {
+  // A real card scores 0.6+ in testing; photos with no card stay around 0.3. Below the line: say so, don't guess.
+  const top = r.results && r.results[0], sure = r.found !== false && r.confident, seen = !!top && r.align >= CARD_SEEN;
+  if (!seen) {
     an.stop(); testKeep(source, r, mode);
-    if (mode === 'gate') { show('gate'); $('#gateMsg').textContent = 'ยังมองไม่เห็นการ์ดเลย ลองถ่ายให้เห็นทั้งใบ หรือเปิดดูต่อได้เลย'; }
-    else { show('pick'); renderPick(DESIGNS); }
+    const msg = 'ไม่เจอการ์ดในภาพนี้เลย ลองถ่ายใหม่ให้เห็นตัวการ์ดทั้งใบ ตั้งการ์ดให้ตรง ๆ และมีแสงพอนะ';
+    if (mode === 'gate') { show('gate'); $('#gateMsg').textContent = msg + ' หรือกดเปิดดูต่อได้เลย'; }
+    else { show('land'); $('#landMsg').textContent = msg; }
     return;
   }
   if (!sure) testKeep(source, r, mode);
@@ -299,7 +302,7 @@ function testMenu() {
     e.stopPropagation();
     const at = $('#tmScene').value, b = e.target.closest('button'); if (!b) return;
     if (b.dataset.savekept) return saveFiles(testKept.slice());
-    if (b.dataset.burst) { setOpen(false); Sound.unlock(); return Burst.open({ recognize: (im) => safeRecognize(im), designs: DESIGNS }); }
+    if (b.dataset.burst) { setOpen(false); Sound.unlock(); return Burst.open({ recognize: (im) => safeRecognize(im), designs: DESIGNS, seenAt: CARD_SEEN }); }
     if (b.dataset.film) {
       try {
         const f = await fetch(`films/${b.dataset.film}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); setOpen(false);

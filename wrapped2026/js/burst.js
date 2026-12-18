@@ -4,7 +4,7 @@
   const MAX_KEEP = 40, CAP = 1200;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function open({ recognize, designs }) {
+  function open({ recognize, designs, seenAt = 0.45 }) {
     const el = document.createElement('section'); el.className = 'burst';
     el.innerHTML = `
       <video playsinline muted autoplay></video>
@@ -39,7 +39,7 @@
     function verdict(r) {
       const want = $('.bu-expect select').value, top = r.results && r.results[0];
       if (r.error) return 'crash';
-      if (!top) return 'bad';
+      if (!top || !(r.align >= seenAt)) return 'bad';
       if (want && top.id !== want) return 'wrong';
       return r.found !== false && r.confident ? 'ok' : 'guess';
     }

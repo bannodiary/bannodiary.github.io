@@ -146,29 +146,8 @@
       return this;
     }
 
-    // Upside-down stickers: when nothing fits, retry on the photo turned 180° (wide tilt range),
-    // then map the pose back so the on-screen outline still lands on the real sticker.
-    async recognize(img, onStage) {
-      const r = await this.search(img, onStage);
-      if (r.found !== false && r.align >= 0.55) return r;
-      let best = r;
-      const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height, k = Math.min(1, 900 / Math.max(W0, H0));
-      const w = Math.round(W0 * k), h = Math.round(H0 * k);
-      for (const q of [2]) { // 90°/270° cost a lot and rescued nothing in testing; keep upside-down only
-        const c = document.createElement('canvas'); c.width = q % 2 ? h : w; c.height = q % 2 ? w : h;
-        const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); x.rotate(q * Math.PI / 2); x.drawImage(img, -w / 2, -h / 2, w, h);
-        onStage && onStage('retry');
-        const rr = await this.search(c, null, true, true); c.width = c.height = 0;
-        if (rr.found === false || !(rr.align > (best.align || 0))) continue;
-        const [tx, ty, a, b, cc, d] = rr.T, fw = q % 2 ? rr.fh : rr.fw, fh = q % 2 ? rr.fw : rr.fh;
-        rr.T = q === 2 ? [fw - tx, fh - ty, -a, -b, -cc, -d]
-          : q === 1 ? [ty, fh - tx, cc, d, -a, -b]
-          : [fw - ty, tx, -cc, -d, a, b];
-        rr.fw = fw; rr.fh = fh; best = rr;
-        if (rr.align >= 0.55) break;
-      }
-      return best;
-    }
+    // (A 180° retry was tried: it found upside-down cards but cost seconds on every photo without a card.)
+    recognize(img, onStage) { return this.search(img, onStage); }
 
     async search(img, onStage, dense, quick) {
       const tick = () => new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = () => r(); m.port2.postMessage(0); });
