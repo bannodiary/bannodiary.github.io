@@ -21,6 +21,13 @@
     no_encounter: ['No Encounter', 'แม้ปีนี้จะไม่มีโอกาสได้เจอกัน แต่เรื่องราวที่เคยเกิดขึ้นก็ยังเป็นส่วนหนึ่งในความทรงจำ'],
   };
 
+  // finer routes picked in Lifeline (story_kind); anything else falls back to STORY[story_type]
+  const KIND = {
+    new_close: ['Instant Connection', 'เพิ่งรู้จักกันปีนี้ แต่สนิทกันเร็วเหมือนรู้จักกันมานาน'],
+    closer: ['Finally, Our Episode', 'ได้ยินชื่อกันมานาน รู้จักกันมาก็นาน แต่ปีนี้เพิ่งได้คุยกันจริงจังสักที'],
+  };
+  const route = (f) => KIND[f.story_kind] || STORY[f.story_type];
+
   const ACH = {
     reigning_champion: ['Reigning Champion', 'อันดับ 1 สองปีติด', 'gold'],
     new_champion: ['New Champion', 'ขึ้นอันดับ 1 เป็นครั้งแรก', 'gold'],
@@ -131,8 +138,8 @@
       },
       enter: (el, f) => countUp(el.querySelector('.cnt'), f.friendship_years, 1200) },
 
-    { id: 'route', ch: 'clock', when: (f) => !!STORY[f.story_type],
-      html: (f) => { const [t, m] = STORY[f.story_type];
+    { id: 'route', ch: 'clock', when: (f) => !!route(f),
+      html: (f) => { const [t, m] = route(f);
         return `<div class="route-orb">${Art.crystalStar('ice')}</div>
         <div class="copy"><p class="eyebrow en">Special Story Route</p><h2 class="en-h">${t}</h2><p class="lead">${m}</p>
         ${num(f.reunion_gap_days) && f.story_type === 'reunion' ? `<p class="mini">ห่างกันไป ${fmt(f.reunion_gap_days)} วัน</p>` : ''}</div>`; } },

@@ -129,6 +129,7 @@ def build(src, out, prefix):
             skipped.append(f'{pid} (memorial: set memorial_ok=yes to publish)'); continue
         y0 = toint(p.get('first_met_year'))
         f = {'nickname': p.get('nickname') or pid, 'story_type': p.get('story_type') or None}
+        if p.get('story_kind') and p['story_kind'] != p.get('story_type'): f['story_kind'] = p['story_kind']  # finer route from Lifeline, e.g. new_close / closer
         if memorial: f['mode'] = 'memorial'
         if y0: f['first_met_year'] = y0; f['friendship_years'] = YEAR - y0
         if p.get('origin'): f['origin'] = {'name': p['origin'], 'color': p.get('origin_color') or None}
@@ -277,7 +278,7 @@ def edition_of(design_id):
 HEADERS = {
     'people.csv': ['person_id', 'nickname', 'first_met_year', 'origin', 'origin_color', 'story_type', 'reunion_gap_days', 'message',
                    'first_photo', 'status', 'story_mode', 'publish', 'access_token', 'universes', 'then_src', 'then_label', 'now_src', 'now_label', 'note_private',
-                   'first_met_date', 'wish_next', 'aliases', 'memorial_ok'],
+                   'first_met_date', 'wish_next', 'aliases', 'memorial_ok', 'story_kind'],
     'dump_months.csv': ['month', 'cells', 'image'],
     'dump_appearances.csv': ['month', 'cell', 'person_id', 'image'],
     'prev_stats.csv': ['person_id', 'slots', 'airtime', 'rank', 'total_slots'],
