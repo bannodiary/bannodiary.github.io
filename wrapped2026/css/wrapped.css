@@ -234,8 +234,10 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .tn-arrow{width:28px;animation:twinkle 2s infinite}
 
 /* 16 pack */
-.pack{position:relative;width:min(78vw,320px);aspect-ratio:3/2;margin:28px 0 10px;cursor:pointer;animation:bob 4s ease-in-out infinite}
-.art-envelope{position:absolute;inset:0;perspective:900px}
+/* float only (no tilt) and one composited layer: tilting the 3-layer envelope made iOS draw the layers out of step */
+.pack{position:relative;width:min(78vw,320px);aspect-ratio:3/2;margin:28px 0 10px;cursor:pointer;animation:floatY 4s ease-in-out infinite;will-change:transform}
+@keyframes floatY{50%{transform:translateY(-12px)}}
+.art-envelope{position:absolute;inset:0}.opened .art-envelope{perspective:900px}
 .art-envelope svg{position:absolute;left:0;width:100%;display:block}
 .env-back{top:0;height:100%}.env-front{top:0;height:100%;z-index:3}
 .env-flap{top:0;height:60%;z-index:4;transform-origin:50% 0;transition:transform .8s cubic-bezier(.4,0,.2,1),z-index 0s .4s}
