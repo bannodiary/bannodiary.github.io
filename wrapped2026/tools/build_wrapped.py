@@ -129,6 +129,8 @@ def build(src, out, prefix):
             skipped.append(f'{pid} (memorial: set memorial_ok=yes to publish)'); continue
         y0 = toint(p.get('first_met_year'))
         f = {'nickname': p.get('nickname') or pid, 'story_type': p.get('story_type') or None}
+        if p.get('story_kind') and p['story_kind'] != p.get('story_type'): f['story_kind'] = p['story_kind']
+        if yes(p.get('unexpected')): f['unexpected'] = True  # met by chance, on top of any route  # finer route from Lifeline, e.g. new_close / closer
         if memorial: f['mode'] = 'memorial'
         if y0: f['first_met_year'] = y0; f['friendship_years'] = YEAR - y0
         if p.get('origin'): f['origin'] = {'name': p['origin'], 'color': p.get('origin_color') or None}
@@ -181,7 +183,7 @@ def build(src, out, prefix):
         if fy and fy >= 5: auto.add('the_og')
         if fy in (5, 10, 15, 20): auto.add('anniversary')
         if p.get('story_type') == 'reunion' and (toint(p.get('reunion_gap_days')) or 0) >= 365: auto.add('comeback')
-        if p.get('story_type') == 'unexpected': auto.add('unexpected')
+        if p.get('story_type') == 'unexpected' or yes(p.get('unexpected')): auto.add('unexpected')
         if len([u for u in p.get('universes', '').split('|') if u]) >= 2: auto.add('multiverse')
         ach += [a for a in ACH_ORDER if a in auto and a not in ach]
         if ach: f['achievements'] = ach[:3]
@@ -277,7 +279,7 @@ def edition_of(design_id):
 HEADERS = {
     'people.csv': ['person_id', 'nickname', 'first_met_year', 'origin', 'origin_color', 'story_type', 'reunion_gap_days', 'message',
                    'first_photo', 'status', 'story_mode', 'publish', 'access_token', 'universes', 'then_src', 'then_label', 'now_src', 'now_label', 'note_private',
-                   'first_met_date', 'wish_next', 'aliases', 'memorial_ok'],
+                   'first_met_date', 'wish_next', 'aliases', 'memorial_ok', 'story_kind', 'unexpected'],
     'dump_months.csv': ['month', 'cells', 'image'],
     'dump_appearances.csv': ['month', 'cell', 'person_id', 'image'],
     'prev_stats.csv': ['person_id', 'slots', 'airtime', 'rank', 'total_slots'],
