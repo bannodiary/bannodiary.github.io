@@ -325,7 +325,14 @@
         <div class="pack">${Art.envelope()}</div>
         <button class="cta ghost open-pack">แตะเพื่อเปิดซอง</button>`,
       enter: (el, f, api) => {
-        const d = (window.DESIGNS || []).find(x => x.id === f.card.design_id);
+        const all = window.DESIGNS || [];
+        let d = all.find(x => x.id === f.card.design_id);
+        if (!d && all.length) { // opened without scanning: a random design from the editions they received (Frost Star if unknown)
+          const eds = f.card.editions || [], pool = all.filter(x => eds.includes(edKey(x.id)));
+          const from = pool.length ? pool : all.filter(x => edKey(x.id) === 'blue');
+          d = from[Math.floor(Math.random() * from.length)];
+          if (d) f.card.design_id = d.id; // this viewing only, so the collector scene shows the same card
+        }
         const card = el.querySelector('.env-card');
         card.innerHTML = `<div class="holo-card"><div class="hc-face hc-back"><span class="en">Banno's Diary</span><b>2026</b></div><div class="hc-face hc-front">${d ? `<img src="${d.image}" alt="${esc(d.name)}" style="translate:${d.dx}% 0">` : ''}<i class="holo"></i></div></div>`;
         const open = (e) => { e && e.stopPropagation(); if (el.dataset.opened) return; el.dataset.opened = 1; el.classList.add('opened'); api.sound.whoosh();
