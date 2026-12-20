@@ -140,8 +140,28 @@ $('#nick').addEventListener('input', () => { store.set('bw26.nick', $('#nick').v
 // type a nickname → open that friend's film. Lookups are hashed files, so the site never lists everyone.
 const nameKey = (s) => { s = (s || '').normalize('NFC').toLowerCase().replace(/[\s.\-_'’]+/g, '');
   return s.replace(/^(พี่|น้อง|ครู|อาจารย์|อ\.|คุณ|p(?=[฀-๿]))/, '') || s; };
-async function nameHash(k) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('bw26:' + k));
-  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 20); }
+async function nameHash(k) {
+  const data = new TextEncoder().encode('bw26:' + k);
+  const b = window.crypto?.subtle ? new Uint8Array(await crypto.subtle.digest('SHA-256', data)) : sha256(data); // subtle needs https; local Wi-Fi preview is http
+  return [...b].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 20); }
+function sha256(m) { // small fallback for http:// previews
+  const K = [], H = [], r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let c = 2, n = 0; n < 64; c++) { let p = true; for (let d = 2; d * d <= c; d++) if (c % d === 0) { p = false; break; }
+    if (p) { if (n < 8) H[n] = (Math.pow(c, 1 / 2) * 2 ** 32) | 0; K[n++] = (Math.pow(c, 1 / 3) * 2 ** 32) | 0; } }
+  const l = m.length, nb = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(nb); b.set(m); b[l] = 0x80;
+  const dv = new DataView(b.buffer); dv.setUint32(nb - 4, l * 8); dv.setUint32(nb - 8, Math.floor(l / 2 ** 29));
+  const w = new Int32Array(64);
+  for (let o = 0; o < nb; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getInt32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const a = w[i - 15], c = w[i - 2];
+      w[i] = (w[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + w[i - 7] + (r(c, 17) ^ r(c, 19) ^ (c >>> 10))) | 0; }
+    let [A, B, C, D, E, F, G, X] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (X + (r(E, 6) ^ r(E, 11) ^ r(E, 25)) + ((E & F) ^ (~E & G)) + K[i] + w[i]) | 0;
+      const t2 = ((r(A, 2) ^ r(A, 13) ^ r(A, 22)) + ((A & B) ^ (A & C) ^ (B & C))) | 0;
+      X = G; G = F; F = E; E = (D + t1) | 0; D = C; C = B; B = A; A = (t1 + t2) | 0; }
+    [A, B, C, D, E, F, G, X].forEach((v, i) => (H[i] = (H[i] + v) | 0)); }
+  const out = new Uint8Array(32), ov = new DataView(out.buffer); H.forEach((v, i) => ov.setUint32(i * 4, v >>> 0)); return out; }
 const openFilm = (t) => { location.href = `?c=${encodeURIComponent(t)}`; };
 $('#nameForm').addEventListener('submit', async (e) => {
   e.preventDefault(); Sound.unlock();
