@@ -814,3 +814,19 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .sc-pack.opened .pack{transform:translateY(14%)}
 
 .fin-lines polyline{vector-effect:none}
+
+/* 2027: the shadow wakes with light, sways and breathes */
+.nx-rays{position:absolute;width:120%;aspect-ratio:1;border-radius:50%;opacity:0;transition:opacity 1.4s;
+  background:repeating-conic-gradient(from 0deg,rgba(255,226,160,.16) 0 6deg,transparent 6deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:spin 40s linear infinite}
+.awake .nx-rays{opacity:1}
+.nx-wave{position:absolute;width:40%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,226,160,.8);opacity:0;pointer-events:none}
+.awake .nx-wave{animation:nxWave 1.6s cubic-bezier(.2,.7,.3,1) forwards}
+.awake .nx-wave.w2{animation-delay:.25s;border-color:rgba(190,160,255,.7)}
+@keyframes nxWave{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(2.6)}}
+.nx-fig{transition:opacity 1.2s,transform 1.4s cubic-bezier(.2,.8,.2,1),filter 1.2s}
+.awake .nx-fig{animation:nxSway 4.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes nxSway{0%,100%{rotate:-2deg;scale:1}50%{rotate:2deg;scale:1.03}}
+.awake .nx-sil{filter:drop-shadow(0 0 2px rgba(255,226,170,.85)) drop-shadow(0 0 30px rgba(170,140,255,.7))}
+.awake .nx-glow{animation:nxGlow 2.6s ease-in-out infinite}
+.sc-next.fast .nx-rays{opacity:1}

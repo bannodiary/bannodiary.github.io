@@ -407,7 +407,7 @@
       html: () => `
         <div class="nx-shoot">${[0, 1, 2].map((i) => `<i style="--i:${i}"></i>`).join('')}</div>
         <div class="copy nx-top"><p class="eyebrow en">Coming Soon · Next Season</p><h2 class="en-h">2027</h2></div>
-        <div class="nx-stage"><div class="nx-glow"></div>
+        <div class="nx-stage"><div class="nx-rays"></div><div class="nx-glow"></div><i class="nx-wave"></i><i class="nx-wave w2"></i>
           <div class="nx-fig"><img class="nx-sil" src="assets/next-silhouette.webp" alt="ตัวละครปริศนาของปี 2027"><i class="nx-rim"></i>
             <div class="nx-orbit">${[0, 1, 2, 3].map((i) => `<i style="--a:${i * 90}deg">${Art.sparkle(i % 2 ? '#ffe08a' : '#cfc4f5')}</i>`).join('')}</div></div></div>
         <div class="copy bottom nx-end"><p class="nx-hny">สวัสดีปีใหม่ 2027 ล่วงหน้านะ</p><p class="nx-see">แล้วเจอกันใหม่ในปีหน้า</p></div>`,
@@ -415,21 +415,17 @@
       enter: (el, f, api) => {
         const st = el.querySelector('.nx-stage');
         const box = (k, w) => { const r = st.getBoundingClientRect(), s = el.getBoundingClientRect(); return { left: r.left - s.left + r.width * k - w / 2, top: r.top - s.top + r.height * 0.5 - w * 0.53, width: w }; };
-        if (window.Mascot) Mascot.pose(box(0.5, Math.min(st.clientHeight * 0.95, el.clientWidth * 0.8, 340)), 'cheer');
-        later(el, 1700, () => window.Mascot && Mascot.react('wave', 1200));
-        later(el, 2800, () => {
-          el.classList.add('dim'); api.sound.whoosh();
-          if (window.Mascot) { const w = Math.min(150, el.clientWidth * 0.32); Mascot.pose({ ...box(0.13, w), top: st.offsetTop + st.clientHeight - w * 0.95 }, 'think'); }
-        });
-        later(el, 3900, () => { el.classList.add('told'); api.sound.sparkle(); api.burstAt(el.querySelector('.nx-top .en-h'), { n: 50 }); });
-        later(el, 4700, () => el.classList.add('wish'));
-        // now and then the shadow stirs, and the 2026 character jumps
-        const fig = el.querySelector('.nx-fig'); let k = 0;
-        const stir = () => { if (!el.isConnected) return; fig.classList.remove('stir'); void fig.offsetWidth; fig.classList.add('stir');
-          if (window.Mascot) Mascot.react(k++ % 2 ? 'cheer' : 'shy', 1300); api.sound.sparkle(); };
-        later(el, 5300, stir);
-        // then straight on to the summary, so the scene never lingers
-        setTimeout(() => { if (el.isConnected && el.classList.contains('on') && !el.classList.contains('out')) api.next(); }, 7800);
+        // 2026 waves goodbye and bows out quickly; then next year's shadow wakes with light
+        if (window.Mascot) Mascot.pose(box(0.5, Math.min(st.clientHeight * 0.95, el.clientWidth * 0.8, 340)), 'wave');
+        later(el, 1100, () => window.Mascot && Mascot.hide());
+        later(el, 1300, () => { el.classList.add('dim'); api.sound.whoosh(); });
+        later(el, 2100, () => { el.classList.add('awake'); api.sound.chime && api.sound.chime(); api.burstAt(st, { n: 70 }); });
+        later(el, 2600, () => { el.classList.add('told'); api.sound.sparkle(); api.burstAt(el.querySelector('.nx-top .en-h'), { n: 40 }); });
+        later(el, 3300, () => el.classList.add('wish'));
+        const fig = el.querySelector('.nx-fig');
+        const stir = () => { if (!el.isConnected) return; fig.classList.remove('stir'); void fig.offsetWidth; fig.classList.add('stir'); api.sound.sparkle(); };
+        later(el, 3900, stir); later(el, 5400, stir);
+        setTimeout(() => { if (el.isConnected && el.classList.contains('on') && !el.classList.contains('out')) api.next(); }, 7000);
       } },
 
     // Finale: the year's moments become a constellation named after the friend, then the title card.

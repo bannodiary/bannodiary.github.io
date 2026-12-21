@@ -307,24 +307,37 @@ async function shareCard(f) {
   const fill = x.fillText.bind(x); // centered by hand: iOS can misplace textAlign=center while a web font is still arriving
   x.fillText = (t, cx, y, max) => { let w = x.measureText(t).width; const k = max && w > max ? max / w : 1; w *= k;
     x.save(); x.translate(cx - w / 2, y); x.scale(k, 1); fill(t, 0, 0); x.restore(); };
-  x.fillStyle = '#cfc4f5'; x.font = '600 36px Cinzel, serif'; x.fillText("BANNO'S DIARY · 2026 WRAPPED", W / 2, 110);
+  const cloud = await load('assets/cloud.webp');
+  if (cloud) { const cl = (cx, cy, w, a, flip) => { const h = w * cloud.height / cloud.width; x.save(); x.globalAlpha = a; x.translate(cx, cy); if (flip) x.scale(-1, 1); x.drawImage(cloud, -w / 2, -h / 2, w, h); x.restore(); };
+    cl(170, 1700, 520, .22, 0); cl(930, 1760, 560, .2, 1); cl(960, 330, 360, .12, 1); cl(110, 560, 300, .1, 0); }
+  // gold frame
+  x.strokeStyle = 'rgba(255,214,130,.55)'; x.lineWidth = 3; x.beginPath(); x.roundRect(52, 40, W - 104, H - 80, 40); x.stroke();
+  x.strokeStyle = 'rgba(255,214,130,.22)'; x.lineWidth = 1.5; x.beginPath(); x.roundRect(64, 52, W - 128, H - 104, 32); x.stroke();
+  [[52, 40], [W - 52, 40], [52, H - 40], [W - 52, H - 40]].forEach(([a, b]) => { glow(a, b, 40, 'rgba(255,224,150,.6)'); star(a, b, 16, '#ffe9b0'); });
+  // a huge faint 2026 behind the character
+  { x.font = '700 380px Cinzel, serif'; const gg = x.createLinearGradient(0, 220, 0, 620); gg.addColorStop(0, 'rgba(255,226,150,.20)'); gg.addColorStop(1, 'rgba(255,226,150,0)'); x.fillStyle = gg; x.fillText('2026', W / 2, 600, 900); }
+  x.fillStyle = '#e9dfff'; x.font = '600 34px Cinzel, serif'; x.fillText("BANNO'S DIARY", W / 2, 104);
+  x.fillStyle = '#ffd98a'; x.font = '500 26px Outfit, sans-serif'; x.fillText('✦  2026 WRAPPED  ✦', W / 2, 142);
   // a constellation behind the character
   const C = [[120, 330], [260, 210], [420, 260], [660, 170], [860, 250], [950, 450], [820, 600]];
   x.strokeStyle = 'rgba(255,232,170,.42)'; x.lineWidth = 2.5; x.beginPath(); C.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke();
   C.forEach(([a, b], i) => { glow(a, b, 26, 'rgba(255,224,150,.7)'); star(a, b, i % 2 ? 13 : 19, '#fff'); });
   // the character, big in the middle: the person's card design, or Banno 2026 herself
   glow(540, 450, 330, 'rgba(255,214,140,.28)');
+  x.strokeStyle = 'rgba(255,224,150,.45)'; x.lineWidth = 3; x.beginPath(); x.arc(540, 450, 262, 0, 7); x.stroke();
+  x.strokeStyle = 'rgba(190,160,255,.35)'; x.lineWidth = 1.5; x.setLineDash([4, 12]); x.beginPath(); x.arc(540, 450, 292, 0, 7); x.stroke(); x.setLineDash([]);
   const d = DESIGNS.find(z => z.id === f.card?.design_id);
   const cardIm = d && await load(d.image);
   if (cardIm) { const ch = 520, cw = ch * cardIm.width / cardIm.height;
     x.save(); x.shadowColor = 'rgba(255,214,140,.6)'; x.shadowBlur = 60; x.drawImage(cardIm, 540 - cw / 2 + (d.dx || 0) / 100 * cw, 170, cw, ch); x.restore(); }
   else if (window.Mascot && Mascot.LAYERS) {
-    const mh = 540, mw = mh * 1025 / 1088, mx = 540 - mw / 2, my = 160;
+    const mh = 510, mw = mh * 1025 / 1088, mx = 540 - mw / 2, my = 188;
     const ims = await Promise.all(Mascot.LAYERS.map(([n]) => load(`assets/mascot/${n}.webp`)));
     x.save(); x.shadowColor = 'rgba(255,224,170,.55)'; x.shadowBlur = 50;
     Mascot.LAYERS.forEach(([, lx, ly, lw, lh], i) => { if (ims[i]) x.drawImage(ims[i], mx + lx / 100 * mw, my + ly / 100 * mh, lw / 100 * mw, lh / 100 * mh); });
     x.restore(); }
-  x.fillStyle = '#fff'; x.font = '600 92px "IBM Plex Sans Thai", sans-serif'; x.fillText(f.nickname, W / 2, 800, 960);
+  { const ng = x.createLinearGradient(0, 720, 0, 810); ng.addColorStop(0, '#fff6dc'); ng.addColorStop(1, '#ffc96a');
+    x.save(); x.shadowColor = 'rgba(255,200,110,.55)'; x.shadowBlur = 30; x.fillStyle = ng; x.font = '700 92px "IBM Plex Sans Thai", sans-serif'; x.fillText(f.nickname, W / 2, 800, 900); x.restore(); }
   x.fillStyle = '#e9e4ff'; x.font = '500 36px "IBM Plex Sans Thai", sans-serif';
   const sub = [d && d.name, f.first_met_year && `รู้จักกันตั้งแต่ ${f.first_met_year}`, f.origin && f.origin.name].filter(Boolean).join('  ·  ');
   if (sub) x.fillText(sub, W / 2, 862, 960);
@@ -353,7 +366,10 @@ async function shareCard(f) {
   if (f.card?.collector_number) tiles.push([`#${f.card.collector_number}`, 'ผู้สะสมการ์ด', f.card.history?.length > 1 ? `สะสม ${f.card.history.length} ปี` : '']);
   const T = tiles.slice(0, 6), cols = T.length <= 4 ? T.length || 1 : 3, rowsN = Math.ceil(T.length / cols), gap = 18, tw = (W - 140 - gap * (cols - 1)) / cols, th = 172, ty0 = 1220;
   T.forEach(([v, l, n], i) => { const col = i % cols, row = Math.floor(i / cols), bx = 70 + col * (tw + gap), by = ty0 + row * (th + gap);
-    x.fillStyle = 'rgba(255,255,255,.08)'; x.strokeStyle = 'rgba(255,216,115,.35)'; x.lineWidth = 2; x.beginPath(); x.roundRect(bx, by, tw, th, 26); x.fill(); x.stroke();
+    const tg = x.createLinearGradient(0, by, 0, by + th); tg.addColorStop(0, 'rgba(150,125,255,.28)'); tg.addColorStop(1, 'rgba(40,30,110,.35)');
+    x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = tg; x.beginPath(); x.roundRect(bx, by, tw, th, 26); x.fill(); x.restore();
+    x.strokeStyle = 'rgba(255,216,115,.45)'; x.lineWidth = 2; x.beginPath(); x.roundRect(bx, by, tw, th, 26); x.stroke();
+    x.fillStyle = 'rgba(255,240,200,.5)'; x.fillRect(bx + 30, by + 1, tw - 60, 2);
     x.fillStyle = '#ffe08a'; x.font = '600 70px "Space Grotesk", sans-serif'; x.fillText(v, bx + tw / 2, by + 82, tw - 24);
     x.fillStyle = '#fff'; x.font = '500 29px "IBM Plex Sans Thai", sans-serif'; x.fillText(l, bx + tw / 2, by + 124, tw - 16);
     if (n) { x.fillStyle = '#a99fd8'; x.font = '500 24px "IBM Plex Sans Thai", sans-serif'; x.fillText(n, bx + tw / 2, by + 156, tw - 16); } });
@@ -368,7 +384,8 @@ async function shareCard(f) {
       row.forEach(([t, w]) => { x.fillStyle = 'rgba(255,214,120,.14)'; x.strokeStyle = 'rgba(255,214,120,.55)'; x.beginPath(); x.roundRect(cx, ay, w, 54, 27); x.fill(); x.stroke();
         star(cx + 32, ay + 27, 12, '#ffe08a'); x.fillStyle = '#fff3d0'; x.fillText(t, cx + w / 2 + 14, ay + 37, w - 76); cx += w + 14; });
       ay += 68; }); }
-  x.fillStyle = '#fff'; x.font = 'italic 600 66px "Cormorant Garamond", serif'; x.fillText('New Day, Same Joy.', W / 2, Math.max(ay + 70, 1790));
+  { const yy = Math.max(ay + 70, 1790), fg = x.createLinearGradient(0, yy - 60, 0, yy); fg.addColorStop(0, '#fff8e6'); fg.addColorStop(1, '#ffd27a');
+    x.save(); x.shadowColor = 'rgba(255,210,120,.5)'; x.shadowBlur = 24; x.fillStyle = fg; x.font = 'italic 600 70px "Cormorant Garamond", serif'; x.fillText('New Day, Same Joy.', W / 2, yy); x.restore(); }
   x.font = '500 28px Outfit, sans-serif'; x.fillStyle = '#8f86c8'; x.fillText('bannodiary.github.io/wrapped2026', W / 2, 1880);
   const url = c.toDataURL('image/jpeg', 0.92); c.width = c.height = 0;
   return url;
