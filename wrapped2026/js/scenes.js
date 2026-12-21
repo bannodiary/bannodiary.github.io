@@ -91,12 +91,12 @@
 
     { id: 'previously', ch: 'gateway', when: () => true,
       html: () => `
-        <div class="seven">${Art.cloud('mint', 7)}<b>7</b></div>
+        <div class="seven">${Art.cloud('mint', 7)}<b>7</b><span class="seven-cap">เมฆสีฟ้าหมายเลข 7</span></div>
         <div class="strip-wrap unroll">${Art.filmStrip([0, 1, 2, 3, 4].map(i => Art.memoryArt(i + 3)))}</div>
         <div class="copy">
           <p class="eyebrow en">Previously on Banno's Diary</p>
           <h2 class="th-h">ม้วนฟิล์มต้นปี 2025</h2>
-          <p>ย้อนกลับไปเมื่อต้นปี 2025 เราเคยมีม้วนฟิล์มที่เต็มไปด้วยความฝันและเรื่องราวที่ยังไม่เกิดขึ้น</p>
+          <p>ย้อนกลับไปเมื่อต้นปี 2025 เราเคยมีม้วนฟิล์ม "เมฆสีฟ้าหมายเลข 7" ที่เต็มไปด้วยความฝันและเรื่องราวที่ยังไม่เกิดขึ้น</p>
         </div>`,
       enter: (el, f, api) => api.sound.projector(1.6) },
 
@@ -280,7 +280,7 @@
         ${m.caption ? `<p class="mini ad-cap">${esc(m.caption)}</p>` : ''}`; },
       enter: (el, f, api) => {
         const fr = el.querySelector('.ad-frame'), v = el.querySelector('video');
-        el.querySelector('.ad-open')?.addEventListener('click', (e) => { e.stopPropagation(); fr.classList.remove('teased'); fr.classList.add('revealed'); if (window.Mascot) { Mascot.react('cheer', 2200); Mascot.talk('กรี๊ด กล้ามาก!', 2200); }
+        el.querySelector('.ad-open')?.addEventListener('click', (e) => { e.stopPropagation(); fr.classList.remove('teased'); fr.classList.add('revealed');
           api.sound.chime(); api.burstAt(fr, { n: 60, colors: ['#ffe08a', '#ff9ec7', '#fff'] }); if (v) { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); } });
         el.querySelector('.ad-skip')?.addEventListener('click', (e) => { e.stopPropagation(); api.next(); });
         el.querySelector('.ad-sound')?.addEventListener('click', (e) => { e.stopPropagation(); v.muted = !v.muted; e.target.textContent = v.muted ? 'เปิดเสียง' : 'ปิดเสียง'; if (v.paused) v.play().catch(() => {}); });
@@ -337,7 +337,7 @@
         card.innerHTML = `<div class="holo-card"><div class="hc-face hc-back"><span class="en">Banno's Diary</span><b>2026</b></div><div class="hc-face hc-front">${d ? `<img src="${d.image}" alt="${esc(d.name)}" style="translate:${d.dx}% 0">` : ''}<i class="holo"></i></div></div>`;
         const open = (e) => { e && e.stopPropagation(); if (el.dataset.opened) return; el.dataset.opened = 1; el.classList.add('opened'); api.sound.whoosh();
           later(el, 900, () => {
-            if (window.Mascot) { Mascot.react('cheer', 2600); Mascot.talk('ของขวัญจากฉันเอง!', 2600); }
+            if (window.Mascot) Mascot.react('cheer', 2600);
             if (d && window.Reveal3D && Reveal3D.hasGL) {
               const host = document.createElement('div'); host.className = 'pack-gl'; el.appendChild(host);
               const q = el.querySelector('.env-card').getBoundingClientRect(), hr = el.getBoundingClientRect();
@@ -375,18 +375,31 @@
           (f.achievements || []).length || (f.hall || []).length ? 'Banno Award 2027 สาขาใหม่ ๆ' : 'Banno Award 2027 ที่อาจมีชื่อคุณ',
         ];
         return `
-        <div class="copy"><p class="eyebrow en">Coming Next Season</p>
-          <h2 class="en-h">2027</h2>
-          <p>ม้วนฟิล์มม้วนต่อไปกำลังจะเริ่มถ่ายทำ…</p></div>
+        <div class="copy nx-top"><p class="eyebrow en">Coming Next Season</p><h2 class="en-h">2027</h2></div>
+        <div class="nx-stage"><div class="nx-glow"></div>
+          <div class="nx-fig"><img class="nx-sil" src="assets/next-silhouette.webp" alt="ตัวละครปริศนาของปี 2027"><i class="nx-rim"></i>
+            <div class="nx-orbit">${[0, 1, 2, 3].map((i) => `<i style="--a:${i * 90}deg">${Art.sparkle(i % 2 ? '#ffe08a' : '#cfc4f5')}</i>`).join('')}</div><b class="nx-q en">?</b></div></div>
         <ul class="spoilers">${teasers.map((t, i) => `<li style="--i:${i}"><i>${Art.sparkle('#ffe08a')}</i><span>${esc(t)}</span><em class="en">coming soon</em></li>`).join('')}</ul>
-        <div class="copy bottom"><p class="lead">สวัสดีปีใหม่ 2027 ล่วงหน้านะ</p>
-          <p>${esc(f.wish_next || 'ขอให้ปีหน้าเป็นปีที่ใจดีกับคุณ มีเรื่องสนุก ๆ ให้เก็บไว้เยอะ ๆ แล้วมาเจอกันใหม่ในม้วนฟิล์มปีหน้านะ')}</p>
+        <div class="copy bottom nx-end"><p class="lead">สวัสดีปีใหม่ 2027 ล่วงหน้านะ</p>
+          <p>${esc(f.wish_next || 'ขอให้ปีหน้าเป็นปีที่ใจดีกับคุณ มีเรื่องสนุก ๆ ให้เก็บไว้เยอะ ๆ และได้เจอกันอีกนะ')}</p>
           ${left > 0 && left < 60 ? `<p class="mini">อีก <b class="num">${left}</b> วันจะถึงปี 2027</p>` : ''}</div>`; },
-      enter: (el, f, api) => { later(el, 500, () => api.sound.whoosh()); [0, 1, 2].forEach((i) => later(el, 900 + i * 450, () => api.burstAt(el.querySelectorAll('.spoilers li')[i], { n: 24 }))); } },
+      // the 2026 character plays centre stage, the lights go down, and next year's character waits in the dark
+      enter: (el, f, api) => {
+        const st = el.querySelector('.nx-stage');
+        const box = (k, w) => { const r = st.getBoundingClientRect(), s = el.getBoundingClientRect(); return { left: r.left - s.left + r.width * k - w / 2, top: r.top - s.top + r.height * 0.5 - w * 0.53, width: w }; };
+        if (window.Mascot) Mascot.pose(box(0.5, Math.min(st.clientHeight * 0.95, 260)), 'cheer');
+        later(el, 1700, () => window.Mascot && Mascot.react('wave', 1200));
+        later(el, 2800, () => {
+          el.classList.add('dim'); api.sound.whoosh();
+          if (window.Mascot) Mascot.pose({ ...box(0.12, 96), top: st.offsetTop + st.clientHeight - 100 }, 'think');
+        });
+        later(el, 3900, () => { el.classList.add('told'); api.sound.sparkle(); api.burstAt(el.querySelector('.nx-top .en-h'), { n: 40 }); });
+        later(el, 4600, () => el.classList.add('wish'));
+      } },
 
     { id: 'credits', ch: 'beyond', when: () => true,
       html: (f) => `
-        ${clouds('pearl', 'low bright')}
+        ${clouds('lav', 'low')}
         <div class="credits"><div class="roll">
           <p class="en">Banno's Diary 2026</p><h2 class="en-h">The Film of Unexpected Adventures</h2>
           <p class="role">Starring</p><p class="who">${esc(f.nickname)}</p>

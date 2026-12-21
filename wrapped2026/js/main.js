@@ -197,31 +197,32 @@ const api = {
   next() { busyUntil = 0; next(); },
   burstAt(el, o) { if (!el) return; const r = el.getBoundingClientRect(), s = $('#sky').getBoundingClientRect(); sky.burst(r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top, o); },
 };
-// What Banno (the 2026 character) does in each scene; scenes not listed get a small idle corner spot.
-function mascotRole(id, f) {
-  const R = {
-    welcome: { at: 'greet', mood: 'wave', say: 'เย้ มาแล้ว! ไปดูปีของเรากันเถอะ', delay: 1400 },
-    guess: { mood: 'think', say: 'ลองทายดูสิ ฉันลุ้นอยู่นะ' },
-    rank: { mood: 'cheer', say: 'โอ้โห!', sayMs: 2000 },
-    hall: { mood: 'idle' },
-    achievements: { mood: 'cheer', say: 'ปรบมือให้เลย!' },
-    awardday: { at: 'peek', mood: 'shy', say: 'แอบดูด้วยคนนะ…' },
-    pack: { mood: 'idle' },
-    collector: { mood: 'wave' },
-    next: { at: 'hi', mood: 'wave', say: 'ปีหน้าฉันจะเปลี่ยนชุดใหม่แล้วนะ อย่าลืมมาเจอกัน!', sayMs: 4200, delay: 1600 },
-    credits: { at: 'hi', mood: 'bye', say: 'ขอบคุณที่มาผจญภัยด้วยกันนะ', sayMs: 4000, delay: 2200 },
-  };
-  return R[id] || { mood: 'idle' };
+// Banno (the 2026 character) appears at set moments only: the card turns into it on the opening
+// and it walks into the gate; it rides a cloud through some chapter warps; it brings the special prize.
+const MASCOT_FLY = { clock: 1, starlight: 1 }; // chapters it rides a cloud into
+function mascotFor(s, stage) {
+  if (!window.Mascot) return;
+  Mascot.mount(stage);
+  if (film.mode === 'memorial') return Mascot.hide();
+  if (s.id === 'welcome') { const d = (window.DESIGNS || []).find((x) => x.id === film.card?.design_id); return Mascot.intro(stage, { image: d?.image, name: film.nickname }); }
+  if (s.id === 'pack') return Mascot.prize();
+  if (s.id === 'next') return; // the scene directs it
+  Mascot.hide();
 }
 async function go(i) {
   if (transitioning || i < 0 || i >= list.length || i === idx) return;
   transitioning = true;
   const s = list[i], prev = list[idx], stage = $('#stage');
   const chapterChange = !prev || prev.ch !== s.ch;
+  if (prev && prev.id === 'welcome' && window.Mascot && Mascot.shown()) await Mascot.enterDoor(stage.querySelector('.sc-welcome .gate'));
   const olds = [...stage.querySelectorAll('.scene')]; // all of them: a scene added this frame isn't .on yet
   olds.forEach((o) => o.classList.add('out'));
-  if (chapterChange) { Sound.whoosh(); sky.theme(s.ch); await sky.warpPulse(i === 0 ? 700 : 1100); }
-  else await new Promise(r => setTimeout(r, 380));
+  if (chapterChange) {
+    Sound.whoosh(); sky.theme(s.ch);
+    if (prev && window.Tx) Tx.clouds(stage);
+    if (prev && window.Mascot && MASCOT_FLY[s.ch] && s.id !== 'pack' && film.mode !== 'memorial') { Mascot.mount(stage); Mascot.fly(); }
+    await sky.warpPulse(i === 0 ? 700 : 1100);
+  } else { window.Tx && Tx.stars(stage); await new Promise(r => setTimeout(r, 380)); }
   olds.forEach((o) => o.remove()); stage.querySelectorAll('.scene').forEach((o) => o.remove());
   const el = document.createElement('section');
   el.className = `scene sc-${s.id} ch-${s.ch}`; el.innerHTML = s.html(film); stage.appendChild(el);
@@ -229,7 +230,7 @@ async function go(i) {
   $('#chapter').textContent = CHAPTERS[s.ch];
   document.querySelectorAll('#bars b').forEach((b, k) => b.className = k < i ? 'done' : k === i ? 'now' : '');
   requestAnimationFrame(() => el.classList.add('on'));
-  if (window.Mascot) { Mascot.mount(stage); film.mode === 'memorial' ? Mascot.hide() : Mascot.scene(mascotRole(s.id, film)); }
+  mascotFor(s, stage);
   try { s.enter && s.enter(el, film, api); } catch (e) { console.error(e); }
   busyUntil = performance.now() + 1300;
   transitioning = false;

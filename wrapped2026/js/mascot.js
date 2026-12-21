@@ -1,7 +1,8 @@
 // Banno 2026 — the year's character, cut into layers (assets/mascot/*.webp) so each part can move.
-// Layer boxes are % of the 1025×1088 artwork, bottom to top in drawing order.
+// It shows up at three moments: the card turns into it and it walks into the gate (opening),
+// it rides a cloud across some chapter changes, and it pops up for the special prize (the pack).
 (function (g) {
-  const LAYERS = [
+  const LAYERS = [ // % of the 1025×1088 artwork, bottom to top in drawing order
     ['base', 22.37, 34.19, 56.57, 36.4], ['ribbon', 59.56, 10.05, 33.94, 39.71], ['sparkR', 66.84, 44.98, 17.69, 18.75],
     ['tailL', 19.12, 50.37, 8.97, 19.61], ['bodyA1', 17.3, 48.77, 67.62, 48.77], ['hairBack', 25.62, 16.05, 53.58, 42.89],
     ['bodyA2', 38.75, 49.88, 36.93, 26.84], ['arm', 24.58, 55.39, 24.32, 10.66], ['bodyB', 42.39, 53.68, 31.86, 17.28],
@@ -15,23 +16,22 @@
     <path d="M696.09 400.555C695.302 398.201 692.754 396.932 690.399 397.72L620.943 420.991C618.589 421.78 617.32 424.328 618.109 426.682C618.897 429.037 621.446 430.306 623.8 429.517L693.256 406.246C695.61 405.457 696.879 402.909 696.09 400.555Z"/></g></svg>`;
   const SHY = `<svg class="m-shy" viewBox="0 0 1025 1088" aria-hidden="true"><g stroke="#e8846a" stroke-width="7" stroke-linecap="round">
     <path d="M410 520l14-22M432 522l14-22M454 524l14-22"/><path d="M640 512l14-22M662 514l14-22M684 516l14-22"/></g></svg>`;
-  const TAP_LINES = ['ฮึบ!', 'อยู่ตรงนี้นะ', 'ดูต่อเลย!', 'ปีนี้สนุกมากเลยเนอะ', 'แตะขวาเพื่อไปต่อนะ', 'ว้าว!'];
 
-  let el, say, sayT, reactT, base = 'idle';
-  const v = (u) => u + (g.ASSET_V ? '?v=' + g.ASSET_V : '');
+  let el, say, card, sayT, reactT, base = 'idle', flying = null;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion/.test(location.search);
 
   function mount(stage) {
-    if (el) return el;
+    if (el) { if (el.parentNode !== stage) stage.appendChild(el); return el; }
     el = document.createElement('div');
     el.className = 'mascot at-off no-tap'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<div class="m-fig">${LAYERS.map(([n, x, y, w, h]) =>
-      `<div class="ml ml-${n}"><img src="${v('assets/mascot/' + n + '.webp')}" alt="" draggable="false" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${n === 'head' ? LIDS + SHY : ''}</div>`).join('')}
+    el.innerHTML = `<div class="m-card"><div class="m-card-in"></div></div><div class="m-fig">${LAYERS.map(([n, x, y, w, h]) =>
+      `<div class="ml ml-${n}"><img src="assets/mascot/${n}.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${n === 'head' ? LIDS + SHY : ''}</div>`).join('')}
       <i class="m-hit"></i></div><p class="m-say"></p>`;
-    say = el.querySelector('.m-say');
+    say = el.querySelector('.m-say'); card = el.querySelector('.m-card-in');
     el.querySelector('.m-hit').addEventListener('click', (e) => {
       e.stopPropagation();
       react(Math.random() < 0.5 ? 'cheer' : 'wave');
-      talk(TAP_LINES[Math.floor(Math.random() * TAP_LINES.length)], 1800);
       g.Sound && Sound.sparkle && Sound.sparkle();
     });
     stage.appendChild(el);
@@ -44,25 +44,66 @@
     say.textContent = text; say.classList.remove('on'); void say.offsetWidth; say.classList.add('on');
     sayT = setTimeout(() => say.classList.remove('on'), ms);
   }
-
   function setMood(m) { base = m || 'idle'; el.dataset.mood = base; }
-
-  // a short burst of another mood, then back to the scene's mood
-  function react(m, ms = 1500) {
+  function react(m, ms = 1500) { // a short burst of another mood, then back
     if (!el) return; clearTimeout(reactT);
     el.dataset.mood = m; reactT = setTimeout(() => { el.dataset.mood = base; }, ms);
   }
+  function place(at, extra = '') { el.style.cssText = ''; el.className = `mascot at-${at} no-tap ${extra}`.trim(); }
+  const shown = () => !!el && !el.classList.contains('at-off');
 
-  // per-scene role: { at: 'corner'|'greet'|'peek'|'off', mood, say, delay }
-  function scene(role) {
-    if (!el) return; clearTimeout(reactT); talk('');
-    const r = role || { at: 'corner' };
-    el.className = `mascot at-${r.at || 'corner'} no-tap`;
-    setMood(r.mood);
-    if (r.say) setTimeout(() => { if (el.classList.contains('at-' + (r.at || 'corner'))) talk(r.say, r.sayMs || 3400); }, r.delay ?? 900);
+  // Opening: a card spins in, flips, and turns into the character, who says hello.
+  async function intro(stage, { image, name } = {}) {
+    mount(stage); talk(''); clearTimeout(reactT); clearTimeout(flying); flying = null;
+    card.innerHTML = image ? `<img src="${image}" alt="">` : `<span class="en">Banno's Diary</span><b>2026</b>`;
+    card.classList.toggle('back', !image);
+    place('hero', 'carding'); setMood('wave');
+    if (reduce()) { el.classList.remove('carding'); return; }
+    await wait(1250);
+    if (!el.classList.contains('carding')) return;
+    el.classList.add('morph'); g.Sound && Sound.sparkle && Sound.sparkle();
+    await wait(450);
+    el.classList.remove('carding', 'morph'); el.classList.add('popped');
   }
 
-  function hide() { if (el) { el.className = 'mascot at-off no-tap'; talk(''); } }
+  // Walks into the gate: shrinks toward its centre and fades.
+  async function enterDoor(door) {
+    if (!el || !el.classList.contains('at-hero')) return;
+    talk(''); setMood('cheer');
+    const s = el.parentNode.getBoundingClientRect(), m = el.getBoundingClientRect();
+    const d = door ? door.getBoundingClientRect() : { left: s.left + s.width / 2, top: s.top + s.height * 0.3, width: 0, height: 0 };
+    const w = m.width * 0.16;
+    el.classList.remove('carding', 'morph', 'popped'); el.classList.add('to-door');
+    el.style.left = (d.left - s.left + d.width / 2 - w / 2) + 'px';
+    el.style.top = (d.top - s.top + d.height * 0.55 - w / 2) + 'px';
+    el.style.width = w + 'px';
+    await wait(reduce() ? 50 : 950);
+    hide();
+  }
 
-  g.Mascot = { mount, scene, react, talk, hide };
+  // Rides a cloud across the screen during a chapter change.
+  function fly() {
+    if (!el || reduce()) return;
+    clearTimeout(flying); talk('');
+    place('fly'); setMood('wave');
+    flying = setTimeout(() => { flying = null; if (el.classList.contains('at-fly')) place('off'); }, 2600);
+  }
+
+  // Special prize (the film pack): pops up from the bottom corner.
+  function prize() {
+    if (!el) return; clearTimeout(flying); flying = null;
+    place('prize'); setMood('idle');
+  }
+
+  // Free placement inside the current scene (used by the 2027 scene).
+  function pose(box, mood) {
+    if (!el) return; clearTimeout(flying); flying = null;
+    if (!el.classList.contains('at-free')) place('free');
+    el.style.left = box.left + 'px'; el.style.top = box.top + 'px'; el.style.width = box.width + 'px';
+    setMood(mood);
+  }
+
+  function hide() { if (!el || flying) return; talk(''); place('off'); }
+
+  g.Mascot = { mount, intro, enterDoor, fly, prize, pose, react, talk, hide, shown };
 })(window);

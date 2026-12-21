@@ -6,7 +6,7 @@
     fragments:{ top: '#070c28', mid: '#1b2f76', bot: '#3f7fc4', band: 'rgba(140,230,255,.20)', star: 1 },
     library:  { top: '#1d1a52', mid: '#5b56b8', bot: '#c9c3f2', band: 'rgba(255,255,255,.18)', star: .8 },
     starlight:{ top: '#07060c', mid: '#1c1608', bot: '#4a3a14', band: 'rgba(255,214,120,.18)', star: 1 },
-    beyond:   { top: '#8fb6f0', mid: '#f3c9e3', bot: '#fff1d6', band: 'rgba(255,255,255,.35)', star: .15 },
+    beyond:   { top: '#020108', mid: '#0c0822', bot: '#22163c', band: 'rgba(255,214,140,.10)', star: .9 }, // dark: what comes next is still a secret
   };
   const hex = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));

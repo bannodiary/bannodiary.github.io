@@ -98,6 +98,7 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 /* 02 previously */
 .seven{position:absolute;top:13%;left:50%;width:min(60vw,260px);transform:translateX(-50%);animation:rise 1.2s both}
 .seven svg{width:100%;display:block}
+.seven-cap{position:absolute;left:0;right:0;bottom:-4px;font-size:13px;font-weight:600;color:#2e6f74;text-align:center;letter-spacing:.02em}
 .seven b{position:absolute;inset:0;display:grid;place-items:center;padding-top:8%;font:700 72px Cinzel,serif;color:#2e6f74;text-shadow:0 2px 0 #fff}
 .strip-wrap{width:130%;margin:150px 0 8px;transform:rotate(-6deg)}
 .film-strip{display:flex;gap:6px;padding:14px 8px;background:#15122e;border-radius:6px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -266,20 +267,20 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .chips span{font-size:13px;padding:4px 12px;border-radius:999px;background:rgba(255,216,115,.15);box-shadow:inset 0 0 0 1px rgba(255,216,115,.5)}
 
 /* 18 credits */
-.ch-beyond{color:#1d1a52}
-.ch-beyond .copy{text-shadow:0 1px 12px rgba(255,255,255,.7)}
-.ch-beyond .mini,.ch-beyond .eyebrow{color:#4c4690}
+.ch-beyond{color:#efe9ff}
+.ch-beyond .copy{text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.ch-beyond .mini,.ch-beyond .eyebrow{color:#cdb98a}
 .credits{position:absolute;inset:80px 20px 40%;overflow:hidden;mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
 .roll{animation:roll 16s linear both;text-align:center}
 @keyframes roll{from{transform:translateY(60%)}to{transform:translateY(-75%)}}
-.roll .en-h{font-size:24px;margin:6px 0 24px;color:#2b2f86}
-.roll .role{font:500 13px Outfit,sans-serif;letter-spacing:.12em;color:#6d66b0;margin-top:20px}
-.roll .who{font:600 26px "IBM Plex Sans Thai",Cinzel,serif;color:#1d1a52;margin:2px 0}
+.roll .en-h{font-size:24px;margin:6px 0 24px;color:#f0c86a;text-shadow:0 0 18px rgba(255,200,90,.45)}
+.roll .role{font:500 13px Outfit,sans-serif;letter-spacing:.12em;color:#a99fd8;margin-top:20px}
+.roll .who{font:600 26px "IBM Plex Sans Thai",Cinzel,serif;color:#fff;margin:2px 0}
 .roll .msg{font-size:17px;max-width:30ch;margin:4px auto}
 .roll .thanks{margin-top:30px;font-weight:500}
 .end{z-index:4}
 .clouds-layer.bright .cl{filter:drop-shadow(0 0 20px #fff)}
-.ch-beyond .cta.ghost{color:#1d1a52;box-shadow:inset 0 0 0 1.5px rgba(29,26,82,.4);background:rgba(255,255,255,.5)}
+.ch-beyond .cta.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,216,115,.5);background:rgba(255,255,255,.06)}
 
 /* modal */
 .modal{position:fixed;inset:0;z-index:20;background:rgba(6,6,24,.82);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
@@ -432,18 +433,15 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .ad-cap{max-width:300px}
 
 /* 2027 */
-.sc-next .en-h{font-size:clamp(56px,18vw,84px);background:linear-gradient(90deg,#8a6d12,#e8b443,#8a6d12);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sc-next .en-h{font-size:clamp(56px,18vw,84px);background:linear-gradient(90deg,#b98a2a,#ffe08a,#b98a2a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .spoilers{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:8px;width:min(100%,360px)}
-.spoilers li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(29,26,82,.15);text-align:start;animation:rise .6s calc(var(--i) * .45s + .8s) both}
+.spoilers li{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,216,115,.22);text-align:start;animation:rise .6s calc(var(--i) * .45s + .8s) both}
 .spoilers i{width:20px;flex:none}.spoilers span{flex:1;font-size:14px}
-.spoilers em{font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a6d12}
+.spoilers em{font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#e8c36a}
 
 /* Banno 2026 mascot: layered, each part moves on its own */
-.mascot{--w:86px;position:absolute;z-index:4;width:var(--w);aspect-ratio:1025/1088;left:calc(100% - var(--w) - 6px);top:72px;pointer-events:none;
+.mascot{--w:86px;position:absolute;z-index:6;width:var(--w);aspect-ratio:1025/1088;left:calc(100% - var(--w) - 6px);top:72px;pointer-events:none;
   transition:left .9s cubic-bezier(.3,1.25,.4,1),top .9s cubic-bezier(.3,1.25,.4,1),width .9s cubic-bezier(.3,1.25,.4,1),opacity .5s,rotate .9s}
-.mascot.at-greet{--w:min(38vw,156px);top:26%}
-.mascot.at-peek{--w:124px;left:-34px;top:calc(100% - 92px);rotate:16deg}
-.mascot.at-hi{--w:112px;top:64px}
 .mascot.at-off{opacity:0;top:108%}
 .m-fig{position:absolute;inset:0;transform-origin:50% 88%;animation:mBreath 3.6s ease-in-out infinite}
 .ml{position:absolute;inset:0}
@@ -481,4 +479,75 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
   background:#fff;color:#2b2553;font-size:13px;font-weight:600;line-height:1.4;text-align:left;box-shadow:0 6px 22px rgba(0,0,0,.25);
   opacity:0;transform:scale(.5);transform-origin:100% 100%;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
 .m-say.on{opacity:1;transform:none}
-.at-peek .m-say{right:auto;left:78%;top:-10%;border-radius:16px 16px 16px 4px;transform-origin:0 100%;rotate:-16deg}
+
+/* mascot moments */
+.mascot.at-hero{--w:min(64vw,260px);left:calc(50% - var(--w) / 2);top:12%}
+.mascot.at-prize{--w:min(40vw,150px);left:calc(100% - var(--w) + 4px);top:calc(100% - var(--w) * 1.06 - 64px);animation:mRise .8s cubic-bezier(.3,1.5,.5,1) both}
+.mascot.at-fly{--w:min(40vw,160px);top:36%;left:-50%;transition:none;animation:mFly 2.5s cubic-bezier(.45,.05,.55,.95) forwards}
+.mascot.to-door{transition:left .95s cubic-bezier(.55,0,.75,.45),top .95s cubic-bezier(.55,0,.75,.45),width .95s cubic-bezier(.55,0,.75,.45),opacity .35s .6s;opacity:0}
+.at-hero .m-say{right:auto;left:50%;top:93%;translate:-50% 0;border-radius:16px;transform-origin:50% 0;text-align:center}
+.at-prize .m-say{right:70%;top:-6%}
+.at-fly .m-say{right:auto;left:30%;top:-16%;border-radius:16px 16px 16px 4px;transform-origin:0 100%}
+@keyframes mRise{from{transform:translateY(70%) scale(.5);opacity:0}}
+@keyframes mFly{0%{left:-50%;transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-28px) rotate(3deg)}100%{left:112%;transform:translateY(12px) rotate(-5deg)}}
+/* the card that turns into the character */
+.m-card{position:absolute;left:20%;top:8%;width:60%;aspect-ratio:1/1.06;perspective:800px;opacity:0;pointer-events:none}
+.m-card-in{width:100%;height:100%;border-radius:14px;background:#fff;padding:5%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 46px rgba(255,216,115,.75)}
+.m-card-in img{width:100%;height:100%;object-fit:contain}
+.m-card-in.back{background:linear-gradient(140deg,#2b2f86,#6d5fd0 50%,#c9b8ff);color:#fff}
+.m-card-in.back span{font:600 15px Cinzel,serif}.m-card-in.back b{font:700 46px Cinzel,serif;color:var(--gold)}
+.carding .m-card{opacity:1;animation:mCardIn 1.2s cubic-bezier(.2,.9,.3,1.1) both}
+.carding .m-card-in{animation:mCardSway 1.4s ease-in-out infinite alternate}
+.carding .m-fig{opacity:0;animation:none}
+.carding .m-hit{pointer-events:none}
+.morph .m-card{opacity:1;animation:mCardOut .45s ease-in forwards}
+.mascot.morph::before{content:"";position:absolute;left:-30%;top:-20%;width:160%;height:140%;background:radial-gradient(circle,#fff 0,rgba(255,240,200,.75) 22%,transparent 60%);animation:mFlash .9s ease-out forwards;pointer-events:none;z-index:2}
+.popped .m-fig{animation:mPopIn .7s cubic-bezier(.3,1.6,.5,1) both,mBreath 3.6s .7s ease-in-out infinite}
+@keyframes mCardIn{from{transform:translateY(50%) scale(.2) rotate(-30deg);opacity:0}65%{transform:scale(1.06) rotate(4deg)}to{transform:none;opacity:1}}
+@keyframes mCardSway{from{transform:rotateY(-16deg)}to{transform:rotateY(16deg)}}
+@keyframes mCardOut{to{transform:rotateY(90deg) scale(1.35);opacity:0;filter:brightness(2.5)}}
+@keyframes mFlash{from{opacity:0;transform:scale(.4)}30%{opacity:1}to{opacity:0;transform:scale(1.3)}}
+@keyframes mPopIn{from{transform:scale(.25) rotate(-12deg);opacity:0}}
+
+/* transitions: clouds rushing past with the star warp, and a sparkle sweep inside a chapter */
+.tx-clouds,.tx-stars{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.tx-clouds img{position:absolute;left:50%;top:50%;width:62%;opacity:0;transform:translate(-50%,-50%) scale(.15);animation:txFly 1.15s var(--d) cubic-bezier(.5,0,.8,.6) forwards}
+.tx-star{position:absolute;left:50%;top:50%;width:18px;opacity:0;animation:txFly 1s var(--d) cubic-bezier(.5,0,.8,.6) forwards}
+.tx-star svg{width:100%;display:block;filter:drop-shadow(0 0 6px #fff)}
+@keyframes txFly{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}30%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--x) * 2.2),calc(-50% + var(--y) * 2.2)) scale(2.6)}}
+.tx-stars i{position:absolute;width:var(--s);opacity:0;animation:txSweep .9s var(--d) ease-out forwards}
+.tx-stars i svg{width:100%;display:block;filter:drop-shadow(0 0 5px #fff)}
+@keyframes txSweep{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(-160px,170px) scale(1) rotate(90deg)}}
+
+/* 2027: the 2026 character plays, the lights go down, next year's character waits in the dark */
+.sc-next{justify-content:flex-start;gap:6px}
+.sc-next::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 0,rgba(2,1,8,.55) 45%,rgba(2,1,8,.92) 100%);opacity:0;transition:opacity 1.4s;pointer-events:none}
+.sc-next.dim::before{opacity:1}
+.sc-next .nx-top,.sc-next .nx-who,.sc-next .spoilers,.sc-next .nx-end{opacity:0;transform:translateY(14px);transition:opacity .9s,transform .9s}
+.sc-next.told .nx-top,.sc-next.told .nx-who{opacity:1;transform:none}
+.sc-next.wish .spoilers,.sc-next.wish .nx-end{opacity:1;transform:none}
+.sc-next.fast .nx-top,.sc-next.fast .nx-who,.sc-next.fast .spoilers,.sc-next.fast .nx-end{opacity:1;transform:none}
+.sc-next .spoilers li{animation:none}
+.nx-top .en-h{margin:0;line-height:1;filter:drop-shadow(0 0 22px rgba(255,200,90,.35))}
+.nx-stage{position:relative;width:100%;height:min(34vh,280px);flex:none;display:grid;place-items:center}
+.nx-glow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(150,120,255,.35),rgba(80,60,180,.12) 45%,transparent 70%);opacity:0;transition:opacity 1.6s .4s;animation:nxGlow 4s ease-in-out infinite}
+.nx-fig{position:relative;height:100%;aspect-ratio:640/637;opacity:0;transform:translateY(30px) scale(.85);filter:blur(8px);transition:opacity 1.6s .3s,transform 1.8s .3s cubic-bezier(.2,.8,.2,1),filter 1.6s .3s}
+.dim .nx-glow{opacity:1}
+.dim .nx-fig{opacity:1;transform:none;filter:none}
+.nx-sil{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 1.5px rgba(255,226,170,.55)) drop-shadow(0 0 22px rgba(150,120,255,.45));animation:nxFloat 5.5s ease-in-out infinite,nxFlicker 7s 2s infinite}
+.nx-rim{position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,232,180,.5) 50%,transparent 58%);background-size:300% 100%;
+  -webkit-mask:url(../assets/next-silhouette.webp) center/contain no-repeat;mask:url(../assets/next-silhouette.webp) center/contain no-repeat;animation:nxSweep 4.2s 1.5s ease-in-out infinite,nxFloat 5.5s ease-in-out infinite}
+.nx-orbit{position:absolute;inset:-6%;animation:spin 14s linear infinite}
+.nx-orbit i{position:absolute;left:50%;top:50%;width:14px;margin:-7px;transform:rotate(var(--a)) translateY(calc(min(34vh,280px) * -.5));animation:nxTw 2.4s calc(var(--a) / 90deg * .6s) ease-in-out infinite}
+.nx-orbit i svg{width:100%;display:block;filter:drop-shadow(0 0 6px #fff)}
+.nx-q{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:700 clamp(54px,16vw,78px)/1 Cinzel,serif;color:#ffe08a;text-shadow:0 0 24px rgba(255,200,90,.8),0 0 60px rgba(160,120,255,.6);opacity:0;transition:opacity 1s 1.2s;animation:nxQ 2.6s ease-in-out infinite}
+.dim .nx-q{opacity:.9}
+.nx-who{margin:2px 0 4px;font-weight:600;color:#e4dcff;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.sc-next .spoilers li span{font-size:13px}
+@keyframes nxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes nxFlicker{0%,90%,100%{opacity:1}92%{opacity:.75}94%{opacity:1}95.5%{opacity:.85}}
+@keyframes nxSweep{0%{background-position:120% 0}60%,100%{background-position:-20% 0}}
+@keyframes nxGlow{50%{transform:scale(1.08)}}
+@keyframes nxTw{0%,100%{opacity:.3;scale:.6}50%{opacity:1;scale:1.1}}
+@keyframes nxQ{50%{scale:1.08;text-shadow:0 0 34px rgba(255,210,110,1),0 0 70px rgba(160,120,255,.8)}}
