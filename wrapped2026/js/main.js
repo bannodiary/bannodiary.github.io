@@ -197,6 +197,22 @@ const api = {
   next() { busyUntil = 0; next(); },
   burstAt(el, o) { if (!el) return; const r = el.getBoundingClientRect(), s = $('#sky').getBoundingClientRect(); sky.burst(r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top, o); },
 };
+// What Banno (the 2026 character) does in each scene; scenes not listed get a small idle corner spot.
+function mascotRole(id, f) {
+  const R = {
+    welcome: { at: 'greet', mood: 'wave', say: 'เย้ มาแล้ว! ไปดูปีของเรากันเถอะ', delay: 1400 },
+    guess: { mood: 'think', say: 'ลองทายดูสิ ฉันลุ้นอยู่นะ' },
+    rank: { mood: 'cheer', say: 'โอ้โห!', sayMs: 2000 },
+    hall: { mood: 'idle' },
+    achievements: { mood: 'cheer', say: 'ปรบมือให้เลย!' },
+    awardday: { at: 'peek', mood: 'shy', say: 'แอบดูด้วยคนนะ…' },
+    pack: { mood: 'idle' },
+    collector: { mood: 'wave' },
+    next: { at: 'hi', mood: 'wave', say: 'ปีหน้าฉันจะเปลี่ยนชุดใหม่แล้วนะ อย่าลืมมาเจอกัน!', sayMs: 4200, delay: 1600 },
+    credits: { at: 'hi', mood: 'bye', say: 'ขอบคุณที่มาผจญภัยด้วยกันนะ', sayMs: 4000, delay: 2200 },
+  };
+  return R[id] || { mood: 'idle' };
+}
 async function go(i) {
   if (transitioning || i < 0 || i >= list.length || i === idx) return;
   transitioning = true;
@@ -213,6 +229,7 @@ async function go(i) {
   $('#chapter').textContent = CHAPTERS[s.ch];
   document.querySelectorAll('#bars b').forEach((b, k) => b.className = k < i ? 'done' : k === i ? 'now' : '');
   requestAnimationFrame(() => el.classList.add('on'));
+  if (window.Mascot) { Mascot.mount(stage); film.mode === 'memorial' ? Mascot.hide() : Mascot.scene(mascotRole(s.id, film)); }
   try { s.enter && s.enter(el, film, api); } catch (e) { console.error(e); }
   busyUntil = performance.now() + 1300;
   transitioning = false;
