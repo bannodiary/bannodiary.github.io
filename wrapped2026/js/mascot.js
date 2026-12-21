@@ -1,5 +1,5 @@
 // Banno 2026 — the year's character, cut into layers (assets/mascot/*.webp) so each part can move.
-// It shows up at three moments: the card turns into it and it walks into the gate (opening),
+// It shows up at set moments: it pops up once the card is scanned and walks into the gate (opening),
 // it rides a cloud across some chapter changes, and it pops up for the special prize (the pack).
 (function (g) {
   const LAYERS = [ // % of the 1025×1088 artwork, bottom to top in drawing order
@@ -17,7 +17,7 @@
   const SHY = `<svg class="m-shy" viewBox="0 0 1025 1088" aria-hidden="true"><g stroke="#e8846a" stroke-width="7" stroke-linecap="round">
     <path d="M410 520l14-22M432 522l14-22M454 524l14-22"/><path d="M640 512l14-22M662 514l14-22M684 516l14-22"/></g></svg>`;
 
-  let el, say, card, sayT, reactT, base = 'idle', flying = null;
+  let el, say, sayT, reactT, base = 'idle', flying = null;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion/.test(location.search);
 
@@ -25,10 +25,10 @@
     if (el) { if (el.parentNode !== stage) stage.appendChild(el); return el; }
     el = document.createElement('div');
     el.className = 'mascot at-off no-tap'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<div class="m-card"><div class="m-card-in"></div></div><div class="m-fig">${LAYERS.map(([n, x, y, w, h]) =>
+    el.innerHTML = `<div class="m-fig">${LAYERS.map(([n, x, y, w, h]) =>
       `<div class="ml ml-${n}"><img src="assets/mascot/${n}.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${n === 'head' ? LIDS + SHY : ''}</div>`).join('')}
       <i class="m-hit"></i></div><p class="m-say"></p>`;
-    say = el.querySelector('.m-say'); card = el.querySelector('.m-card-in');
+    say = el.querySelector('.m-say');
     el.querySelector('.m-hit').addEventListener('click', (e) => {
       e.stopPropagation();
       react(Math.random() < 0.5 ? 'cheer' : 'wave');
@@ -49,21 +49,21 @@
     if (!el) return; clearTimeout(reactT);
     el.dataset.mood = m; reactT = setTimeout(() => { el.dataset.mood = base; }, ms);
   }
-  function place(at, extra = '') { el.style.cssText = ''; el.className = `mascot at-${at} no-tap ${extra}`.trim(); }
-  const shown = () => !!el && !el.classList.contains('at-off');
+  // New spot: if it was hidden, jump there without sliding across the screen, then pop in.
+  function place(at, extra = '') {
+    const wasHidden = el.classList.contains('gone') || el.classList.contains('at-off');
+    el.style.cssText = wasHidden ? 'transition:none' : '';
+    el.className = `mascot at-${at} no-tap ${extra} ${wasHidden ? 'appear' : ''}`.replace(/\s+/g, ' ').trim();
+    if (wasHidden) { void el.offsetWidth; el.style.transition = ''; setTimeout(() => el && el.classList.remove('appear'), 800); }
+  }
+  const shown = () => !!el && !el.classList.contains('at-off') && !el.classList.contains('gone');
 
-  // Opening: a card spins in, flips, and turns into the character, who says hello.
-  async function intro(stage, { image, name } = {}) {
+  // Opening, once the card is scanned (or the film is opened): the character pops up big, in a flash of light.
+  function intro(stage) {
     mount(stage); talk(''); clearTimeout(reactT); clearTimeout(flying); flying = null;
-    card.innerHTML = image ? `<img src="${image}" alt="">` : `<span class="en">Banno's Diary</span><b>2026</b>`;
-    card.classList.toggle('back', !image);
-    place('hero', 'carding'); setMood('wave');
-    if (reduce()) { el.classList.remove('carding'); return; }
-    await wait(1250);
-    if (!el.classList.contains('carding')) return;
-    el.classList.add('morph'); g.Sound && Sound.sparkle && Sound.sparkle();
-    await wait(450);
-    el.classList.remove('carding', 'morph'); el.classList.add('popped');
+    place('hero', 'flashin'); setMood('cheer');
+    g.Sound && Sound.sparkle && Sound.sparkle();
+    setTimeout(() => { if (!el.classList.contains('at-hero')) return; el.classList.remove('flashin'); setMood('wave'); }, 1500);
   }
 
   // Walks into the gate: shrinks toward its centre and fades.
@@ -73,20 +73,20 @@
     const s = el.parentNode.getBoundingClientRect(), m = el.getBoundingClientRect();
     const d = door ? door.getBoundingClientRect() : { left: s.left + s.width / 2, top: s.top + s.height * 0.3, width: 0, height: 0 };
     const w = m.width * 0.16;
-    el.classList.remove('carding', 'morph', 'popped'); el.classList.add('to-door');
+    el.classList.remove('flashin', 'appear'); el.classList.add('to-door');
     el.style.left = (d.left - s.left + d.width / 2 - w / 2) + 'px';
     el.style.top = (d.top - s.top + d.height * 0.55 - w / 2) + 'px';
     el.style.width = w + 'px';
     await wait(reduce() ? 50 : 950);
-    hide();
+    el.classList.add('gone');
   }
 
   // Rides a cloud across the screen during a chapter change.
   function fly() {
     if (!el || reduce()) return;
     clearTimeout(flying); talk('');
-    place('fly'); setMood('wave');
-    flying = setTimeout(() => { flying = null; if (el.classList.contains('at-fly')) place('off'); }, 2600);
+    el.style.cssText = 'transition:none'; el.className = 'mascot at-fly no-tap'; setMood('wave');
+    flying = setTimeout(() => { flying = null; if (el.classList.contains('at-fly')) el.classList.add('gone'); }, 2600);
   }
 
   // Special prize (the film pack): pops up from the bottom corner.
@@ -98,12 +98,13 @@
   // Free placement inside the current scene (used by the 2027 scene).
   function pose(box, mood) {
     if (!el) return; clearTimeout(flying); flying = null;
-    if (!el.classList.contains('at-free')) place('free');
+    if (!el.classList.contains('at-free') || !shown()) place('free');
     el.style.left = box.left + 'px'; el.style.top = box.top + 'px'; el.style.width = box.width + 'px';
     setMood(mood);
   }
 
-  function hide() { if (!el || flying) return; talk(''); place('off'); }
+  // Leaves where it stands: a quick sparkle and fade, never a fall off screen.
+  function hide() { if (!el || flying || !shown()) return; talk(''); el.classList.add('gone'); }
 
   g.Mascot = { mount, intro, enterDoor, fly, prize, pose, react, talk, hide, shown };
 })(window);

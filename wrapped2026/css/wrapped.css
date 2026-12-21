@@ -551,3 +551,10 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 @keyframes nxGlow{50%{transform:scale(1.08)}}
 @keyframes nxTw{0%,100%{opacity:.3;scale:.6}50%{opacity:1;scale:1.1}}
 @keyframes nxQ{50%{scale:1.08;text-shadow:0 0 34px rgba(255,210,110,1),0 0 70px rgba(160,120,255,.8)}}
+/* appear / leave in place (no falling off screen) */
+.mascot.appear .m-fig{animation:mPopIn .7s cubic-bezier(.3,1.6,.5,1) both,mBreath 3.6s .7s ease-in-out infinite}
+.mascot.gone{opacity:0;pointer-events:none;transition:opacity .45s ease-in,filter .45s;filter:brightness(2.2) blur(2px)}
+.mascot.gone .m-fig{transform:scale(.75);transition:transform .45s ease-in}
+.mascot.gone .m-hit{pointer-events:none}
+.mascot.flashin::before{content:"";position:absolute;left:-35%;top:-25%;width:170%;height:150%;background:radial-gradient(circle,#fff 0,rgba(255,240,200,.8) 20%,rgba(200,180,255,.35) 40%,transparent 62%);animation:mFlash 1s ease-out forwards;pointer-events:none;z-index:2}
+.mascot.flashin .m-fig{animation:mPopIn .8s cubic-bezier(.3,1.7,.5,1) both,mJump .75s .8s cubic-bezier(.3,.7,.4,1) 2}

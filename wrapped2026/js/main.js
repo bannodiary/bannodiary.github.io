@@ -60,9 +60,10 @@ async function runScan(source, mode) {
   if (mode === 'gate') film.card = { ...(film.card || {}), design_id: d.id };
   setStep('compare'); $('#stageText').textContent = 'กำลังล็อกเป้า…';
   const rect = await an.found(r);
-  setStep('found', d.name); $('#stageText').textContent = 'เจอแล้ว!'; $('#scan').classList.add('locked');
-  await ScanFX.wait(500); an.fadeOut();
-  await reveal(d, rect, mode === 'gate' ? { eyebrow: `Card of ${film.nickname}`, meta: film.card?.serial ? `การ์ด ${film.card.serial}` : '', go: 'เปิดม้วนฟิล์มของฉัน' } : {});
+  setStep('found', 'เปิดม้วนฟิล์มได้เลย'); $('#stageText').textContent = 'เจอแล้ว!'; $('#scan').classList.add('locked');
+  await ScanFX.wait(600); an.fadeOut();
+  // no card reveal: straight into the film, where Banno 2026 pops up to say hello
+  Sound.whoosh(); await sky.warpPulse(900);
   an.stop();
   start(mode === 'gate' ? film : genericFilm(d));
 }
@@ -178,7 +179,7 @@ $('#nameForm').addEventListener('submit', async (e) => {
 });
 $('#nameHits').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) openFilm(b.dataset.t); });
 function renderPick(ds) { $('#cands').innerHTML = ds.map(d => `<button class="cand" data-id="${d.id}"><img src="${d.image}" alt="" style="translate:${d.dx}% 0">${esc(d.name)}</button>`).join(''); }
-$('#cands').addEventListener('click', async (e) => { const b = e.target.closest('.cand'); if (!b) return; const d = DESIGNS.find(x => x.id === b.dataset.id); const q = b.querySelector('img').getBoundingClientRect(); await reveal(d, { x: q.left, y: q.top, w: q.width, h: q.height }); start(genericFilm(d)); });
+$('#cands').addEventListener('click', async (e) => { const b = e.target.closest('.cand'); if (!b) return; const d = DESIGNS.find(x => x.id === b.dataset.id); Sound.whoosh(); await sky.warpPulse(900); start(genericFilm(d)); });
 $('#pickAll').addEventListener('click', () => renderPick(DESIGNS));
 $('#pickBack').addEventListener('click', () => show(film ? 'gate' : 'land'));
 function genericFilm(d) { return { nickname: $('#nick').value.trim() || 'คุณ', card: { design_id: d.id, printed: d.printed }, generic: true }; }
@@ -204,7 +205,10 @@ function mascotFor(s, stage) {
   if (!window.Mascot) return;
   Mascot.mount(stage);
   if (film.mode === 'memorial') return Mascot.hide();
-  if (s.id === 'welcome') { const d = (window.DESIGNS || []).find((x) => x.id === film.card?.design_id); return Mascot.intro(stage, { image: d?.image, name: film.nickname }); }
+  if (s.id === 'welcome') {
+    Mascot.intro(stage);
+    return setTimeout(() => { const m = document.querySelector('.mascot'); if (m) api.burstAt(m, { n: 70 }); }, 120);
+  }
   if (s.id === 'pack') return Mascot.prize();
   if (s.id === 'next') return; // the scene directs it
   Mascot.hide();
