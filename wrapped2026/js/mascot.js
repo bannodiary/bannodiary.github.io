@@ -54,7 +54,7 @@
     const wasHidden = el.classList.contains('gone') || el.classList.contains('at-off');
     el.style.cssText = wasHidden ? 'transition:none' : '';
     el.className = `mascot at-${at} no-tap ${extra} ${wasHidden ? 'appear' : ''}`.replace(/\s+/g, ' ').trim();
-    if (wasHidden) { void el.offsetWidth; el.style.transition = ''; setTimeout(() => el && el.classList.remove('appear'), 800); }
+    if (wasHidden) { void el.offsetWidth; el.style.transition = ''; }
   }
   const shown = () => !!el && !el.classList.contains('at-off') && !el.classList.contains('gone');
 
@@ -64,7 +64,7 @@
     mount(stage); talk(''); clearTimeout(reactT); clearTimeout(flying); flying = null;
     if (fromCard) { // zoom into the gate scene, and the big character dashes down to its spot in front of the door
       const from = el.getBoundingClientRect();
-      el.style.cssText = 'transition:none'; el.className = 'mascot at-hero no-tap'; setMood('cheer');
+      el.style.cssText = 'transition:none'; el.className = 'mascot at-hero no-tap'; setMood('wave');
       const to = el.getBoundingClientRect();
       el.style.transformOrigin = '0 0';
       el.style.transform = `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width})`;
@@ -73,12 +73,12 @@
       void el.offsetWidth;
       el.style.transition = 'transform 1s cubic-bezier(.55,-0.25,.3,1.25)'; el.style.transform = '';
       g.Sound && Sound.whoosh && Sound.whoosh();
-      setTimeout(() => { if (!el.classList.contains('at-hero')) return; el.style.cssText = ''; el.classList.add('appear'); setMood('wave'); g.Sound && Sound.sparkle && Sound.sparkle(); setTimeout(() => el.classList.remove('appear'), 800); }, 1000);
+      setTimeout(() => { if (!el.classList.contains('at-hero')) return; el.style.cssText = ''; g.Sound && Sound.sparkle && Sound.sparkle(); }, 1000);
       return;
     }
-    place('hero', 'flashin'); setMood('cheer');
+    el.style.cssText = 'transition:none'; el.className = 'mascot at-hero no-tap flashin'; setMood('wave');
     g.Sound && Sound.sparkle && Sound.sparkle();
-    setTimeout(() => { if (!el.classList.contains('at-hero')) return; el.classList.remove('flashin'); setMood('wave'); }, 1500);
+    setTimeout(() => { if (!el.classList.contains('at-hero')) return; el.classList.remove('flashin'); }, 1700);
   }
 
   // Walks into the gate: shrinks toward its centre and fades.
@@ -144,7 +144,6 @@
     await wait(reduce() ? 100 : 1100);
     return () => {
       ov.classList.add('out'); setTimeout(() => ov.remove(), 900);
-      setTimeout(() => { if (scan) scan.classList.remove('emerging'); if (si) si.style.transformOrigin = ''; }, 1200);
     };
   }
 

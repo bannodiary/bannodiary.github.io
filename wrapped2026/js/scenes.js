@@ -367,52 +367,59 @@
 
     // ── Beyond the Next Sky ──────────────────────────────────
     { id: 'next', ch: 'beyond', when: (f) => f.mode !== 'memorial',
-      html: (f) => { const left = Math.ceil((new Date('2027-01-01T00:00:00+07:00') - Date.now()) / 864e5);
-        const teasers = [
-          f.card ? 'การ์ดสะสมลายใหม่ที่ยังไม่มีใครเคยเห็น' : 'ของที่ระลึกชิ้นใหม่ที่กำลังออกแบบอยู่',
-          f.dump && f.dump.slots ? `ปีหน้าคุณจะติด Dump กี่เฟรม? (ปีนี้ ${f.dump.slots} เฟรม)` : 'ม้วนฟิล์ม 12 เดือนใหม่ที่ยังว่างรอคุณอยู่',
-          (f.achievements || []).length || (f.hall || []).length ? 'Banno Award 2027 สาขาใหม่ ๆ' : 'Banno Award 2027 ที่อาจมีชื่อคุณ',
-        ];
-        return `
-        <div class="copy nx-top"><p class="eyebrow en">Coming Next Season</p><h2 class="en-h">2027</h2></div>
+      html: () => `
+        <div class="nx-shoot">${[0, 1, 2].map((i) => `<i style="--i:${i}"></i>`).join('')}</div>
+        <div class="copy nx-top"><p class="eyebrow en">Coming Soon · Next Season</p><h2 class="en-h">2027</h2></div>
         <div class="nx-stage"><div class="nx-glow"></div>
           <div class="nx-fig"><img class="nx-sil" src="assets/next-silhouette.webp" alt="ตัวละครปริศนาของปี 2027"><i class="nx-rim"></i>
             <div class="nx-orbit">${[0, 1, 2, 3].map((i) => `<i style="--a:${i * 90}deg">${Art.sparkle(i % 2 ? '#ffe08a' : '#cfc4f5')}</i>`).join('')}</div><b class="nx-q en">?</b></div></div>
-        <ul class="spoilers">${teasers.map((t, i) => `<li style="--i:${i}"><i>${Art.sparkle('#ffe08a')}</i><span>${esc(t)}</span><em class="en">coming soon</em></li>`).join('')}</ul>
-        <div class="copy bottom nx-end"><p class="lead">สวัสดีปีใหม่ 2027 ล่วงหน้านะ</p>
-          <p>${esc(f.wish_next || 'ขอให้ปีหน้าเป็นปีที่ใจดีกับคุณ มีเรื่องสนุก ๆ ให้เก็บไว้เยอะ ๆ และได้เจอกันอีกนะ')}</p>
-          ${left > 0 && left < 60 ? `<p class="mini">อีก <b class="num">${left}</b> วันจะถึงปี 2027</p>` : ''}</div>`; },
+        <div class="copy bottom nx-end"><p class="nx-hny">สวัสดีปีใหม่ 2027 ล่วงหน้านะ</p><p class="nx-see">แล้วเจอกันใหม่ในปีหน้า</p></div>`,
       // the 2026 character plays centre stage, the lights go down, and next year's character waits in the dark
       enter: (el, f, api) => {
         const st = el.querySelector('.nx-stage');
         const box = (k, w) => { const r = st.getBoundingClientRect(), s = el.getBoundingClientRect(); return { left: r.left - s.left + r.width * k - w / 2, top: r.top - s.top + r.height * 0.5 - w * 0.53, width: w }; };
-        if (window.Mascot) Mascot.pose(box(0.5, Math.min(st.clientHeight * 1.08, el.clientWidth * 0.8, 340)), 'cheer');
+        if (window.Mascot) Mascot.pose(box(0.5, Math.min(st.clientHeight * 0.95, el.clientWidth * 0.8, 340)), 'cheer');
         later(el, 1700, () => window.Mascot && Mascot.react('wave', 1200));
         later(el, 2800, () => {
           el.classList.add('dim'); api.sound.whoosh();
-          if (window.Mascot) { const w = Math.min(150, el.clientWidth * 0.32); Mascot.pose({ ...box(0.14, w), top: st.offsetTop + st.clientHeight - w * 0.9 }, 'think'); }
+          if (window.Mascot) { const w = Math.min(150, el.clientWidth * 0.32); Mascot.pose({ ...box(0.13, w), top: st.offsetTop + st.clientHeight - w * 0.95 }, 'think'); }
         });
-        later(el, 3900, () => { el.classList.add('told'); api.sound.sparkle(); api.burstAt(el.querySelector('.nx-top .en-h'), { n: 40 }); });
-        later(el, 4600, () => el.classList.add('wish'));
+        later(el, 3900, () => { el.classList.add('told'); api.sound.sparkle(); api.burstAt(el.querySelector('.nx-top .en-h'), { n: 50 }); });
+        later(el, 4700, () => el.classList.add('wish'));
+        // now and then the shadow stirs, and the 2026 character jumps
+        const fig = el.querySelector('.nx-fig'); let k = 0;
+        const stir = () => { if (!el.isConnected) return; fig.classList.remove('stir'); void fig.offsetWidth; fig.classList.add('stir');
+          if (window.Mascot) Mascot.react(k++ % 2 ? 'cheer' : 'shy', 1300); api.sound.sparkle(); later(el, 3600, stir); };
+        later(el, 5600, stir);
       } },
 
+    // Finale: the year's moments become a constellation named after the friend, then the title card.
     { id: 'credits', ch: 'beyond', when: () => true,
-      html: (f) => `
-        ${clouds('lav', 'low')}
-        <div class="credits"><div class="roll">
-          <p class="en">Banno's Diary 2026</p><h2 class="en-h">The Film of Unexpected Adventures</h2>
-          <p class="role">Starring</p><p class="who">${esc(f.nickname)}</p>
-          <p class="role">Directed &amp; Recorded by</p><p class="who en">Banno's Diary</p>
-          <p class="role">Filmed throughout</p><p class="who en">2026</p>
-          ${f.message ? `<p class="role">ข้อความถึงคุณ</p><p class="msg">${esc(f.message)}</p>` : ''}
-          <p class="thanks">ขอบคุณที่มาเป็นส่วนหนึ่งในม้วนฟิล์มแห่งการผจญภัยของฉัน แล้วพบกันในเรื่องราวบทต่อไป</p>
-        </div></div>
+      html: (f) => { const hl = (f.highlights || []).slice(0, 7);
+        const P = [[14, 46], [30, 20], [50, 34], [70, 14], [88, 38], [68, 66], [36, 70]];
+        const frames = P.map((p, i) => ({ p, h: hl[i] || null, i }));
+        return `
+        <div class="fin-sky">
+          <svg class="fin-lines" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline pathLength="100" points="${[...P, P[2]].map((p) => p.join(',')).join(' ')}"/></svg>
+          ${frames.map(({ p, h, i }) => `<div class="fin-star" style="left:${p[0]}%;top:${p[1]}%;--i:${i}"><div class="fin-ph">${img(h?.src, h?.caption, i + 21)}</div><b></b></div>`).join('')}
+        </div>
+        <div class="fin-name"><p class="eyebrow en">a new constellation</p><h2 class="th-h">กลุ่มดาว${esc(f.nickname)}</h2></div>
+        <div class="fin-title">
+          <p class="en fin-kicker">Banno's Diary 2026</p><h2 class="en-h">The Film of Unexpected Adventures</h2>
+          <p class="role en">Starring</p><p class="who">${esc(f.nickname)}</p>
+          ${f.message ? `<p class="msg">${esc(f.message)}</p>` : ''}
+        </div>
         <div class="copy bottom end">
-          <p>เราไม่รู้หรอกว่าการผจญภัยครั้งต่อไปจะพาเราไปที่ไหน แต่ดีใจนะ ที่การผจญภัยครั้งนี้พาฉันมาเจอคุณ</p>
           <p class="en-h small">New Day, Same Joy.</p>
           <div class="row"><button class="cta" data-act="share">การ์ดสรุปของฉัน</button><button class="cta ghost" data-act="replay">ดูอีกครั้ง</button></div>
-        </div>`,
-      enter: (el, f, api) => api.sound.chime() },
+        </div>`; },
+      enter: (el, f, api) => {
+        api.sound.chime();
+        later(el, 2300, () => { el.classList.add('s2'); api.sound.sparkle(); });
+        later(el, 3700, () => { el.classList.add('s3'); api.sound.whoosh(); if (window.Mascot && f.mode !== 'memorial') Mascot.fly(); });
+        later(el, 4500, () => { api.burstAt(el.querySelector('.fin-title .en-h'), { n: 60 }); api.sound.chime(); });
+        later(el, 5600, () => el.classList.add('s4'));
+      } },
   ];
 
   g.Scenes = { SCENES, CHAPTERS, ACH, STORY, esc, thDate, compareMessage };

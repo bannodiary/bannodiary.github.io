@@ -39,6 +39,7 @@ async function runScan(source, mode) {
   if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src);
   im.src = source instanceof HTMLCanvasElement ? source.toDataURL('image/jpeg', .9) : URL.createObjectURL(source);
   await im.decode().catch(() => {});
+  $('#scan').classList.remove('emerging'); $('.scan-in').style.transformOrigin = '';
   show('scan'); setStep('search'); $('#scan').classList.remove('locked');
   const an = ScanFX.analyzer($('#scanBox'), im), t0 = performance.now();
   const r = await safeRecognize(im, (st) => setStep(st));
@@ -232,7 +233,7 @@ async function go(i) {
   olds.forEach((o) => o.remove()); stage.querySelectorAll('.scene').forEach((o) => o.remove());
   const el = document.createElement('section');
   el.className = `scene sc-${s.id} ch-${s.ch}`; el.innerHTML = s.html(film); stage.appendChild(el);
-  if (window.Tx) { Tx.filmEdges(stage); if (s.id !== 'next' && s.id !== 'awardday') Tx.constellation(el, i); }
+  if (window.Tx) { Tx.filmEdges(stage); if (!['next', 'awardday', 'credits'].includes(s.id)) Tx.constellation(el, i); }
   idx = i; document.body.dataset.ch = s.ch;
   $('#chapter').textContent = CHAPTERS[s.ch];
   document.querySelectorAll('#bars b').forEach((b, k) => b.className = k < i ? 'done' : k === i ? 'now' : '');
@@ -272,29 +273,56 @@ const zoom = (src) => openModal(`<img class="zoomed" src="${esc(src)}" alt="">`)
 async function share() {
   openModal('<p class="mini">กำลังสร้างการ์ดสรุป…</p>');
   const url = await shareCard(film);
-  openModal(`<img class="share-img" src="${url}" alt="การ์ดสรุป Wrapped"><p class="mini">กดค้างที่รูปเพื่อบันทึก แล้วแชร์ลงสตอรี่ได้เลย</p>
+  openModal(`<img class="share-img" src="${url}" alt="การ์ดสรุป Wrapped"><p class="mini">ม้วนฟิล์มปี 2026 ของคุณ · กดค้างที่รูปเพื่อบันทึก แล้วแชร์ลงสตอรี่ได้เลย</p>
     <div class="row"><a class="cta" href="${url}" download="banno-wrapped-2026.jpg">บันทึกรูป</a><button class="cta ghost x">ปิด</button></div>`);
 }
 async function shareCard(f) {
   const FONTS = ['600 92px "IBM Plex Sans Thai"', '500 40px "IBM Plex Sans Thai"', '600 96px "Space Grotesk"', '600 40px Cinzel', 'italic 600 60px "Cormorant Garamond"', '500 30px Outfit'];
   try { await Promise.race([Promise.all(FONTS.map((q) => document.fonts.load(q, 'กขค ABC 123'))), ScanFX.wait(2500)]); await document.fonts.ready; } catch {}
+  const load = (src) => new Promise((r) => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  const svgSrc = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
   const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0a2c'); g.addColorStop(.55, '#2b2f86'); g.addColorStop(1, '#c9c3f2'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 140; i++) { x.globalAlpha = .2 + (i % 7) / 9; x.fillStyle = '#fff'; x.beginPath(); x.arc((i * 397) % W, (i * 211) % 1300, 1 + (i % 3), 0, 7); x.fill(); }
+  // night dream sky
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#06061e'); g.addColorStop(.45, '#1c1a5c'); g.addColorStop(.8, '#3a2c7a'); g.addColorStop(1, '#120c30'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const glow = (cx, cy, r, col) => { const q = x.createRadialGradient(cx, cy, 0, cx, cy, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
+  glow(540, 470, 520, 'rgba(160,130,255,.35)'); glow(540, 1780, 600, 'rgba(255,200,120,.16)');
+  for (let i = 0; i < 220; i++) { x.globalAlpha = .15 + (i % 7) / 10; x.fillStyle = i % 9 ? '#fff' : '#ffe08a'; x.beginPath(); x.arc((i * 397) % W, (i * 211 + (i % 5) * 37) % H, .8 + (i % 3) * .9, 0, 7); x.fill(); }
   x.globalAlpha = 1;
   const star = (cx, cy, s, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(cx, cy - s); x.quadraticCurveTo(cx + s * .1, cy - s * .1, cx + s, cy); x.quadraticCurveTo(cx + s * .1, cy + s * .1, cx, cy + s); x.quadraticCurveTo(cx - s * .1, cy + s * .1, cx - s, cy); x.quadraticCurveTo(cx - s * .1, cy - s * .1, cx, cy - s); x.fill(); };
-  star(150, 260, 40, '#fff'); star(930, 420, 28, '#ffe08a'); star(880, 180, 18, '#fff');
+  // film sprockets down both edges
+  x.fillStyle = 'rgba(255,255,255,.10)'; for (let y = 20; y < H; y += 56) { x.beginPath(); x.roundRect(14, y, 22, 30, 5); x.roundRect(W - 36, y, 22, 30, 5); x.fill(); }
   x.textAlign = 'left';
   const fill = x.fillText.bind(x); // centered by hand: iOS can misplace textAlign=center while a web font is still arriving
   x.fillText = (t, cx, y, max) => { let w = x.measureText(t).width; const k = max && w > max ? max / w : 1; w *= k;
     x.save(); x.translate(cx - w / 2, y); x.scale(k, 1); fill(t, 0, 0); x.restore(); };
-  x.fillStyle = '#cfc4f5'; x.font = '600 40px Cinzel, serif'; x.fillText("BANNO'S DIARY · 2026 WRAPPED", W / 2, 140);
+  x.fillStyle = '#cfc4f5'; x.font = '600 36px Cinzel, serif'; x.fillText("BANNO'S DIARY · 2026 WRAPPED", W / 2, 110);
+  // a constellation behind the card
+  const C = [[150, 300], [300, 190], [470, 250], [640, 160], [860, 240], [930, 430], [780, 560]];
+  x.strokeStyle = 'rgba(255,232,170,.45)'; x.lineWidth = 2.5; x.beginPath(); C.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke();
+  C.forEach(([a, b], i) => { glow(a, b, 26, 'rgba(255,224,150,.7)'); star(a, b, i % 2 ? 14 : 20, '#fff'); });
+  // the card (or the cloud, if there is no card)
   const d = DESIGNS.find(z => z.id === f.card?.design_id);
-  if (d) { const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = d.image; }); if (im) { x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 50; x.shadowOffsetY = 20; x.drawImage(im, 240 + d.dx / 100 * 600, 190, 600, 600 * im.height / im.width); x.restore(); } }
-  x.fillStyle = '#fff'; x.font = '600 92px "IBM Plex Sans Thai", sans-serif'; x.fillText(f.nickname, W / 2, 940, 960);
-  x.fillStyle = '#e9e4ff'; x.font = '500 40px "IBM Plex Sans Thai", sans-serif';
+  const cardIm = d && await load(d.image);
+  if (cardIm) { const cw = 440, ch = cw * cardIm.height / cardIm.width, cx0 = 540 - cw / 2 + (d.dx || 0) / 100 * cw;
+    x.save(); x.translate(540, 200 + ch / 2); x.rotate(-.04); x.shadowColor = 'rgba(255,214,140,.55)'; x.shadowBlur = 70; x.drawImage(cardIm, cx0 - 540, -ch / 2, cw, ch); x.restore(); }
+  else { const cl = await load('assets/cloud.webp'); if (cl) x.drawImage(cl, 290, 230, 500, 367); }
+  x.fillStyle = '#fff'; x.font = '600 96px "IBM Plex Sans Thai", sans-serif'; x.fillText(f.nickname, W / 2, 790, 960);
+  x.fillStyle = '#e9e4ff'; x.font = '500 38px "IBM Plex Sans Thai", sans-serif';
   const sub = [d && d.name, f.first_met_year && `รู้จักกันตั้งแต่ ${f.first_met_year}`, f.origin && f.origin.name].filter(Boolean).join('  ·  ');
-  x.fillText(sub, W / 2, 1010, 980);
+  if (sub) x.fillText(sub, W / 2, 855, 960);
+  // film strip of the year's moments
+  const hl = (f.highlights || []).slice(0, 5), fy = 910, fh = 250;
+  x.save(); x.translate(540, fy + fh / 2); x.rotate(-.035); x.translate(-540, -(fy + fh / 2));
+  x.fillStyle = '#0d0b24'; x.fillRect(-20, fy, W + 40, fh);
+  x.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 30; i++) { x.beginPath(); x.roundRect(10 + i * 38, fy + 12, 20, 16, 3); x.roundRect(10 + i * 38, fy + fh - 28, 20, 16, 3); x.fill(); }
+  for (let i = 0; i < 5; i++) { const h = hl[i]; const im = await load(h && h.src) || await load(svgSrc(Art.memoryArt(i + 21)));
+    const bx = 34 + i * 206, by = fy + 40, bw = 190, bh = fh - 80;
+    x.save(); x.beginPath(); x.roundRect(bx, by, bw, bh, 8); x.clip();
+    if (im) { const k = Math.max(bw / im.width, bh / im.height); x.drawImage(im, bx + (bw - im.width * k) / 2, by + (bh - im.height * k) / 2, im.width * k, im.height * k); }
+    x.restore(); }
+  x.restore();
+  x.fillStyle = '#cfc4f5'; x.font = '500 30px Outfit, sans-serif'; x.fillText('MY 2026 IN FRAMES', W / 2, fy + fh + 62);
+  // the numbers
   const stats = [];
   if (f.dump && f.mode !== 'memorial') {
     stats.push([`${f.dump.slots}`, 'เฟรมใน Dump']); stats.push([`${Number(f.dump.airtime).toFixed(1)}%`, 'Airtime']);
@@ -302,17 +330,28 @@ async function shareCard(f) {
   }
   if (f.friendship_years >= 1) stats.push([`${f.friendship_years}`, 'ปีที่รู้จักกัน']);
   if (f.card?.collector_number) stats.push([`#${f.card.collector_number}`, 'ผู้สะสม']);
-  const s4 = stats.slice(0, 4), bw = 440, bh = 210;
-  s4.forEach(([v, l], i) => { const col = i % 2, row = Math.floor(i / 2), bx = 90 + col * (bw + 20), by = 1080 + row * (bh + 20);
-    x.fillStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.roundRect(bx, by, bw, bh, 28); x.fill();
-    x.fillStyle = '#ffe08a'; x.font = '600 96px "Space Grotesk", sans-serif'; x.fillText(v, bx + bw / 2, by + 115);
-    x.fillStyle = '#fff'; x.font = '500 36px "IBM Plex Sans Thai", sans-serif'; x.fillText(l, bx + bw / 2, by + 170); });
-  const msg = f.dump && compareMessage(f);
-  x.fillStyle = '#1d1a52'; x.font = '500 42px "IBM Plex Sans Thai", sans-serif';
-  if (msg) x.fillText(msg, W / 2, 1610, 960);
-  x.font = 'italic 600 60px "Cormorant Garamond", serif'; x.fillText('New Day, Same Joy.', W / 2, 1720);
-  x.font = '500 30px Outfit, sans-serif'; x.fillStyle = '#3b3780'; x.fillText('bannodiary.github.io/wrapped2026', W / 2, 1830);
-  const url = c.toDataURL('image/jpeg', 0.9); c.width = c.height = 0;
+  const s4 = stats.slice(0, 4), n = s4.length || 1, gap = 18, bw = (W - 140 - gap * (n - 1)) / n, sy = 1250;
+  s4.forEach(([v, l], i) => { const bx = 70 + i * (bw + gap);
+    x.fillStyle = 'rgba(255,255,255,.08)'; x.strokeStyle = 'rgba(255,216,115,.35)'; x.lineWidth = 2; x.beginPath(); x.roundRect(bx, sy, bw, 190, 26); x.fill(); x.stroke();
+    x.fillStyle = '#ffe08a'; x.font = `600 ${n > 3 ? 72 : 84}px "Space Grotesk", sans-serif`; x.fillText(v, bx + bw / 2, sy + 105, bw - 20);
+    x.fillStyle = '#fff'; x.font = '500 30px "IBM Plex Sans Thai", sans-serif'; x.fillText(l, bx + bw / 2, sy + 155, bw - 16); });
+  // awards
+  const ACH = Scenes.ACH || {};
+  const aw = (f.achievements || []).map((a) => (typeof a === 'string' ? ACH[a] && ACH[a][0] : a.title)).filter(Boolean).slice(0, 3);
+  if (aw.length) { x.font = '500 32px "IBM Plex Sans Thai", sans-serif';
+    const ws = aw.map((t) => Math.min(x.measureText(t).width + 90, 900)), tot = ws.reduce((a, b) => a + b, 0) + 16 * (aw.length - 1);
+    const rows = tot > 960 ? aw.map((t, i) => [[t, ws[i]]]) : [aw.map((t, i) => [t, ws[i]])];
+    rows.slice(0, 3).forEach((row, ri) => { let cx = 540 - (row.reduce((a, [, w]) => a + w, 0) + 16 * (row.length - 1)) / 2; const y = 1490 + ri * 70;
+      row.forEach(([t, w]) => { x.fillStyle = 'rgba(255,214,120,.14)'; x.strokeStyle = 'rgba(255,214,120,.55)'; x.beginPath(); x.roundRect(cx, y, w, 56, 28); x.fill(); x.stroke();
+        star(cx + 34, y + 28, 13, '#ffe08a'); x.fillStyle = '#fff3d0'; x.fillText(t, cx + w / 2 + 16, y + 39, w - 80); cx += w + 16; }); }); }
+  // next year, in the dark
+  const sil = f.mode !== 'memorial' && await load('assets/next-silhouette.webp');
+  const by = 1700;
+  if (sil) { glow(190, by + 60, 150, 'rgba(150,120,255,.55)'); x.drawImage(sil, 100, by - 30, 180, 179); x.fillStyle = '#ffe08a'; x.font = '700 80px Cinzel, serif'; x.fillText('?', 190, by + 92); }
+  x.fillStyle = '#fff'; x.font = 'italic 600 64px "Cormorant Garamond", serif'; x.fillText('New Day, Same Joy.', sil ? 640 : 540, by + 40);
+  x.fillStyle = '#d9cff7'; x.font = '500 34px "IBM Plex Sans Thai", sans-serif'; x.fillText(sil ? 'แล้วเจอกันใหม่ในปี 2027' : 'ขอบคุณที่เป็นส่วนหนึ่งของปีนี้', sil ? 640 : 540, by + 100, 600);
+  x.font = '500 28px Outfit, sans-serif'; x.fillStyle = '#8f86c8'; x.fillText('bannodiary.github.io/wrapped2026', W / 2, 1880);
+  const url = c.toDataURL('image/jpeg', 0.92); c.width = c.height = 0;
   return url;
 }
 
