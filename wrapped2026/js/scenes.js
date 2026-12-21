@@ -409,7 +409,7 @@
         <div class="copy nx-top"><p class="eyebrow en">Coming Soon · Next Season</p><h2 class="en-h">2027</h2></div>
         <div class="nx-stage"><div class="nx-glow"></div>
           <div class="nx-fig"><img class="nx-sil" src="assets/next-silhouette.webp" alt="ตัวละครปริศนาของปี 2027"><i class="nx-rim"></i>
-            <div class="nx-orbit">${[0, 1, 2, 3].map((i) => `<i style="--a:${i * 90}deg">${Art.sparkle(i % 2 ? '#ffe08a' : '#cfc4f5')}</i>`).join('')}</div><b class="nx-q en">?</b></div></div>
+            <div class="nx-orbit">${[0, 1, 2, 3].map((i) => `<i style="--a:${i * 90}deg">${Art.sparkle(i % 2 ? '#ffe08a' : '#cfc4f5')}</i>`).join('')}</div></div></div>
         <div class="copy bottom nx-end"><p class="nx-hny">สวัสดีปีใหม่ 2027 ล่วงหน้านะ</p><p class="nx-see">แล้วเจอกันใหม่ในปีหน้า</p></div>`,
       // the 2026 character plays centre stage, the lights go down, and next year's character waits in the dark
       enter: (el, f, api) => {
@@ -426,8 +426,10 @@
         // now and then the shadow stirs, and the 2026 character jumps
         const fig = el.querySelector('.nx-fig'); let k = 0;
         const stir = () => { if (!el.isConnected) return; fig.classList.remove('stir'); void fig.offsetWidth; fig.classList.add('stir');
-          if (window.Mascot) Mascot.react(k++ % 2 ? 'cheer' : 'shy', 1300); api.sound.sparkle(); later(el, 3600, stir); };
-        later(el, 5600, stir);
+          if (window.Mascot) Mascot.react(k++ % 2 ? 'cheer' : 'shy', 1300); api.sound.sparkle(); };
+        later(el, 5300, stir);
+        // then straight on to the summary, so the scene never lingers
+        setTimeout(() => { if (el.isConnected && el.classList.contains('on') && !el.classList.contains('out')) api.next(); }, 7800);
       } },
 
     // Finale: the year's moments become a constellation named after the friend, then the title card.
