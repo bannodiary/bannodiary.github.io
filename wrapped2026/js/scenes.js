@@ -91,7 +91,9 @@
 
     { id: 'previously', ch: 'gateway', when: () => true,
       html: () => `
-        <div class="strip-wrap unroll">${Art.filmStrip([0, 1, 2, 3, 4].map(i => Art.memoryArt(i + 3)))}</div>
+        <div class="pv-stage"><i class="pv-rays"></i><b class="pv-year en">2025</b>
+          <img class="pv-curl" src="assets/film-curl.webp" alt="ม้วนฟิล์มปี 2025" draggable="false">
+          <div class="pv-sparks">${[[10, 18], [84, 12], [22, 70], [78, 58], [50, 4], [8, 44], [92, 82]].map(([x, y], i) => `<i style="--i:${i};left:${x}%;top:${y}%">${Art.sparkle(i % 2 ? '#fff' : '#ffe08a')}</i>`).join('')}</div></div>
         <div class="copy">
           <p class="eyebrow en">Previously on Banno's Diary</p>
           <h2 class="th-h">ม้วนฟิล์มต้นปี 2025</h2>
@@ -279,18 +281,34 @@
         ${m.caption ? `<p class="mini ad-cap">${esc(m.caption)}</p>` : ''}`; },
       enter: (el, f, api) => {
         const fr = el.querySelector('.ad-frame'), v = el.querySelector('video');
+        const m = f.award_day[0];
+        const story = () => { // full screen, 9:16, progress bar on top, tap to pause, ✕ or the end closes it
+          if (v) v.pause();
+          const o = document.createElement('div'); o.className = 'ad-story';
+          o.innerHTML = `<div class="st-bar"><b></b></div><button class="st-x" aria-label="ปิด">✕</button>` +
+            (m.type === 'video' ? `<video src="${esc(m.src)}" playsinline autoplay></video>` : `<img src="${esc(m.src)}" alt="">`) +
+            (m.caption ? `<p class="st-cap">${esc(m.caption)}</p>` : '');
+          document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
+          const sv = o.querySelector('video'), bar = o.querySelector('.st-bar b');
+          const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 350); if (v && !fr.classList.contains('teased')) { v.muted = true; v.play().catch(() => {}); } };
+          o.querySelector('.st-x').addEventListener('click', (e) => { e.stopPropagation(); close(); });
+          o.addEventListener('click', (e) => { e.stopPropagation(); if (sv) sv.paused ? sv.play() : sv.pause(); });
+          if (sv) { sv.muted = false; sv.play().catch(() => { sv.muted = true; sv.play().catch(() => {}); });
+            sv.addEventListener('timeupdate', () => { bar.style.width = (sv.currentTime / (sv.duration || 1) * 100) + '%'; }); sv.addEventListener('ended', close); }
+          else bar.style.width = '100%';
+        };
         el.querySelector('.ad-open')?.addEventListener('click', (e) => { e.stopPropagation(); fr.classList.remove('teased'); fr.classList.add('revealed');
-          api.sound.chime(); api.burstAt(fr, { n: 60, colors: ['#ffe08a', '#ff9ec7', '#fff'] }); if (v) { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); } });
+          api.sound.chime(); api.burstAt(fr, { n: 60, colors: ['#ffe08a', '#ff9ec7', '#fff'] }); setTimeout(story, 500); });
         el.querySelector('.ad-skip')?.addEventListener('click', (e) => { e.stopPropagation(); api.next(); });
         el.querySelector('.ad-sound')?.addEventListener('click', (e) => { e.stopPropagation(); v.muted = !v.muted; e.target.textContent = v.muted ? 'เปิดเสียง' : 'ปิดเสียง'; if (v.paused) v.play().catch(() => {}); });
-        if (v) v.addEventListener('click', (e) => { e.stopPropagation(); if (!fr.classList.contains('teased')) v.paused ? v.play() : v.pause(); });
+        fr.addEventListener('click', (e) => { if (e.target.closest('button')) return; e.stopPropagation(); if (!fr.classList.contains('teased')) story(); });
       } },
 
     // ── Memory Library ───────────────────────────────────────
     { id: 'moments', ch: 'library', when: (f) => (f.memories?.photos || []).length > 0,
       html: (f) => `
         <div class="book-wrap">${Art.book()}</div>
-        <div class="planes">${[0, 1, 2].map(i => `<i class="pl pl${i}">${Art.plane()}</i>`).join('')}</div>
+        <div class="book-glow"></div><div class="mem-rise">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="--i:${i};width:${8 + (i % 3) * 4}px">${Art.sparkle(i % 3 ? '#fff' : '#ffe08a')}</i>`).join('')}</div>
         <div class="polaroids">${f.memories.photos.slice(0, 6).map((p, i) => `<button class="polaroid" data-zoom="${esc(p.src || '')}" style="--i:${i};--rot:${((i * 37) % 14) - 7}deg">${img(p.src, p.caption, i + 21)}<span>${esc(p.caption || thDate(p.date))}</span></button>`).join('')}</div>
         <div class="copy bottom"><p class="eyebrow en">Moments We Shared</p>
           <p>แต่เรื่องราวของเราไม่ได้มีแค่ภาพที่อยู่ใน Dump หรอกนะ นี่คือบางช่วงเวลาที่เราได้เดินทางผ่านมาด้วยกันในปี 2026</p></div>`,

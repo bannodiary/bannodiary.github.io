@@ -23,7 +23,7 @@
       this.last = performance.now(); requestAnimationFrame((t) => this.frame(t));
     }
     resize() {
-      const d = Math.min(2, devicePixelRatio || 1);
+      const d = Math.min(1.5, devicePixelRatio || 1); // a full-screen canvas at 2x/3x is the costliest thing on a phone
       this.w = this.c.clientWidth; this.h = this.c.clientHeight;
       this.c.width = this.w * d; this.c.height = this.h * d; this.x.setTransform(d, 0, 0, d, 0, 0);
     }
@@ -70,9 +70,9 @@
         const r = (1 - s.z) * 1.8 + s.s * 0.6;
         if (this.warp > 0.05) {
           const k2 = 0.35 / (s.z + sp * 6), qx = cx + s.x * w * k2, qy = cy + s.y * h * k2;
-          const lg = x.createLinearGradient(qx, qy, px, py);
-          lg.addColorStop(0, 'rgba(160,140,255,0)'); lg.addColorStop(0.6, `rgba(150,255,190,${a * this.warp})`); lg.addColorStop(1, `rgba(255,250,220,${a})`);
-          x.strokeStyle = lg; x.lineWidth = r * 1.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(qx, qy); x.lineTo(px, py); x.stroke();
+          // plain strokes: a gradient per star per frame made the warp stutter on phones
+          x.strokeStyle = s.s > 0.7 ? `rgba(190,255,215,${a})` : `rgba(255,248,225,${a})`;
+          x.lineWidth = r * 1.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(qx, qy); x.lineTo(px, py); x.stroke();
         } else {
           x.fillStyle = `rgba(255,255,255,${a})`; x.beginPath(); x.arc(px, py, r, 0, 6.28); x.fill();
           if (s.s > 0.93 && a > 0.4) { x.fillStyle = `rgba(255,255,255,${a * 0.8})`; x.fillRect(px - r * 4, py - 0.5, r * 8, 1); x.fillRect(px - 0.5, py - r * 4, 1, r * 8); }
