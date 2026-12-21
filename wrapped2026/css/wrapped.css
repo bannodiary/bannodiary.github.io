@@ -812,3 +812,5 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .sc-pack.opened .copy{opacity:0;transform:translateY(-24px);pointer-events:none}
 .sc-pack .pack{transition:transform .8s cubic-bezier(.3,1.2,.4,1)}
 .sc-pack.opened .pack{transform:translateY(14%)}
+
+.fin-lines polyline{vector-effect:none}

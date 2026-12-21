@@ -450,6 +450,10 @@
         </div>`; },
       // once the constellation is complete, the summary picture of the year comes up, ready to save
       enter: (el, f, api) => {
+        // lines in real pixels, so the drawn line meets every star exactly (no stretched dashes)
+        { const sky = el.querySelector('.fin-sky'), sv = el.querySelector('.fin-lines'), pl = sv.querySelector('polyline'), W = sky.clientWidth, H = sky.clientHeight;
+          sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.removeAttribute('preserveAspectRatio');
+          pl.setAttribute('points', pl.getAttribute('points').split(' ').map((q) => { const [a, b] = q.split(',').map(Number); return `${a / 100 * W},${b / 100 * H}`; }).join(' ')); }
         api.sound.chime();
         const im = el.querySelector('.fin-card img');
         const ready = api.summary().then((u) => { im.src = u; return im.decode().catch(() => {}); }).catch(() => {});
