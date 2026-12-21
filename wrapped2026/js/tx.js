@@ -37,14 +37,16 @@
   ];
   function constellation(scene, n = 0) {
     if (!scene) return;
-    const pts = SHAPES[n % SHAPES.length], right = n % 2, w = 34 + (n * 7) % 14, h = 14 + (n * 5) % 8;
-    const x0 = right ? 96 - w : 4, y0 = 9 + (n * 13) % 10;
-    const P = pts.map(([x, y]) => [x0 + x * w, y0 + y * h]);
-    const len = P.reduce((t, p, i) => i ? t + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0, 0);
+    // drawn in real pixels, so the stars stay round and the lines meet them exactly on any screen
+    const W = scene.clientWidth || 375, H = scene.clientHeight || 700;
+    const pts = SHAPES[n % SHAPES.length], right = n % 2;
+    const w = Math.min(W * (0.34 + ((n * 7) % 14) / 100), 220), h = w * (0.42 + ((n * 5) % 8) / 40);
+    const x0 = right ? W - 18 - w : 18, y0 = Math.max(70, H * (0.09 + ((n * 13) % 10) / 100));
+    const P = pts.map(([x, y]) => [Math.round(x0 + x * w), Math.round(y0 + y * h)]);
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    el.setAttribute('viewBox', '0 0 100 100'); el.setAttribute('preserveAspectRatio', 'none'); el.setAttribute('class', 'constel');
-    el.innerHTML = `<polyline points="${P.map((p) => p.join(',')).join(' ')}" pathLength="100" style="--len:${len.toFixed(1)}"/>` +
-      P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r=".55" style="--d:${(0.25 + i * 0.16).toFixed(2)}s"/>`).join('');
+    el.setAttribute('viewBox', `0 0 ${W} ${H}`); el.setAttribute('class', 'constel');
+    el.innerHTML = `<polyline points="${P.map((p) => p.join(',')).join(' ')}" pathLength="100"/>` +
+      P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i % 3 ? 1.8 : 2.6}" style="--d:${(0.25 + i * 0.16).toFixed(2)}s"/>`).join('');
     scene.prepend(el);
   }
   // Sprocket edges down both sides: the whole film runs like a reel through a projector.

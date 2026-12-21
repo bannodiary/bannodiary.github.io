@@ -225,8 +225,8 @@
         </div>`; },
       enter: (el, f, api) => {
         const s = el.querySelector('.slot'), max = Math.max(f.dump.total_people, 10); let i = 0;
-        s.style.display = 'inline-block'; s.style.minWidth = `${String(max).length}ch`; s.style.textAlign = 'left';
-        const spin = setInterval(() => { s.textContent = 1 + Math.floor(Math.random() * max); api.sound.tick(); if (++i > 18 || el.closest('.fast')) { clearInterval(spin); s.textContent = f.dump.rank; el.querySelector('.rank-badge').classList.add('landed'); api.sound.chime(); api.burstAt(s, { n: f.dump.rank <= 10 ? 70 : 30 }); } }, 70);
+        s.style.display = 'inline-block'; s.style.minWidth = `${String(max).length}ch`; s.style.textAlign = 'center';
+        const spin = setInterval(() => { s.textContent = 1 + Math.floor(Math.random() * max); api.sound.tick(); if (++i > 18 || el.closest('.fast')) { clearInterval(spin); s.textContent = f.dump.rank; s.style.minWidth = ''; el.querySelector('.rank-badge').classList.add('landed'); api.sound.chime(); api.burstAt(s, { n: f.dump.rank <= 10 ? 70 : 30 }); } }, 70);
       } },
 
     { id: 'compare', ch: 'fragments', when: (f) => !!f.dump && !!compareMessage(f) && f.mode !== 'memorial',
