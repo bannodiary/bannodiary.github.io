@@ -437,3 +437,48 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .spoilers li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(29,26,82,.15);text-align:start;animation:rise .6s calc(var(--i) * .45s + .8s) both}
 .spoilers i{width:20px;flex:none}.spoilers span{flex:1;font-size:14px}
 .spoilers em{font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a6d12}
+
+/* Banno 2026 mascot: layered, each part moves on its own */
+.mascot{--w:86px;position:absolute;z-index:4;width:var(--w);aspect-ratio:1025/1088;left:calc(100% - var(--w) - 6px);top:72px;pointer-events:none;
+  transition:left .9s cubic-bezier(.3,1.25,.4,1),top .9s cubic-bezier(.3,1.25,.4,1),width .9s cubic-bezier(.3,1.25,.4,1),opacity .5s,rotate .9s}
+.mascot.at-greet{--w:min(38vw,156px);top:26%}
+.mascot.at-peek{--w:124px;left:-34px;top:calc(100% - 92px);rotate:16deg}
+.mascot.at-hi{--w:112px;top:64px}
+.mascot.at-off{opacity:0;top:108%}
+.m-fig{position:absolute;inset:0;transform-origin:50% 88%;animation:mBreath 3.6s ease-in-out infinite}
+.ml{position:absolute;inset:0}
+.ml img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
+.ml-head,.ml-hairBack{transform-origin:49% 56%;animation:mHead 4.4s ease-in-out infinite}
+.ml-ribbon{transform-origin:63% 46%;animation:mRibbon 3s ease-in-out infinite}
+.ml-tailL{transform-origin:24% 52%;animation:mTail 2.6s ease-in-out infinite}
+.ml-arm,.ml-sparkL{transform-origin:47% 61%;animation:mArm 3.2s ease-in-out infinite}
+.ml-sparkR img,.ml-sparkL img{animation:mTwinkle 1.8s ease-in-out infinite}
+.ml-sparkL img{animation-delay:-.9s}
+.m-lids,.m-shy{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.m-lids{animation:mBlink 5s infinite}
+.m-hit{position:absolute;left:24%;top:8%;width:54%;height:78%;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.at-off .m-hit{pointer-events:none}
+.mascot[data-mood=wave] .ml-arm,.mascot[data-mood=wave] .ml-sparkL,.mascot[data-mood=bye] .ml-arm,.mascot[data-mood=bye] .ml-sparkL,
+.mascot[data-mood=cheer] .ml-arm,.mascot[data-mood=cheer] .ml-sparkL{animation:mWave .42s ease-in-out infinite alternate}
+.mascot[data-mood=bye] .ml-arm,.mascot[data-mood=bye] .ml-sparkL{animation-duration:.7s}
+.mascot[data-mood=cheer] .m-fig{animation:mJump .75s cubic-bezier(.3,.7,.4,1) infinite}
+.mascot[data-mood=cheer] .ml-sparkR img,.mascot[data-mood=cheer] .ml-sparkL img{animation-duration:.6s}
+.mascot[data-mood=think] .ml-head,.mascot[data-mood=think] .ml-hairBack{animation:mThink 2.6s ease-in-out infinite}
+.mascot[data-mood=shy] .ml-head,.mascot[data-mood=shy] .ml-hairBack{animation:mShy 2.2s ease-in-out infinite}
+.mascot[data-mood=shy] .m-shy{opacity:1;transition:opacity .4s}
+@keyframes mBreath{50%{transform:scale(1.018,.984)}}
+@keyframes mHead{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes mRibbon{50%{transform:rotate(-5deg) skewY(2deg)}}
+@keyframes mTail{50%{transform:rotate(8deg)}}
+@keyframes mArm{50%{transform:rotate(-5deg)}}
+@keyframes mWave{from{transform:rotate(8deg)}to{transform:rotate(-24deg)}}
+@keyframes mTwinkle{0%,100%{transform:scale(.86) rotate(0)}50%{transform:scale(1.14) rotate(16deg)}}
+@keyframes mBlink{0%,95%,100%{opacity:0}96%,98.5%{opacity:1}}
+@keyframes mJump{0%,100%{transform:none}18%{transform:scale(1.07,.9)}48%{transform:translateY(-15%) scale(.95,1.06)}78%{transform:scale(1.05,.94)}}
+@keyframes mThink{0%,100%{transform:rotate(8deg)}50%{transform:rotate(11deg) translateY(-1%)}}
+@keyframes mShy{0%,100%{transform:rotate(-7deg) translateY(1.5%)}50%{transform:rotate(-4deg) translateY(1%)}}
+.m-say{position:absolute;right:86%;top:4%;width:max-content;max-width:min(52vw,190px);margin:0;padding:8px 12px;border-radius:16px 16px 4px 16px;
+  background:#fff;color:#2b2553;font-size:13px;font-weight:600;line-height:1.4;text-align:left;box-shadow:0 6px 22px rgba(0,0,0,.25);
+  opacity:0;transform:scale(.5);transform-origin:100% 100%;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.m-say.on{opacity:1;transform:none}
+.at-peek .m-say{right:auto;left:78%;top:-10%;border-radius:16px 16px 16px 4px;transform-origin:0 100%;rotate:-16deg}

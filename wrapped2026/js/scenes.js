@@ -280,7 +280,7 @@
         ${m.caption ? `<p class="mini ad-cap">${esc(m.caption)}</p>` : ''}`; },
       enter: (el, f, api) => {
         const fr = el.querySelector('.ad-frame'), v = el.querySelector('video');
-        el.querySelector('.ad-open')?.addEventListener('click', (e) => { e.stopPropagation(); fr.classList.remove('teased'); fr.classList.add('revealed');
+        el.querySelector('.ad-open')?.addEventListener('click', (e) => { e.stopPropagation(); fr.classList.remove('teased'); fr.classList.add('revealed'); if (window.Mascot) { Mascot.react('cheer', 2200); Mascot.talk('กรี๊ด กล้ามาก!', 2200); }
           api.sound.chime(); api.burstAt(fr, { n: 60, colors: ['#ffe08a', '#ff9ec7', '#fff'] }); if (v) { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); } });
         el.querySelector('.ad-skip')?.addEventListener('click', (e) => { e.stopPropagation(); api.next(); });
         el.querySelector('.ad-sound')?.addEventListener('click', (e) => { e.stopPropagation(); v.muted = !v.muted; e.target.textContent = v.muted ? 'เปิดเสียง' : 'ปิดเสียง'; if (v.paused) v.play().catch(() => {}); });
@@ -337,6 +337,7 @@
         card.innerHTML = `<div class="holo-card"><div class="hc-face hc-back"><span class="en">Banno's Diary</span><b>2026</b></div><div class="hc-face hc-front">${d ? `<img src="${d.image}" alt="${esc(d.name)}" style="translate:${d.dx}% 0">` : ''}<i class="holo"></i></div></div>`;
         const open = (e) => { e && e.stopPropagation(); if (el.dataset.opened) return; el.dataset.opened = 1; el.classList.add('opened'); api.sound.whoosh();
           later(el, 900, () => {
+            if (window.Mascot) { Mascot.react('cheer', 2600); Mascot.talk('ของขวัญจากฉันเอง!', 2600); }
             if (d && window.Reveal3D && Reveal3D.hasGL) {
               const host = document.createElement('div'); host.className = 'pack-gl'; el.appendChild(host);
               const q = el.querySelector('.env-card').getBoundingClientRect(), hr = el.getBoundingClientRect();
