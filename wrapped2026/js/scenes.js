@@ -90,14 +90,15 @@
       enter: (el, f, api) => { api.sound.projector(1.2); } },
 
     { id: 'previously', ch: 'gateway', when: () => true,
-      html: () => `
-        <div class="pv-stage"><i class="pv-rays"></i><b class="pv-year en">2025</b>
-          <img class="pv-curl" src="assets/film-curl.webp" alt="ม้วนฟิล์มปี 2025" draggable="false">
-          <div class="pv-sparks">${[[10, 18], [84, 12], [22, 70], [78, 58], [50, 4], [8, 44], [92, 82]].map(([x, y], i) => `<i style="--i:${i};left:${x}%;top:${y}%">${Art.sparkle(i % 2 ? '#fff' : '#ffe08a')}</i>`).join('')}</div></div>
+      html: (f) => `
+        ${(() => { const pics = [...(f.dump?.images || []).map((src) => ({ src })), ...(f.highlights || []), ...(f.memories?.photos || [])].filter((p) => p && p.src);
+          const frame = (k) => (pics.length ? img(pics[k % pics.length].src, '', k) : Art.memoryArt(k + 3));
+          const reel = (o, cls) => { const fr = Array.from({ length: 7 }, (_, k) => frame(k + o)); return `<div class="pv-reel ${cls}"><div class="pv-run">${Art.filmStrip(fr)}${Art.filmStrip(fr)}</div></div>`; };
+          return `<div class="pv-reels">${reel(0, 'r1')}${reel(3, 'r2')}</div>`; })()}
         <div class="copy">
           <p class="eyebrow en">Previously on Banno's Diary</p>
-          <h2 class="th-h">ม้วนฟิล์มต้นปี 2025</h2>
-          <p>ย้อนกลับไปเมื่อต้นปี 2025 เราเคยมีม้วนฟิล์มที่เต็มไปด้วยความฝันและเรื่องราวที่ยังไม่เกิดขึ้น</p>
+          <h2 class="th-h">ม้วนฟิล์มต้นปี 2026</h2>
+          <p>ย้อนกลับไปเมื่อต้นปี 2026 เราเริ่มต้นม้วนฟิล์มที่เต็มไปด้วยความฝันและเรื่องราวที่ยังไม่เกิดขึ้น</p>
         </div>`,
       enter: (el, f, api) => api.sound.projector(1.6) },
 
@@ -169,6 +170,24 @@
           ${num(f.universes) ? `<p class="mini">และเราเจอกันมาแล้วใน <b class="num">${f.universes}</b> จักรวาล</p>` : ''}</div>`,
       enter: (el, f) => countUp(el.querySelector('.cnt'), f.squad.size, 1200) },
 
+    // Multiverse: the worlds we share, and who usually turns up with you
+    { id: 'multiverse', ch: 'fragments', when: (f) => (f.universe_names || []).length >= 2 || (f.costars || []).length > 0,
+      html: (f) => { const U = (f.universe_names || []).slice(0, 6), C = (f.costars || []).slice(0, 3), n = U.length;
+        const at = (i, k, r) => { const a = (i / k) * Math.PI * 2 - Math.PI / 2; return `left:${50 + Math.cos(a) * r}%;top:${50 + Math.sin(a) * r}%`; };
+        return `
+        <div class="mv">
+          <div class="mv-ring"></div><div class="mv-ring r2"></div>
+          <div class="mv-spin">${U.map((u, i) => `<div class="mv-p" style="${at(i, n, 46)};--i:${i}"><span>${esc(u)}</span></div>`).join('')}</div>
+          <div class="mv-core"><i>${Art.sparkle('#ffe08a')}</i><b>${esc(f.nickname)}</b></div>
+        </div>
+        <div class="copy">
+          <p class="eyebrow en">Our Multiverse</p>
+          ${n >= 2 ? `<h2 class="th-h">เราเจอกันมาแล้ว <span class="num">${n}</span> จักรวาล</h2>` : '<h2 class="th-h">ทุกครั้งที่ได้เจอคุณ</h2>'}
+          ${C.length ? `<p>${n >= 2 ? 'และทุกครั้งที่เจอคุณ ' : ''}มักจะได้เจอคนเหล่านี้ด้วยเสมอ</p>
+          <div class="mv-co">${C.map((c, i) => `<span style="--i:${i}"><i>${Art.sparkle(i ? '#fff' : '#ffe08a')}</i><b>${esc(c.name)}</b><em>${c.n} เฟรมด้วยกัน</em></span>`).join('')}</div>` : ''}
+        </div>`; },
+      enter: (el, f, api) => { api.sound.sparkle(); later(el, 900, () => api.burstAt(el.querySelector('.mv-core'), { n: 40 })); } },
+
     { id: 'dump', ch: 'fragments', when: (f) => !!f.dump && f.dump.slots > 0 && f.mode !== 'memorial',
       html: (f) => `
         <div class="jigsaw">${Array.from({ length: 12 }, (_, i) => { const r = Math.floor(i / 4), c = i % 4, s = [r ? -1 : 0, c < 3 ? 1 : 0, r < 2 ? 1 : 0, c ? -1 : 0];
@@ -238,9 +257,9 @@
           <b class="num">${num(o.slots) ? o.slots : '–'}</b><small>เฟรม</small>
           <small>${num(o.airtime) ? fmt(o.airtime, 1) + '%' : ''}</small><small>${num(o.rank) ? 'อันดับ ' + o.rank : ''}</small></div>`;
         return `
-        <div class="copy"><p class="eyebrow en">2025 vs. 2026</p><p>ปีนี้ Airtime ของคุณเปลี่ยนไปอย่างไร?</p>
+        <div class="copy"><p class="eyebrow en">Last Year vs. 2026</p><p>ปีนี้ Airtime ของคุณเปลี่ยนไปอย่างไร?</p>
         ${num(p.rank) && num(d.rank) ? `<p>จากอันดับ <b class="num">${p.rank}</b> สู่อันดับ <b class="num">${d.rank}</b></p>` : ''}</div>
-        <div class="cmp-row">${col(2025, p, 'old')}${col(2026, d, 'new')}</div>
+        <div class="cmp-row">${col('ปีก่อน', p, 'old')}${col(2026, d, 'new')}</div>
         <p class="lead verdict">${compareMessage(f)}</p>`; },
       enter: (el, f, api) => later(el, 1200, () => api.sound.sparkle()) },
 
@@ -421,22 +440,24 @@
           <svg class="fin-lines" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline pathLength="100" points="${[...P, P[2]].map((p) => p.join(',')).join(' ')}"/></svg>
           ${frames.map(({ p, h, i }) => `<div class="fin-star" style="left:${p[0]}%;top:${p[1]}%;--i:${i}"><div class="fin-ph">${img(h?.src, h?.caption, i + 21)}</div><b></b></div>`).join('')}
         </div>
-        <div class="fin-name"><p class="eyebrow en">a new constellation</p><h2 class="th-h">กลุ่มดาว${esc(f.nickname)}</h2></div>
-        <div class="fin-title">
-          <p class="en fin-kicker">Banno's Diary 2026</p><h2 class="en-h">The Film of Unexpected Adventures</h2>
-          <p class="role en">Starring</p><p class="who">${esc(f.nickname)}</p>
-          ${f.message ? `<p class="msg">${esc(f.message)}</p>` : ''}
-        </div>
+        <div class="fin-name"><p class="eyebrow en">a new constellation</p><h2 class="th-h">กลุ่มดาว${esc(f.nickname)}</h2>
+          ${f.message ? `<p class="msg">${esc(f.message)}</p>` : ''}</div>
+        <div class="fin-card"><img alt="การ์ดสรุป Banno's Diary 2026 Wrapped ของ${esc(f.nickname)}"><i class="fin-load"></i></div>
         <div class="copy bottom end">
-          <p class="en-h small">New Day, Same Joy.</p>
-          <div class="row"><button class="cta" data-act="share">การ์ดสรุปของฉัน</button><button class="cta ghost" data-act="replay">ดูอีกครั้ง</button></div>
+          <div class="row"><button class="cta" data-act="save">บันทึกภาพสรุป</button><button class="cta ghost" data-act="replay">ดูอีกครั้ง</button></div>
         </div>`; },
+      // once the constellation is complete, the summary picture of the year comes up, ready to save
       enter: (el, f, api) => {
         api.sound.chime();
+        const im = el.querySelector('.fin-card img');
+        const ready = api.summary().then((u) => { im.src = u; return im.decode().catch(() => {}); }).catch(() => {});
         later(el, 2300, () => { el.classList.add('s2'); api.sound.sparkle(); });
-        later(el, 3700, () => { el.classList.add('s3'); api.sound.whoosh(); if (window.Mascot && f.mode !== 'memorial') Mascot.fly(); });
-        later(el, 4500, () => { api.burstAt(el.querySelector('.fin-title .en-h'), { n: 60 }); api.sound.chime(); });
-        later(el, 5600, () => el.classList.add('s4'));
+        later(el, f.message ? 4600 : 3800, async () => {
+          el.classList.add('s3'); api.sound.whoosh();
+          if (window.Mascot && f.mode !== 'memorial') Mascot.fly();
+          await ready; if (!el.isConnected) return;
+          el.classList.add('s4'); api.sound.chime(); api.burstAt(el.querySelector('.fin-card'), { n: 70 });
+        });
       } },
   ];
 

@@ -62,12 +62,14 @@ def dump_year(src, year):
     all_months = set(months) | seen_months
     total = sum(toint(months.get(m, {}).get('cells')) or CELLS_DEFAULT for m in all_months)
     slots = {pid: len(c) for pid, c in cells.items()}
+    dump_year.cells = cells  # (month, cell) per person, for who-appears-with-whom
     return slots, total, images
 
 
 def build(src, out, prefix):
     people = read(src, 'people.csv')
     slots, total, images = dump_year(src, YEAR)
+    cells = dict(dump_year.cells)
     pslots, ptotal, _ = dump_year(src, PREV)
     prev_rows = {r['person_id']: r for r in read(src, 'prev_stats.csv')}  # manual 2025 numbers if no raw data
     for pid, r in prev_rows.items():
@@ -104,6 +106,7 @@ def build(src, out, prefix):
     media_out = out.parent / 'media'
     # people in this year's film, by group and by first-met date (for newcomers)
     published = [p for p in people if yes(p.get('publish')) and p.get('access_token')]
+    by_id = {p['person_id']: p for p in people}
     group_size = Counter(p.get('origin') for p in published if p.get('origin'))
     newbies = sorted((p for p in published if p.get('story_type') == 'new'), key=lambda p: (p.get('first_met_date') or '9', p['person_id']))
     newbie_no = {p['person_id']: i for i, p in enumerate(newbies, 1)}
@@ -139,8 +142,16 @@ def build(src, out, prefix):
         if p.get('message'): f['message'] = p['message']
         if p.get('wish_next'): f['wish_next'] = p['wish_next']
         if p.get('origin') and group_size[p['origin']] >= 3: f['squad'] = {'name': p['origin'], 'size': group_size[p['origin']]}
-        n_univ = len([u for u in (p.get('universes') or '').split('|') if u])
-        if n_univ >= 2: f['universes'] = n_univ
+        univ = [u.strip() for u in (p.get('universes') or '').split('|') if u.strip()]
+        if len(univ) >= 2: f['universes'] = len(univ); f['universe_names'] = univ[:6]
+        # who usually shows up in the same Dump frames; only friends whose own film is published
+        # (publish=yes) are named, at most three
+        mine_cells = cells.get(pid, set())
+        if mine_cells:
+            co = Counter({q['person_id']: len(mine_cells & cells.get(q['person_id'], set())) for q in published if q['person_id'] != pid
+                         and q.get('story_mode') != 'memorial' and q.get('status') != 'memorial'})
+            top = [(q, n) for q, n in co.most_common(3) if n > 0]
+            if top: f['costars'] = [{'name': by_id[q].get('nickname') or q, 'n': n} for q, n in top]
         if pid in newbie_no:
             f['newbie'] = {'no': newbie_no[pid], 'of': len(newbies), 'met': (p.get('first_met_date') or '')[:10] or None}
         if past_ach.get(pid):

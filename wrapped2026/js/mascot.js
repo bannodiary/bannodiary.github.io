@@ -147,5 +147,5 @@
     };
   }
 
-  g.Mascot = { emerge, mount, intro, enterDoor, fly, prize, pose, react, talk, hide, shown };
+  g.Mascot = { LAYERS, emerge, mount, intro, enterDoor, fly, prize, pose, react, talk, hide, shown };
 })(window);

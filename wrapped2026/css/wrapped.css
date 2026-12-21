@@ -697,7 +697,7 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .sc-welcome .copy::before,.copy.bottom::before{content:"";position:absolute;inset:-18px -30px;z-index:-1;border-radius:40px;
   background:radial-gradient(ellipse at 50% 55%,rgba(10,8,40,.55),rgba(10,8,40,0) 72%);pointer-events:none}
 /* ── 2025: the film reel curls out of the dark ── */
-.sc-previously{justify-content:flex-end;padding-bottom:70px}
+
 .pv-stage{position:absolute;left:0;right:0;top:9%;height:54%;display:grid;place-items:center;pointer-events:none}
 .pv-rays{position:absolute;width:150%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,220,150,.16) 0 5deg,transparent 5deg 16deg);
   -webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%);animation:spin 40s linear infinite;opacity:0;animation-name:spin,fadeIn;animation-duration:40s,1.4s;animation-iteration-count:infinite,1;animation-fill-mode:none,forwards;will-change:transform}
@@ -742,3 +742,73 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .polaroids .polaroid{width:29%}
 .awards{width:100%;margin-left:auto;margin-right:auto}
 .award,.awards.n1 .award{width:min(calc(50% - 6px),165px,20vh)}
+
+/* finale: constellation, then the summary picture */
+.fin-name .msg{margin:10px auto 0;max-width:28em;font-size:15px;color:#e4dcff;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.s3 .fin-sky{transform:translateY(-30%) scale(.5);opacity:0}
+.fin-card{position:absolute;left:0;right:0;top:64px;bottom:112px;display:grid;place-items:center;pointer-events:none;z-index:4}
+.fin-card img{height:100%;max-width:calc(100% - 32px);aspect-ratio:9/16;object-fit:contain;border-radius:18px;opacity:0;transform:translateY(40px) scale(.85) rotate(-3deg);
+  box-shadow:0 0 0 2px rgba(255,216,115,.6),0 0 50px rgba(255,200,110,.35),0 24px 50px rgba(0,0,0,.55);transition:opacity .8s,transform 1s cubic-bezier(.25,1.4,.4,1)}
+.s4 .fin-card img{opacity:1;transform:none;pointer-events:auto}
+.fin-load{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#ffe08a;animation:spin 1s linear infinite;opacity:0;transition:opacity .3s}
+.s3:not(.s4) .fin-load{opacity:1}
+.sc-credits .end{z-index:5}
+/* gradient-filled text must not carry a text-shadow: the shadow shows through the transparent letters (black name) */
+.name-glow,.sc-next .en-h,.rv-copy .en-h,.pv-year{text-shadow:none!important}
+.name-glow{filter:drop-shadow(0 2px 10px rgba(8,6,32,.6))}
+/* the sprocket edges stay still: creeping under a pixel a frame read as shaking */
+.film-edge i{animation:none!important;transform:none;will-change:auto}
+/* fixed-width blocks inside a text column sit in the middle */
+.quiz,.cmp,.timeline,.hall,.chips,.thumbs,.ring,.squad,.jigsaw,.tn{margin-left:auto!important;margin-right:auto!important}
+
+/* 2025: two film reels crossing, running opposite ways */
+.pv-reels{position:absolute;left:-30%;right:-30%;top:12%;height:50%;pointer-events:none}
+.pv-reel{position:absolute;left:0;right:0;overflow:visible}
+.pv-reel.r1{top:8%;transform:rotate(-8deg)}
+.pv-reel.r2{top:52%;transform:rotate(6deg)}
+.pv-run{display:flex;width:max-content;gap:0;animation:reelL 38s linear infinite;will-change:transform}
+.r2 .pv-run{animation-name:reelR;animation-duration:44s}
+.pv-run .film-strip{border-radius:0;flex:none}
+.pv-run .ff{width:104px;height:82px;flex:none;overflow:hidden;border-radius:3px}
+.pv-run .ff img,.pv-run .ff svg{width:100%;height:100%;object-fit:cover;display:block}
+.pv-reels{animation:fadeIn 1.2s both}
+@keyframes reelL{to{transform:translateX(-50%)}}
+@keyframes reelR{from{transform:translateX(-50%)}to{transform:none}}
+.sc-previously{justify-content:flex-end;padding-bottom:64px}
+/* even line breaks everywhere: no lone word on the last line */
+.copy > *,.fin-name,.nx-end p{text-wrap:balance}
+.copy p{max-width:30em;margin-left:auto;margin-right:auto}
+/* dreams: frames come down to meet the words */
+.sc-dreams .float-frames{top:6%;bottom:30%}
+.sc-dreams .mf0{top:16%}.sc-dreams .mf1{top:14%}.sc-dreams .mf2{top:8%}.sc-dreams .mf3{top:46%}.sc-dreams .mf4{top:44%}.sc-dreams .mf5{top:38%}
+.sc-dreams .mf{width:31%}.sc-dreams .mf3,.sc-dreams .mf4{width:26%}.sc-dreams .mf5{width:24%}
+.pv-reels{top:19%;height:46%}.pv-reel.r2{top:56%}
+
+/* multiverse: shared worlds orbit the friend; the usual company below */
+.sc-multiverse{justify-content:flex-start;padding-top:96px}
+.mv{position:relative;width:min(78vw,300px,38vh);aspect-ratio:1;margin:0 auto 18px;flex:none}
+.mv-ring{position:absolute;inset:4%;border-radius:50%;border:1.5px dashed rgba(255,224,150,.35)}
+.mv-ring.r2{inset:22%;border:1px solid rgba(200,190,255,.2)}
+.mv-spin{position:absolute;inset:0;animation:spin 46s linear infinite;will-change:transform}
+.mv-p{position:absolute;translate:-50% -50%;opacity:0;animation:finPop .6s calc(.4s + var(--i) * .18s) cubic-bezier(.3,1.6,.5,1) forwards}
+.mv-p span{display:block;padding:7px 12px;border-radius:999px;white-space:nowrap;font-size:13px;font-weight:600;color:#fff;
+  background:radial-gradient(circle at 30% 30%,rgba(160,140,255,.55),rgba(60,50,150,.7));box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 18px rgba(150,120,255,.5);
+  animation:spin 46s linear infinite reverse;will-change:transform}
+.mv-core{position:absolute;left:50%;top:50%;translate:-50% -50%;width:42%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle,rgba(255,236,190,.35),rgba(255,214,140,.08) 60%,transparent 72%)}
+.mv-core i{position:absolute;width:38%;opacity:.5;animation:nxGlow 3s ease-in-out infinite}
+.mv-core i svg{width:100%;display:block}
+.mv-core b{position:relative;font:700 clamp(18px,5.4vw,24px)/1.15 "IBM Plex Sans Thai",sans-serif;color:#fff;text-shadow:0 0 14px rgba(255,214,140,.8);padding:0 6px;overflow-wrap:anywhere}
+.mv-co{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.mv-co span{display:flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,216,115,.3);
+  opacity:0;animation:rise .6s calc(1.2s + var(--i) * .2s) both}
+.mv-co i{width:14px;flex:none}.mv-co i svg{width:100%;display:block}
+.mv-co b{font-size:15px;color:#fff}
+.mv-co em{font-style:normal;font-size:12px;color:#cdb98a}
+.sc-multiverse.fast .mv-p,.sc-multiverse.fast .mv-co span{animation-delay:0s;animation-duration:.01s}
+
+/* film pack: when it opens, the words step aside so the rising card never covers them */
+.sc-pack .copy{transition:opacity .5s,transform .6s}
+.sc-pack.opened .copy{opacity:0;transform:translateY(-24px);pointer-events:none}
+.sc-pack .pack{transition:transform .8s cubic-bezier(.3,1.2,.4,1)}
+.sc-pack.opened .pack{transform:translateY(14%)}
