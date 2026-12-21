@@ -62,7 +62,20 @@
   function intro(stage) {
     const fromCard = el && el.classList.contains('at-emerge');
     mount(stage); talk(''); clearTimeout(reactT); clearTimeout(flying); flying = null;
-    if (fromCard) { el.style.cssText = 'transition:none'; el.className = 'mascot at-hero no-tap'; setMood('wave'); return; }
+    if (fromCard) { // zoom into the gate scene, and the big character dashes down to its spot in front of the door
+      const from = el.getBoundingClientRect();
+      el.style.cssText = 'transition:none'; el.className = 'mascot at-hero no-tap'; setMood('cheer');
+      const to = el.getBoundingClientRect();
+      el.style.transformOrigin = '0 0';
+      el.style.transform = `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width})`;
+      const sc = stage.querySelector('.scene.sc-welcome') || stage.lastElementChild; // zoom the gate scene in, not the character
+      if (sc) { sc.classList.add('zoomin'); setTimeout(() => sc.classList.remove('zoomin'), 1300); }
+      void el.offsetWidth;
+      el.style.transition = 'transform 1s cubic-bezier(.55,-0.25,.3,1.25)'; el.style.transform = '';
+      g.Sound && Sound.whoosh && Sound.whoosh();
+      setTimeout(() => { if (!el.classList.contains('at-hero')) return; el.style.cssText = ''; el.classList.add('appear'); setMood('wave'); g.Sound && Sound.sparkle && Sound.sparkle(); setTimeout(() => el.classList.remove('appear'), 800); }, 1000);
+      return;
+    }
     place('hero', 'flashin'); setMood('cheer');
     g.Sound && Sound.sparkle && Sound.sparkle();
     setTimeout(() => { if (!el.classList.contains('at-hero')) return; el.classList.remove('flashin'); setMood('wave'); }, 1500);
@@ -116,6 +129,9 @@
     document.body.appendChild(ov);
     const cx = rect ? rect.cx : innerWidth / 2, cy = rect ? rect.cy : innerHeight / 2;
     ov.style.setProperty('--cx', cx + 'px'); ov.style.setProperty('--cy', cy + 'px');
+    // the scan screen (photo, frame, steps) dives away into the card: no frame left around the character
+    const scan = document.getElementById('scan'), si = scan && scan.querySelector('.scan-in');
+    if (si) { const b = si.getBoundingClientRect(); si.style.transformOrigin = `${cx - b.left}px ${cy - b.top}px`; scan.classList.add('emerging'); }
     mount(ov); talk(''); clearTimeout(flying); flying = null; clearTimeout(reactT);
     el.style.cssText = 'transition:none'; el.className = 'mascot at-emerge no-tap'; setMood('cheer');
     const w = el.getBoundingClientRect().width || 300;
@@ -125,8 +141,11 @@
     g.Sound && Sound.whoosh && Sound.whoosh();
     await wait(reduce() ? 200 : 900); g.Sound && Sound.chime && Sound.chime();
     setMood('wave');
-    await wait(reduce() ? 100 : 1500);
-    return () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 900); };
+    await wait(reduce() ? 100 : 1100);
+    return () => {
+      ov.classList.add('out'); setTimeout(() => ov.remove(), 900);
+      setTimeout(() => { if (scan) scan.classList.remove('emerging'); if (si) si.style.transformOrigin = ''; }, 1200);
+    };
   }
 
   g.Mascot = { emerge, mount, intro, enterDoor, fly, prize, pose, react, talk, hide, shown };

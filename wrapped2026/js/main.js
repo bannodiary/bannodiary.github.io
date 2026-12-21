@@ -65,8 +65,8 @@ async function runScan(source, mode) {
   // the card comes alive: Banno 2026 rises out of the photo, then the film opens with it at the gate
   const clear = window.Mascot ? await Mascot.emerge(rect) : () => {};
   sky.burst(innerWidth / 2, innerHeight * .46, { n: 120, colors: ['#ffe08a', '#fff', '#c9b8ff', '#9ff0ff'] });
-  await sky.warpPulse(900);
-  an.stop(); setTimeout(clear, 400);
+  await ScanFX.wait(350);
+  sky.warpPulse(900); an.stop(); clear();
   start(mode === 'gate' ? film : genericFilm(d));
 }
 // test mode (?test): unsure / failed scans are collected quietly (the flow keeps going);
