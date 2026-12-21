@@ -101,7 +101,7 @@
 
     { id: 'dreams', ch: 'gateway', when: () => true,
       html: (f) => `
-        <div class="float-frames">${(f.highlights?.length ? f.highlights : [0, 1, 2, 3, 4, 5]).slice(0, 6).map((h, i) => `<div class="mf mf${i}">${img(h?.src, h?.caption, i + 11)}</div>`).join('')}</div>
+        <div class="float-frames">${[0, 1, 2, 3, 4, 5].map((i) => (f.highlights || [])[i]).map((h, i) => `<div class="mf mf${i}">${img(h?.src, h?.caption, i + 11)}</div>`).join('')}</div>
         <div class="copy">
           <p class="eyebrow en">From Dreams to Memories</p>
           <p class="lead">จากเรื่องราวที่เราเคยจินตนาการ สู่เรื่องราวที่เกิดขึ้นจริง</p>
@@ -216,7 +216,7 @@
     { id: 'rank', ch: 'fragments', when: (f) => !!f.dump && num(f.dump.rank) && f.mode !== 'memorial',
       html: (f) => { const r = f.dump.rank, tier = r <= 3 ? 'top3' : r <= 10 ? 'top10' : '';
         return `
-        <div class="rank-badge ${tier}">${Art.crystalStar(tier ? 'gold' : 'ice')}<div class="rank-n num">#<span class="slot">?</span></div></div>
+        <div class="rank-badge ${tier}">${Art.crystalStar(tier ? 'gold' : 'ice')}<div class="rank-n num"><span class="rank-med"><small>#</small><span class="slot">?</span></span></div></div>
         <div class="copy">
           <p class="eyebrow en">Dump Chart</p>
           <p>คุณครองอันดับที่ <b class="num">${r}</b> จากผู้ที่ปรากฏตัวใน Dump ทั้งหมด <b class="num">${f.dump.total_people}</b> คน</p>

@@ -120,7 +120,7 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .reveal-late{animation-delay:1.6s!important}
 .reveal-later{animation:nameIn 1.2s 2.4s both!important}
 .name-glow{font:600 clamp(40px,12vw,58px)/1.1 "IBM Plex Sans Thai",sans-serif;margin:6px 0 0;background:linear-gradient(100deg,#fff,var(--gold),#f6b9e8,#fff);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nameIn 1.2s 2.4s both,sheen 4s 3.6s linear infinite!important}
-@keyframes nameIn{from{opacity:0;letter-spacing:.4em;filter:blur(10px)}}
+@keyframes nameIn{from{opacity:0;transform:translateY(10px) scale(.92)}}
 @keyframes sheen{to{background-position:-200% 0}}
 
 /* 04 debut / 05 how long */
@@ -672,3 +672,14 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .sc-credits.fast .fin-ph{animation-duration:.01s;animation-delay:0s}
 
 .rank-n .slot{text-align:center!important}
+
+/* dreams: a balanced ring of frames above the words */
+.mf0{left:4%;top:13%;width:29%}.mf1{left:67%;top:11%;width:29%}.mf2{left:36%;top:5%;width:28%}
+.mf3{left:9%;top:37%;width:23%}.mf4{left:68%;top:35%;width:23%}.mf5{left:39%;top:29%;width:22%}
+.name-glow{max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+/* rank: the number sits in a round medallion at the heart of the star */
+.rank-n{font:700 44px/1 "Space Grotesk","IBM Plex Sans Thai",sans-serif;color:#fff;text-shadow:none}
+.rank-med{display:grid;grid-auto-flow:column;align-items:baseline;justify-content:center;gap:1px;width:46%;aspect-ratio:1;place-content:center;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#3a3488,#17134a 70%);box-shadow:0 0 0 3px #f3d27a,0 0 0 6px rgba(255,236,180,.35),0 6px 18px rgba(0,0,0,.45)}
+.rank-med small{font-size:.5em;color:#f3d27a;transform:translateY(-.55em)}
+.rank-med .slot{min-width:0!important}
