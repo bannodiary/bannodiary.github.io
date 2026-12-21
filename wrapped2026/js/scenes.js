@@ -91,12 +91,11 @@
 
     { id: 'previously', ch: 'gateway', when: () => true,
       html: () => `
-        <div class="seven">${Art.cloud('mint', 7)}<b>7</b><span class="seven-cap">เมฆสีฟ้าหมายเลข 7</span></div>
         <div class="strip-wrap unroll">${Art.filmStrip([0, 1, 2, 3, 4].map(i => Art.memoryArt(i + 3)))}</div>
         <div class="copy">
           <p class="eyebrow en">Previously on Banno's Diary</p>
           <h2 class="th-h">ม้วนฟิล์มต้นปี 2025</h2>
-          <p>ย้อนกลับไปเมื่อต้นปี 2025 เราเคยมีม้วนฟิล์ม "เมฆสีฟ้าหมายเลข 7" ที่เต็มไปด้วยความฝันและเรื่องราวที่ยังไม่เกิดขึ้น</p>
+          <p>ย้อนกลับไปเมื่อต้นปี 2025 เราเคยมีม้วนฟิล์มที่เต็มไปด้วยความฝันและเรื่องราวที่ยังไม่เกิดขึ้น</p>
         </div>`,
       enter: (el, f, api) => api.sound.projector(1.6) },
 
@@ -387,11 +386,11 @@
       enter: (el, f, api) => {
         const st = el.querySelector('.nx-stage');
         const box = (k, w) => { const r = st.getBoundingClientRect(), s = el.getBoundingClientRect(); return { left: r.left - s.left + r.width * k - w / 2, top: r.top - s.top + r.height * 0.5 - w * 0.53, width: w }; };
-        if (window.Mascot) Mascot.pose(box(0.5, Math.min(st.clientHeight * 0.95, 260)), 'cheer');
+        if (window.Mascot) Mascot.pose(box(0.5, Math.min(st.clientHeight * 1.08, el.clientWidth * 0.8, 340)), 'cheer');
         later(el, 1700, () => window.Mascot && Mascot.react('wave', 1200));
         later(el, 2800, () => {
           el.classList.add('dim'); api.sound.whoosh();
-          if (window.Mascot) Mascot.pose({ ...box(0.12, 96), top: st.offsetTop + st.clientHeight - 100 }, 'think');
+          if (window.Mascot) { const w = Math.min(150, el.clientWidth * 0.32); Mascot.pose({ ...box(0.14, w), top: st.offsetTop + st.clientHeight - w * 0.9 }, 'think'); }
         });
         later(el, 3900, () => { el.classList.add('told'); api.sound.sparkle(); api.burstAt(el.querySelector('.nx-top .en-h'), { n: 40 }); });
         later(el, 4600, () => el.classList.add('wish'));

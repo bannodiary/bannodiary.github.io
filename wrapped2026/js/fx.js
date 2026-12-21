@@ -3,8 +3,8 @@
   const THEMES = {
     gateway:  { top: '#0a0a2c', mid: '#2b2f86', bot: '#8d8fe0', band: 'rgba(196,170,255,.22)', star: 1 },
     clock:    { top: '#060a22', mid: '#16245e', bot: '#3a4aa0', band: 'rgba(255,214,140,.14)', star: 1 },
-    fragments:{ top: '#070c28', mid: '#1b2f76', bot: '#3f7fc4', band: 'rgba(140,230,255,.20)', star: 1 },
-    library:  { top: '#1d1a52', mid: '#5b56b8', bot: '#c9c3f2', band: 'rgba(255,255,255,.18)', star: .8 },
+    fragments:{ top: '#060b26', mid: '#16306e', bot: '#2c6a9c', band: 'rgba(140,230,255,.18)', star: 1 },
+    library:  { top: '#0b0826', mid: '#2a1d64', bot: '#5e4aa0', band: 'rgba(255,190,230,.16)', star: 1 },
     starlight:{ top: '#07060c', mid: '#1c1608', bot: '#4a3a14', band: 'rgba(255,214,120,.18)', star: 1 },
     beyond:   { top: '#020108', mid: '#0c0822', bot: '#22163c', band: 'rgba(255,214,140,.10)', star: .9 }, // dark: what comes next is still a secret
   };

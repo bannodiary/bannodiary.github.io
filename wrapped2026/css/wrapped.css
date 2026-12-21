@@ -114,7 +114,7 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .mf{position:absolute;width:30%;aspect-ratio:4/5;padding:5px 5px 16px;background:#fff;border-radius:4px;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:floatMem 9s ease-in-out infinite}
 .mf svg,.mf img{width:100%;height:100%;object-fit:cover;display:block}
 .mf0{left:6%;top:14%;--r:-8deg}.mf1{left:64%;top:12%;--r:7deg;animation-delay:-2s}.mf2{left:36%;top:6%;--r:2deg;animation-delay:-4s;width:26%}.mf3{left:4%;top:44%;--r:6deg;animation-delay:-6s;width:24%}.mf4{left:72%;top:42%;--r:-5deg;animation-delay:-3s;width:22%}.mf5{left:40%;top:34%;--r:-3deg;animation-delay:-5s;width:20%}
-@keyframes floatMem{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-16px) rotate(calc(var(--r) * -1))}}
+@keyframes floatMem{0%,100%{transform:translate3d(0,0,0) rotate(var(--r))}50%{transform:translate3d(0,-12px,0) rotate(calc(var(--r) * .7))}}
 .sc-dreams .mf{opacity:.85}
 .sc-dreams .copy{margin-top:auto}
 .reveal-late{animation-delay:1.6s!important}
@@ -558,3 +558,66 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .mascot.gone .m-hit{pointer-events:none}
 .mascot.flashin::before{content:"";position:absolute;left:-35%;top:-25%;width:170%;height:150%;background:radial-gradient(circle,#fff 0,rgba(255,240,200,.8) 20%,rgba(200,180,255,.35) 40%,transparent 62%);animation:mFlash 1s ease-out forwards;pointer-events:none;z-index:2}
 .mascot.flashin .m-fig{animation:mPopIn .8s cubic-bezier(.3,1.7,.5,1) both,mJump .75s .8s cubic-bezier(.3,.7,.4,1) 2}
+
+/* ── one dream: swirl clouds, constellations, a film reel running ── */
+.art-cloud{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 0 14px rgba(190,240,255,.35))}
+.art-cloud.flip{transform:scaleX(-1)}
+.art-cloud.tone-lav{filter:hue-rotate(95deg) saturate(.8) drop-shadow(0 0 14px rgba(210,190,255,.4))}
+.art-cloud.tone-pearl{filter:saturate(.35) brightness(1.12) drop-shadow(0 0 14px rgba(220,230,255,.4))}
+.art-cloud.tone-gold{filter:sepia(.6) hue-rotate(-150deg) saturate(1.6) brightness(1.05) drop-shadow(0 0 14px rgba(255,214,140,.45))}
+.clouds-layer .cl img{width:100%}
+.clouds-layer .cl{opacity:.85}
+.seven b{color:#fff;text-shadow:0 0 18px rgba(120,220,230,.9),0 2px 0 #2e6f74;font-size:64px;padding:0 0 4% 0}
+.seven-cap{color:#bff3ee;bottom:-14px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.constel{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible;opacity:.75}
+.constel polyline{fill:none;stroke:rgba(220,215,255,.55);stroke-width:.18;vector-effect:non-scaling-stroke;stroke-width:1;stroke-dasharray:100;stroke-dashoffset:100;animation:cDraw 2.4s .3s ease-out forwards}
+.constel circle{fill:#fff;opacity:0;animation:cDot .5s var(--d) both,cTw 3s calc(var(--d) + 1s) ease-in-out infinite;filter:drop-shadow(0 0 1px #fff)}
+.scene.fast .constel polyline{animation-duration:.01s;animation-delay:0s}
+@keyframes cDraw{to{stroke-dashoffset:0}}
+@keyframes cDot{from{opacity:0;r:0}to{opacity:1}}
+@keyframes cTw{50%{opacity:.45}}
+.film-edge{position:absolute;inset:0;z-index:1;pointer-events:none}
+.film-edge i{position:absolute;top:-40px;bottom:-40px;width:10px;opacity:.13;
+  background:repeating-linear-gradient(to bottom,transparent 0 8px,#fff 8px 18px,transparent 18px 28px);border-radius:2px;
+  animation:reelRun 6s linear infinite}
+.film-edge i:first-child{left:5px}.film-edge i:last-child{right:5px}
+@keyframes reelRun{to{transform:translateY(28px)}}
+@media (prefers-reduced-motion:reduce){.film-edge i{animation:none}}
+.seven{left:0;right:0;margin:auto;transform:none}
+.constel{opacity:.9}
+
+/* ── bigger, balanced character on every screen ── */
+.mascot.at-hero{--w:clamp(210px,min(80vw,41vh),400px);left:calc(50% - var(--w) / 2);top:max(70px,calc(44% - var(--w) * .82))}
+.mascot.at-prize{--w:clamp(130px,min(44vw,23vh),210px)}
+.mascot.at-fly{--w:clamp(150px,min(52vw,26vh),240px)}
+.gate{width:clamp(170px,min(62vw,32vh),300px);left:0;right:0;margin:auto}
+.sc-welcome .copy{position:relative;z-index:7}
+@media (min-width:700px) and (min-height:700px){.scene{padding-left:34px;padding-right:34px}}
+/* ── the grand entrance out of the scanned card ── */
+.m-emerge{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.m-emerge>i{position:absolute;left:var(--cx);top:var(--cy);translate:-50% -50%;border-radius:50%;opacity:0}
+.em-glow{width:150vmax;height:150vmax;background:radial-gradient(circle,rgba(255,250,230,.95) 0,rgba(255,224,150,.55) 10%,rgba(150,120,255,.35) 28%,rgba(10,8,40,.85) 60%)}
+.em-rays{width:170vmax;height:170vmax;background:repeating-conic-gradient(from 0deg,rgba(255,236,180,.42) 0 4deg,transparent 4deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
+.em-ring{width:40px;height:40px;box-shadow:0 0 0 3px #fff,0 0 30px 8px rgba(255,220,140,.9)}
+.m-emerge.go .em-glow{animation:emGlow 2.6s ease-out forwards}
+.m-emerge.go .em-rays{animation:emRays 2.6s ease-out forwards,spin 10s linear infinite}
+.m-emerge.go .em-ring{animation:emRing 1.2s .15s ease-out forwards}
+.m-emerge.go .em-ring.r2{animation-delay:.55s}
+.m-emerge.out{opacity:0;transition:opacity .8s}
+@keyframes emGlow{0%{opacity:0;scale:.05}18%{opacity:1;scale:.35}100%{opacity:1;scale:1}}
+@keyframes emRays{0%{opacity:0}25%{opacity:1}100%{opacity:.8}}
+@keyframes emRing{0%{opacity:1;scale:1}100%{opacity:0;scale:22}}
+.mascot.at-emerge{position:fixed;--w:clamp(220px,min(82vw,44vh),420px);left:calc(50% - var(--w) / 2);top:calc(46% - var(--w) * .53);z-index:61;opacity:0}
+.mascot.at-emerge.rise{animation:mEmerge 1.5s cubic-bezier(.2,.9,.25,1.15) forwards}
+.mascot.at-emerge .m-fig{filter:drop-shadow(0 0 26px rgba(255,236,190,.9))}
+@keyframes mEmerge{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--s0)) rotate(-8deg);filter:brightness(4) blur(3px)}
+  20%{opacity:1}55%{transform:translate(0,-7%) scale(1.1) rotate(3deg);filter:brightness(1.6)}
+  78%{transform:translate(0,1%) scale(.97)}100%{opacity:1;transform:none;filter:none}}
+#scan.emerging .scan-photo{filter:brightness(1.8) blur(2px);transition:filter .8s}
+
+/* stop the shaking: every endlessly floating thing gets its own GPU layer, so the browser moves a finished
+   picture instead of redrawing (and re-snapping to pixels) every frame */
+.mf,.clouds-layer .cl,.gate,.reel-float,.route-orb,.pl,.pack,.mini-card,.holo,.clock-wrap,.tn-arrow,.nx-sil,.nx-orbit,.nx-glow,
+.m-fig,.ml,.film-edge i,.polaroid,.aw-front svg{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.constel circle{animation:cDot .5s var(--d) both}

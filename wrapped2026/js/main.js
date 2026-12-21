@@ -62,9 +62,11 @@ async function runScan(source, mode) {
   const rect = await an.found(r);
   setStep('found', 'เปิดม้วนฟิล์มได้เลย'); $('#stageText').textContent = 'เจอแล้ว!'; $('#scan').classList.add('locked');
   await ScanFX.wait(600); an.fadeOut();
-  // no card reveal: straight into the film, where Banno 2026 pops up to say hello
-  Sound.whoosh(); await sky.warpPulse(900);
-  an.stop();
+  // the card comes alive: Banno 2026 rises out of the photo, then the film opens with it at the gate
+  const clear = window.Mascot ? await Mascot.emerge(rect) : () => {};
+  sky.burst(innerWidth / 2, innerHeight * .46, { n: 120, colors: ['#ffe08a', '#fff', '#c9b8ff', '#9ff0ff'] });
+  await sky.warpPulse(900);
+  an.stop(); setTimeout(clear, 400);
   start(mode === 'gate' ? film : genericFilm(d));
 }
 // test mode (?test): unsure / failed scans are collected quietly (the flow keeps going);
@@ -230,6 +232,7 @@ async function go(i) {
   olds.forEach((o) => o.remove()); stage.querySelectorAll('.scene').forEach((o) => o.remove());
   const el = document.createElement('section');
   el.className = `scene sc-${s.id} ch-${s.ch}`; el.innerHTML = s.html(film); stage.appendChild(el);
+  if (window.Tx) { Tx.filmEdges(stage); if (s.id !== 'next' && s.id !== 'awardday') Tx.constellation(el, i); }
   idx = i; document.body.dataset.ch = s.ch;
   $('#chapter').textContent = CHAPTERS[s.ch];
   document.querySelectorAll('#bars b').forEach((b, k) => b.className = k < i ? 'done' : k === i ? 'now' : '');

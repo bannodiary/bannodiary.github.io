@@ -3,17 +3,15 @@
 //  stars():  a light shower of sparkles sweeping across, for scene changes inside a chapter.
 (function (g) {
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion/.test(location.search);
-  let cloudImgs; // cloud SVGs as images: drawn once, then only moved (cheap on phones)
-  const cloudSrc = () => cloudImgs || (cloudImgs = [1, 2, 3, 4].map((i) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Art.cloud('pearl', i).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))));
+  const TONES = ['mint', 'lav', 'pearl', 'mint'];
   // where each cloud flies to (vw/vh-ish units relative to the stage), and when it starts
   const PATHS = [[-75, -55, 0], [80, -45, 0.06], [-85, 35, 0.12], [78, 50, 0.04], [-20, 85, 0.18], [30, -85, 0.1], [-60, 0, 0.22], [65, 5, 0.16]];
 
   function clouds(stage) {
     if (reduce() || !g.Art) return;
-    const src = cloudSrc();
     const el = document.createElement('div');
     el.className = 'tx-clouds';
-    el.innerHTML = PATHS.map(([x, y, d], i) => `<img src="${src[i % 4]}" alt="" style="--x:${x}%;--y:${y}%;--d:${d}s">`).join('') +
+    el.innerHTML = PATHS.map(([x, y, d], i) => `<img src="assets/cloud.webp" class="art-cloud tone-${TONES[i % 4]}" alt="" style="--x:${x}%;--y:${y}%;--d:${d}s">`).join('') +
       Array.from({ length: 10 }, (_, i) => `<i class="tx-star" style="--x:${((i * 71) % 180) - 90}%;--y:${((i * 47) % 180) - 90}%;--d:${(i * 0.05).toFixed(2)}s">${Art.sparkle(i % 3 ? '#fff' : '#ffe08a')}</i>`).join('');
     stage.appendChild(el);
     setTimeout(() => el.remove(), 1700);
@@ -29,5 +27,32 @@
     setTimeout(() => el.remove(), 1100);
   }
 
-  g.Tx = { clouds, stars };
+  // A small constellation drawing itself into the sky of a scene (behind the content).
+  const SHAPES = [
+    [[0, .7], [.18, .45], [.38, .5], [.55, .3], [.78, .38], [1, .1], [.86, .62]],
+    [[0, .2], [.22, .55], [.5, .35], [.78, .6], [1, .25]],
+    [[.1, .9], [.3, .55], [.5, .2], [.7, .55], [.9, .9], [.3, .55], [.7, .55]],
+    [[0, .5], [.25, .3], [.45, .5], [.7, .2], [1, .4], [.7, .2], [.6, 0]],
+    [[.2, 0], [.1, .45], [.5, .65], [.9, .45], [.8, 0], [.5, .65], [.5, 1]],
+  ];
+  function constellation(scene, n = 0) {
+    if (!scene) return;
+    const pts = SHAPES[n % SHAPES.length], right = n % 2, w = 34 + (n * 7) % 14, h = 14 + (n * 5) % 8;
+    const x0 = right ? 96 - w : 4, y0 = 9 + (n * 13) % 10;
+    const P = pts.map(([x, y]) => [x0 + x * w, y0 + y * h]);
+    const len = P.reduce((t, p, i) => i ? t + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0, 0);
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.setAttribute('viewBox', '0 0 100 100'); el.setAttribute('preserveAspectRatio', 'none'); el.setAttribute('class', 'constel');
+    el.innerHTML = `<polyline points="${P.map((p) => p.join(',')).join(' ')}" pathLength="100" style="--len:${len.toFixed(1)}"/>` +
+      P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r=".55" style="--d:${(0.25 + i * 0.16).toFixed(2)}s"/>`).join('');
+    scene.prepend(el);
+  }
+  // Sprocket edges down both sides: the whole film runs like a reel through a projector.
+  function filmEdges(stage) {
+    if (stage.querySelector('.film-edge')) return;
+    const el = document.createElement('div'); el.className = 'film-edge'; el.innerHTML = '<i></i><i></i>';
+    stage.prepend(el);
+  }
+
+  g.Tx = { clouds, stars, constellation, filmEdges };
 })(window);

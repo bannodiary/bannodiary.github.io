@@ -60,7 +60,9 @@
 
   // Opening, once the card is scanned (or the film is opened): the character pops up big, in a flash of light.
   function intro(stage) {
+    const fromCard = el && el.classList.contains('at-emerge');
     mount(stage); talk(''); clearTimeout(reactT); clearTimeout(flying); flying = null;
+    if (fromCard) { el.style.cssText = 'transition:none'; el.className = 'mascot at-hero no-tap'; setMood('wave'); return; }
     place('hero', 'flashin'); setMood('cheer');
     g.Sound && Sound.sparkle && Sound.sparkle();
     setTimeout(() => { if (!el.classList.contains('at-hero')) return; el.classList.remove('flashin'); setMood('wave'); }, 1500);
@@ -106,5 +108,26 @@
   // Leaves where it stands: a quick sparkle and fade, never a fall off screen.
   function hide() { if (!el || flying || !shown()) return; talk(''); el.classList.add('gone'); }
 
-  g.Mascot = { mount, intro, enterDoor, fly, prize, pose, react, talk, hide, shown };
+  // After a scan: light bursts out of the card in the photo and the character rises out of it, big.
+  // Returns a function that clears the light once the film has taken over.
+  async function emerge(rect) {
+    const ov = document.createElement('div'); ov.className = 'm-emerge';
+    ov.innerHTML = '<i class="em-glow"></i><i class="em-rays"></i><i class="em-ring"></i><i class="em-ring r2"></i>';
+    document.body.appendChild(ov);
+    const cx = rect ? rect.cx : innerWidth / 2, cy = rect ? rect.cy : innerHeight / 2;
+    ov.style.setProperty('--cx', cx + 'px'); ov.style.setProperty('--cy', cy + 'px');
+    mount(ov); talk(''); clearTimeout(flying); flying = null; clearTimeout(reactT);
+    el.style.cssText = 'transition:none'; el.className = 'mascot at-emerge no-tap'; setMood('cheer');
+    const w = el.getBoundingClientRect().width || 300;
+    el.style.setProperty('--dx', (cx - innerWidth / 2) + 'px'); el.style.setProperty('--dy', (cy - innerHeight * 0.46) + 'px');
+    el.style.setProperty('--s0', Math.max(0.12, Math.min(0.6, (rect ? rect.w : 120) / w)).toFixed(3));
+    void el.offsetWidth; ov.classList.add('go'); el.classList.add('rise');
+    g.Sound && Sound.whoosh && Sound.whoosh();
+    await wait(reduce() ? 200 : 900); g.Sound && Sound.chime && Sound.chime();
+    setMood('wave');
+    await wait(reduce() ? 100 : 1500);
+    return () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 900); };
+  }
+
+  g.Mascot = { emerge, mount, intro, enterDoor, fly, prize, pose, react, talk, hide, shown };
 })(window);

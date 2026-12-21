@@ -8,15 +8,7 @@
   // Soft layered cloud. tone: 'mint' | 'lav' | 'pearl' | 'gold'
   const TONES = { mint: ['#e9fbf7', '#bfe8e0', '#8fcfc7'], lav: ['#f4f0ff', '#cfc4f5', '#9c8fd8'], pearl: ['#ffffff', '#e6ecff', '#b9c4ee'], gold: ['#fff6dc', '#f6dc96', '#d9ae4f'] };
   function cloud(tone = 'pearl', seed = 1) {
-    const [a, b, c] = TONES[tone] || TONES.pearl, id = uid('cl');
-    const puffs = [[60, 70, 42], [110, 52, 52], [170, 62, 46], [215, 78, 34], [25, 86, 26]];
-    const r = (i) => ((Math.sin(seed * 9.1 + i * 4.3) + 1) / 2);
-    const p = puffs.map(([x, y, s], i) => `<circle cx="${x + r(i) * 10}" cy="${y + r(i + 3) * 8}" r="${s * (0.9 + r(i + 7) * 0.2)}"/>`).join('');
-    return `<svg viewBox="0 0 250 130" class="art-cloud"><defs>
-      <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
-      <filter id="${id}f"><feGaussianBlur stdDeviation="1.2"/></filter></defs>
-      <g fill="url(#${id})" filter="url(#${id}f)">${p}<rect x="20" y="78" width="210" height="40" rx="20"/></g>
-      <g fill="#fff" opacity=".55">${puffs.slice(0, 3).map(([x, y, s]) => `<ellipse cx="${x - s * 0.25}" cy="${y - s * 0.45}" rx="${s * 0.45}" ry="${s * 0.22}"/>`).join('')}</g></svg>`;
+    return `<img class="art-cloud tone-${TONES[tone] ? tone : 'pearl'}${seed % 2 ? '' : ' flip'}" src="assets/cloud.webp" alt="" draggable="false">`;
   }
 
   // Fantasy arched gateway with glowing glass
