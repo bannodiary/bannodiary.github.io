@@ -2,3 +2,5 @@
 # Banno Wrapped: private CSVs never go public
 wrapped2026/private/
 __pycache__/
+
+tiph/
