@@ -387,9 +387,13 @@ html{touch-action:none}body{-webkit-user-select:none;user-select:none;-webkit-ta
 .lite .aur{filter:none;animation:none}
 .lite .star,.lite .win,.lite .shim,.lite .steam,.lite .drift,.lite .halo,.lite .goldtx,.lite .aura{animation:none!important}
 .lite .rv{will-change:auto!important}.lite .slide.first .rv{animation-duration:.6s;animation-delay:min(var(--d,0)*35ms + 80ms,500ms)}
+.calm .gl,.calm .eco .run,.calm .eco .amb,.calm .kcol::after,.calm .tl1 .ax::after,.calm .co-r,.calm .lv .pl{display:none}
+.calm .slide *,.calm .slide *::before,.calm .slide *::after{animation:none!important;transition:none!important;will-change:auto!important}
+.calm .slide.active{animation:sceneIn .4s ease-out}
+.calm .ec.now .nd{box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 24%,transparent),0 0 60px -2px color-mix(in srgb,var(--c) 75%,transparent)}
+.calm .ec.now .nm,.calm .ec.now .cp{color:var(--t1)}.calm .ec.now .co3::before{opacity:1}
 @media (orientation:landscape){.lite #ctl{right:calc(16px*var(--u,1));bottom:calc(16px*var(--u,1));transform-origin:100% 100%;transform:scale(var(--u,1))}
 .lite #toast,.lite #toast.show{transform-origin:50% 100%;transform:translateX(-50%) scale(var(--u,1))}}
-.still .slide *,.still .slide *::before,.still .slide *::after,.still .gl::after{animation:none!important}
 .ed{position:fixed;inset:0;z-index:30;display:none;grid-template-columns:250px minmax(0,1fr);background:#040a15;font-family:var(--sans);color:var(--ink);font-size:17px}
 .ed button,.ed textarea,.ed select{font-size-adjust:.45!important}
 .ed.open{display:grid}
@@ -1321,6 +1325,8 @@ function countUp(root, quick){ // quick: after a page change the entrance is sho
   });
 }
 function startCycles(root, first=1600){
+  const steps = CALM ? [...root.querySelectorAll(".ec")] : [];
+  if(steps.length){ let n = -1; const f = () => { steps[n]?.classList.remove("now"); n = (n+1) % steps.length; steps[n].classList.add("now"); }; f(); timers.push(setInterval(f, 2200)); }
   root.querySelectorAll("[data-cycle]").forEach(box=>{
     let items = [...box.querySelectorAll(".cy")].filter(it => it.closest("[data-cycle]") === box); if(!items.length) return;
     if(box.dataset.reverse) items = items.reverse();
@@ -1345,8 +1351,8 @@ function clock(){
 }
 const upright = matchMedia("(orientation:portrait) and (pointer:coarse)"), turned = () => WEB && upright.matches;
 const LITE = WEB && matchMedia("(pointer:coarse)").matches; let U = 1, viewW = 0;
-if(LITE){ const h = document.documentElement.classList; h.add("lite");
-  try{ if(Date.now() - (+localStorage.opening||0) < 60000) h.add("still"); localStorage.opening = Date.now(); addEventListener("pagehide", ()=>localStorage.removeItem("opening")); }catch{} }
+const UA = navigator.userAgent, CALM = LITE && (/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/.test(UA) || (/iPhone|iPad|iPod/.test(UA) && !/Safari\//.test(UA)));
+if(LITE) document.documentElement.classList.add("lite"); if(CALM) document.documentElement.classList.add("calm");
 let viewT = null, viewDW = 0, viewOff = false;
 const setView = t => { document.querySelector('meta[name="viewport"]').content = t + ", viewport-fit=cover"; };
 const plainView = () => { viewW = 0; U = 1; document.documentElement.style.setProperty("--u", 1); setView("width=device-width, initial-scale=1, minimum-scale=1"); };
@@ -1540,7 +1546,7 @@ if(!WEB) addEventListener("pagehide", ()=>{ fetch("api/bye",{method:"POST",heade
   $("load").classList.add("off"); setTimeout(()=>$("load").remove(), 600);
   enter(all[0]); chrome();
   requestAnimationFrame(tick);
-  if(LITE){ wake(8000); setTimeout(()=>{ try{ localStorage.removeItem("opening"); }catch{} }, 6000); }
+  if(LITE) wake(8000);
   setInterval(checkVersion, WEB ? 300000 : 5000);
 })();
 (function(){ const box=document.getElementById("bubs"); let h="", R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
