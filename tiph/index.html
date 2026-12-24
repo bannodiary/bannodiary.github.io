@@ -381,8 +381,15 @@ html{touch-action:none}body{-webkit-user-select:none;user-select:none;-webkit-ta
 @media (orientation:portrait) and (pointer:coarse){ /* web, phone held upright: everything outside the wall turns with it */
 .web #load{inset:auto;left:100%;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
 .web #load img{width:24vh;height:13vh;top:calc(50% - 5vh)}.web #load b{width:15vh;top:calc(50% + 3vh)}
-.web #ctl{right:auto;left:16px;bottom:16px;transform-origin:0 100%;transform:rotate(90deg) translateX(-100%)}
-.web #toast{left:20px;bottom:50%;max-width:calc(100vh - 40px);transform-origin:0 100%;transform:rotate(90deg) translateX(-50%)}}
+.web #ctl{right:auto;left:calc(16px*var(--u,1));bottom:calc(16px*var(--u,1));transform-origin:0 100%;transform:rotate(90deg) translateX(calc(-100%*var(--u,1))) scale(var(--u,1))}
+.web #toast{left:calc(20px*var(--u,1));bottom:50%;max-width:calc(100vh/var(--u,1) - 40px);transform-origin:0 100%;transform:rotate(90deg) translateX(calc(-50%*var(--u,1))) scale(var(--u,1))}}
+.lite .slide:not(.active),.lite .fx,.lite #veil,.lite #wipe{display:none}
+.lite .aur{filter:none;animation:none}
+.lite .star,.lite .win,.lite .shim,.lite .steam,.lite .drift,.lite .halo,.lite .goldtx,.lite .aura{animation:none!important}
+.lite .rv{will-change:auto!important}.lite .slide.first .rv{animation-duration:.6s;animation-delay:min(var(--d,0)*35ms + 80ms,500ms)}
+@media (orientation:landscape){.lite #ctl{right:calc(16px*var(--u,1));bottom:calc(16px*var(--u,1));transform-origin:100% 100%;transform:scale(var(--u,1))}
+.lite #toast,.lite #toast.show{transform-origin:50% 100%;transform:translateX(-50%) scale(var(--u,1))}}
+.still .slide *,.still .slide *::before,.still .slide *::after,.still .gl::after{animation:none!important}
 .ed{position:fixed;inset:0;z-index:30;display:none;grid-template-columns:250px minmax(0,1fr);background:#040a15;font-family:var(--sans);color:var(--ink);font-size:17px}
 .ed button,.ed textarea,.ed select{font-size-adjust:.45!important}
 .ed.open{display:grid}
@@ -1232,7 +1239,7 @@ function build(){
   SLIDES = list;
   $("slides").innerHTML = SLIDES.map(s => { D = 0; return `<section class="slide" data-no="${esc(s.No)}">${RENDER[s.No](s)}</section>`; }).join("");
   $("segs").innerHTML = SLIDES.map(s=>`<div class="seg mono"><span>${esc(s.No)}</span><div class="bar"><i></i></div></div>`).join("");
-  setTimeout(warmUp, 700);
+  if(!LITE) setTimeout(warmUp, 700);
 }
 const dur = i => Math.max(5, num(SLIDES[i]?.Seconds) || 40) * 1000;
 function chrome(){
@@ -1255,6 +1262,8 @@ async function go(next){
   next = (next + SLIDES.length) % SLIDES.length;
   stopCycles();
   if(pendingReload){ pendingReload = false; const no = SLIDES[next]?.No; await loadData(); build(); const j = SLIDES.findIndex(s=>s.No===no); next = j<0?0:j; $("slides").children[idx]?.classList.add("active"); }
+  if(LITE){ const all = [...$("slides").children]; all.forEach(e=>e.classList.remove("active","first")); idx = next; elapsed = 0; enter(all[next]); chrome();
+    await wait(400); busy = false; if(queued){ const n = queued; queued = 0; go(idx+n); } return; }
   const els = $("slides").children, nx = els[next], old = els[idx] === nx ? null : els[idx], w = $("wipe");
   [...els].forEach(e => { if(e !== old) e.classList.remove("active"); e.classList.remove("first","prev","entering","staged","warm"); });
   if(old) old.classList.add("prev");
@@ -1335,7 +1344,30 @@ function clock(){
   $("date").textContent = n.toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).replace(/,/g,"");
 }
 const upright = matchMedia("(orientation:portrait) and (pointer:coarse)"), turned = () => WEB && upright.matches;
+const LITE = WEB && matchMedia("(pointer:coarse)").matches; let U = 1, viewW = 0;
+if(LITE){ const h = document.documentElement.classList; h.add("lite");
+  try{ if(Date.now() - (+localStorage.opening||0) < 60000) h.add("still"); localStorage.opening = Date.now(); addEventListener("pagehide", ()=>localStorage.removeItem("opening")); }catch{} }
+let viewT = null, viewDW = 0, viewOff = false;
+const setView = t => { document.querySelector('meta[name="viewport"]').content = t + ", viewport-fit=cover"; };
+const plainView = () => { viewW = 0; U = 1; document.documentElement.style.setProperty("--u", 1); setView("width=device-width, initial-scale=1, minimum-scale=1"); };
+function fitView(){
+  if(viewOff) return;
+  const t = turned();
+  if(viewT !== t){ // first time or the phone was turned: measure at the phone's own width, then set the wall's width
+    const first = viewT === null; viewT = t;
+    if(!first){ plainView(); viewDW = 0; setTimeout(()=>{ viewDW = innerWidth; fit(); }, 300); return; }
+    viewDW = innerWidth; }
+  if(!viewDW) return;
+  const r = innerWidth/innerHeight, w = Math.ceil(t ? Math.max(1080, 1920*r) : Math.max(1920, 1080*r));
+  if(Math.abs(w-viewW) <= 8) return;
+  viewW = w; U = w/viewDW; document.documentElement.style.setProperty("--u", U.toFixed(3));
+  const k = (viewDW/w).toFixed(4); setView(`width=${w}, initial-scale=${k}, minimum-scale=${k}, maximum-scale=${k}`);
+  setTimeout(fit, 60);
+  setTimeout(()=>{ if(viewW !== w) return; const seen = visualViewport ? visualViewport.width : innerWidth; // a browser that does not follow gets the plain way back
+    if(Math.abs(seen-w) > w*.05){ viewOff = true; plainView(); setTimeout(fit, 100); } fit(); }, 500);
+}
 function fit(){
+  if(LITE) fitView();
   const st = $("stage");
   if(turned()){ const k = Math.min(innerHeight/1920, innerWidth/1080);
     st.style.transform = `rotate(90deg) scale(${k})`; st.style.left = (innerWidth + 1080*k)/2 + "px"; st.style.top = (innerHeight - 1920*k)/2 + "px"; return; }
@@ -1442,7 +1474,7 @@ const isFull = () => !!document.fullscreenElement || (!WEB && innerHeight >= scr
 async function toggleFull(){
   if(document.fullscreenElement) return document.exitFullscreen();
   const r = WEB ? null : await fetch("api/window",{method:"POST",headers:{"X-TIPH":"1"}}).catch(()=>null);
-  if(!r?.ok && document.fullscreenEnabled) document.documentElement.requestFullscreen().then(()=>{ if(WEB && matchMedia("(pointer:coarse)").matches) return screen.orientation?.lock?.("landscape"); }).catch(()=>{});
+  if(!r?.ok && document.fullscreenEnabled) document.documentElement.requestFullscreen().then(()=>{ if(LITE) return screen.orientation?.lock?.("landscape"); }).catch(()=>{});
 }
 function act(a){
   if(a==="next") step(1);
@@ -1477,8 +1509,8 @@ addEventListener("pointerdown", e=>{ if(e.pointerType==="mouse") return; tch = e
 addEventListener("pointercancel", ()=>{ tch = null; });
 addEventListener("pointerup", e=>{ if(e.pointerType==="mouse") return; const s = tch; tch = null; if(!WEB || !s) setTimeout(()=>wake(WEB ? 8000 : 4000), 60); if(!s) return;
   const t = turned(), dx = t ? e.clientY-s.y : e.clientX-s.x, dy = t ? s.x-e.clientX : e.clientY-s.y;
-  if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) act(dx<0?"next":"prev");
-  else if(Math.hypot(dx,dy)<14 && Date.now()-s.t<500){
+  if(Math.abs(dx)>40*U && Math.abs(dx)>Math.abs(dy)) act(dx<0?"next":"prev");
+  else if(Math.hypot(dx,dy)<14*U && Date.now()-s.t<500){
     if(!WEB) return act(e.clientX<innerWidth/2?"prev":"next");
     if(document.body.classList.contains("idle")) setTimeout(()=>wake(8000), 60); else{ clearTimeout(idleT); document.body.classList.add("idle"); } } });
 const fullIcon = () => { const b = document.querySelector('#ctl [data-act="full"]'), on = isFull(); if(!b) return; b.innerHTML = ui(on?"shrink":"full"); b.title = b.ariaLabel = on?"ออกจากโหมดเต็มจอ (Esc)":"เต็มจอ (F)"; };
@@ -1497,9 +1529,9 @@ if(!WEB) addEventListener("pagehide", ()=>{ fetch("api/bye",{method:"POST",heade
   await cap(Promise.all([...document.fonts].map(f=>f.load())), 4000); at(.65);
   await cap(Promise.all([...document.images].map(im=>im.decode().catch(()=>{}))), 4000); at(.75);
   const all = [...$("slides").children];
-  for(const [i,e] of all.entries()){ e.classList.add("warm"); await frame(); at(.75 + .1*(i+1)/all.length); }
+  if(!LITE) for(const [i,e] of all.entries()){ e.classList.add("warm"); await frame(); at(.75 + .1*(i+1)/all.length); }
   let known = false; try{ known = localStorage.rehearsed === "1"; }catch{}
-  if(!known){ const pace = WIPE; WIPE = 300; rehearsing = true;
+  if(!known && !LITE){ const pace = WIPE; WIPE = 300; rehearsing = true;
   try{ for(const [i,n] of [1,2,0].entries()){ await cap(go(n), 4000); at(.85 + .05*(i+1)); } }catch{}
   WIPE = pace; rehearsing = false; try{ localStorage.rehearsed = "1"; }catch{} }
   at(1); stopCycles(); idx = 0; elapsed = 0;
@@ -1508,7 +1540,7 @@ if(!WEB) addEventListener("pagehide", ()=>{ fetch("api/bye",{method:"POST",heade
   $("load").classList.add("off"); setTimeout(()=>$("load").remove(), 600);
   enter(all[0]); chrome();
   requestAnimationFrame(tick);
-  if(WEB && matchMedia("(pointer:coarse)").matches) wake(8000);
+  if(LITE){ wake(8000); setTimeout(()=>{ try{ localStorage.removeItem("opening"); }catch{} }, 6000); }
   setInterval(checkVersion, WEB ? 300000 : 5000);
 })();
 (function(){ const box=document.getElementById("bubs"); let h="", R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
