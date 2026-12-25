@@ -24,7 +24,9 @@
     }
     resize() {
       const d = Math.min(1.5, devicePixelRatio || 1); // a full-screen canvas at 2x/3x is the costliest thing on a phone
-      this.w = this.c.clientWidth; this.h = this.c.clientHeight;
+      const w = this.c.clientWidth, h = this.c.clientHeight;
+      if (!w || !h || (w === this.w && Math.abs(h - this.h) < 130)) return; // a phone's address bar sliding: redrawing would flash
+      this.w = w; this.h = h;
       this.c.width = this.w * d; this.c.height = this.h * d; this.x.setTransform(d, 0, 0, d, 0, 0);
     }
     theme(name) { const th = THEMES[name] || THEMES.gateway; if (th === this.to) return; this.from = this.cur || this.to; this.to = th; this.t = 0; }
@@ -48,7 +50,9 @@
       this.cur = this.t >= 1 ? B : this.cur; return p;
     }
     frame(now) {
-      const dt = Math.min(50, now - this.last); this.last = now;
+      requestAnimationFrame((t) => this.frame(t));
+      if (now - this.last < 11) return; // 120/144 Hz screens: every other frame is enough here
+      const dt = Math.max(0, Math.min(50, now - this.last)), f = dt / 16.7; this.last = now; // f: same speed on every screen
       if (this.t < 1) this.t += dt / 1400;
       this.warp += (this.warpTarget - this.warp) * Math.min(1, dt / 160);
       const { x, w, h } = this, p = this.pal();
@@ -80,13 +84,12 @@
       }
       // particles
       for (const q of this.parts) {
-        q.x += q.vx; q.y += q.vy; q.vy += 0.08; q.vx *= 0.98; q.life -= dt / 1300;
+        q.x += q.vx * f; q.y += q.vy * f; q.vy += 0.08 * f; q.vx *= Math.pow(0.98, f); q.life -= dt / 1300;
         x.globalAlpha = Math.max(0, q.life); x.fillStyle = q.c;
         if (q.star) { x.save(); x.translate(q.x, q.y); x.rotate(q.life * 4); const s = q.s * 1.6; x.beginPath(); x.moveTo(0, -s); x.lineTo(s * .25, -s * .25); x.lineTo(s, 0); x.lineTo(s * .25, s * .25); x.lineTo(0, s); x.lineTo(-s * .25, s * .25); x.lineTo(-s, 0); x.lineTo(-s * .25, -s * .25); x.fill(); x.restore(); }
         else { x.beginPath(); x.arc(q.x, q.y, q.s / 2, 0, 6.28); x.fill(); }
       }
       x.globalAlpha = 1; this.parts = this.parts.filter(q => q.life > 0);
-      requestAnimationFrame((t) => this.frame(t));
     }
   }
   g.Sky = Sky;

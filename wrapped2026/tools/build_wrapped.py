@@ -230,14 +230,14 @@ def build(src, out, prefix):
         # the sealed part: 4 bytes length + JSON + the sheet of Dump cells
         cj = Path(src) / 'dump' / f'{pid}.json'
         sheet = b''
-        if cj.exists(): priv['cells'] = json.loads(cj.read_text(encoding='utf-8')); sheet = cj.with_suffix('.webp').read_bytes()
+        if cj.exists(): priv['cells'] = json.loads(cj.read_text(encoding='utf-8')); sheet = cj.with_suffix('.webp').read_bytes(); priv['facts'] = priv['cells'].pop('facts', None)
         priv = prune(priv)
         if priv:
             key = keys.setdefault(token, secrets.token_urlsafe(32))
             meta = json.dumps(priv, ensure_ascii=False).encode('utf-8')
             (tmp / token).write_bytes(len(meta).to_bytes(4, 'big') + meta + sheet)
             seals.append({'in': str(tmp / token), 'out': str(out / f'{prefix}{token}.bin'), 'key': key})
-            f['sealed'] = 1
+            f['sealed'] = 2 if sheet else 1  # 2 = there are pictures
         links.append([f['nickname'], pid, f.get('story_type'), len((priv.get('cells') or {}).get('cells', [])),
                       f'https://bannodiary.github.io/wrapped2026/?c={prefix}{token}' + (f'#k={keys[token]}' if priv else '')])
         f = prune(f)
@@ -254,6 +254,7 @@ def build(src, out, prefix):
     for name, head, data in (('keys.csv', ['access_token', 'key'], keys.items()), ('links.csv', ['nickname', 'person_id', 'story_type', 'dump_photos', 'link'], links)):
         with (Path(src) / name).open('w', encoding='utf-8-sig', newline='') as fh:
             w = csv.writer(fh); w.writerow(head); w.writerows(data)
+    opener(Path(src) / 'links.html', links)
     print(f'{len(seals)} sealed part(s); personal links with their keys: {Path(src) / "links.csv"}')
     # name lookup: films/n/<hash>.json, so a friend can type a nickname without the site exposing a list of everyone
     nd = out / 'n'
@@ -273,6 +274,22 @@ def prune(o):
     if isinstance(o, dict): return {k: prune(v) for k, v in o.items() if v not in (None, '', [], {})}
     if isinstance(o, list): return [prune(v) for v in o]
     return o
+
+
+def opener(p, links):
+    """private/links.html: every friend's personal link to open or copy. For Banno only, it holds all the keys."""
+    esc = lambda s: str(s).replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')
+    li = ''.join(f'<li data-n="{esc(n).lower()} {esc(i).lower()}"><b>{esc(n)}</b><span>{str(k) + " รูป" if k else "ไม่มีรูป"}</span>'
+                 f'<a href="{esc(u)}" target="_blank" rel="noopener">เปิดดู</a><button data-u="{esc(u)}">คัดลอกลิงก์</button></li>'
+                 for n, i, _, k, u in sorted(links, key=lambda r: -r[3]))
+    p.write_text(f"""<!DOCTYPE html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ลิงก์ส่วนตัว Wrapped 2026</title>
+<style>body{{font:16px/1.5 "IBM Plex Sans Thai","Leelawadee UI",sans-serif;max-width:680px;margin:0 auto;padding:24px 16px;background:#14103c;color:#fff}}
+input{{width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;border-radius:12px;border:1px solid #6a5fb0;background:#201a55;color:#fff}}
+ul{{list-style:none;padding:0}}li{{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #2f2870}}li[hidden]{{display:none}}b{{flex:1;font-weight:600}}span{{color:#c9c0f0;font-size:14px}}
+a,button{{font:inherit;font-size:14px;padding:7px 14px;border-radius:99px;border:1px solid #ffd873;color:#ffe08a;background:none;text-decoration:none;cursor:pointer;white-space:nowrap}}button{{background:#ffd873;color:#231a4e}}</style>
+<h1>ลิงก์ส่วนตัวของทุกคน</h1><p>หน้านี้มีกุญแจเปิดรูปของทุกคน เก็บไว้ดูเองเท่านั้น ส่งให้เพื่อนเฉพาะลิงก์ของเขา</p><input id="q" placeholder="ค้นหาชื่อ" autofocus><ul>{li}</ul>
+<script>q.oninput=()=>document.querySelectorAll('li').forEach(l=>l.hidden=!l.dataset.n.includes(q.value.trim().toLowerCase()));
+onclick=e=>{{const b=e.target.closest('button');if(!b)return;const t=document.createElement('textarea');t.value=b.dataset.u;document.body.append(t);t.select();document.execCommand('copy');t.remove();b.textContent='คัดลอกแล้ว';setTimeout(()=>b.textContent='คัดลอกลิงก์',1500)}}</script></html>""", encoding='utf-8')
 
 
 NAME_SALT = 'bw26:'

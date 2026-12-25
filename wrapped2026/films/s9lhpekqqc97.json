@@ -22,12 +22,12 @@
   "slots": 8,
   "airtime": 2.4,
   "rank": 10,
-  "total_people": 71
+  "total_people": 82
  },
  "prev": {
   "slots": 1,
   "airtime": 0.28,
-  "rank": 44
+  "rank": 45
  },
  "achievements": [
   {
@@ -49,5 +49,5 @@
    2026
   ]
  },
- "sealed": 1
+ "sealed": 2
 }

@@ -20,7 +20,7 @@
   "slots": 10,
   "airtime": 3.0,
   "rank": 6,
-  "total_people": 71
+  "total_people": 82
  },
  "prev": {
   "slots": 22,
@@ -48,5 +48,5 @@
    2026
   ]
  },
- "sealed": 1
+ "sealed": 2
 }

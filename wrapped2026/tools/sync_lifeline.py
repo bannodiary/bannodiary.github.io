@@ -115,8 +115,39 @@ class Dumps:
             ok = [o for o in rest if o['s'] >= WEAK] or (rest if len(out) < fill else [])
             if not ok: break
             b = max(ok, key=lambda o: o['s'] * .82 ** used[o['ym']]); take(b); rest.remove(b)
-        out.sort(key=lambda o: (o['ym'], o['r']['file'], o['i']))
-        return out, len(L)
+        # this year's cells beyond the Dump page: the opening, airtime, finale and share picture use this year first
+        now = sorted((o for o in L if o['ym'].startswith(str(YEAR)) and o not in out), key=lambda o: -o['s'])
+        n = sum(o['ym'].startswith(str(YEAR)) for o in out)
+        more = [o for i, o in enumerate(now) if (o['s'] >= WEAK and n + i < 14) or n + i < 3]
+        for part in (out, more): part.sort(key=lambda o: (o['ym'], o['r']['file'], o['i']))
+        for o in more: o['more'] = 1
+        return out + more, len(L)
+
+    def facts(s, p, picked, avoid, names):
+        """Small true stories from every Dump: who shares their frames, the busiest month, a streak, and so on.
+        Only what is there is told. names = {id: nickname} of friends who may be named (their own film is published)."""
+        L = [(r, i, who) for r in s.rows for i, who in s.cells[r['id']].items() if p['id'] in who and not avoid & set(who)]
+        f, months = {}, Counter(r['month'] for r, _, _ in L)
+        co = Counter(q for _, _, who in L for q in who if q in names and q != p['id'])
+        top = [(q, n) for q, n in co.most_common(3) if n > 1]
+        if top:
+            q = top[0][0]
+            r, i, _ = max((c for c in L if q in c[2]), key=lambda c: min(s.score(c[0], c[1], p['id'])[0], s.score(c[0], c[1], q)[0]) - .03 * len(c[2]))
+            o = next((o for o in picked if o['r'] is r and o['i'] == i), None)
+            if not o: o = {'r': r, 'i': i, 'ym': r['month'], 'at': s.score(r, i, p['id'])[1], 'more': 1}; picked.append(o)
+            f['partner'] = {'photo': picked.index(o), 'who': [{'name': names[k], 'n': n} for k, n in top]}
+        duo = sum(set(who) == {p['id'], 'me'} for _, _, who in L)
+        if duo: f['duo'] = duo
+        if len(months) > 1: f['first'] = min(months); f['months'] = len(months)
+        (m, n), *rest = months.most_common(2) or [('', 0)]
+        if n > 2 and (not rest or rest[0][1] < n): f['peak'] = [m, n]
+        run = best = 0; last = None
+        for k in sorted(int(m[:4]) * 12 + int(m[5:]) for m in months):
+            run = run + 1 if k - 1 == last else 1; last = k; best = max(best, run)
+        if best > 2: f['streak'] = best
+        crew = max((len(who) for _, _, who in L), default=0)
+        if crew > 4: f['crew'] = crew
+        return f
 
     def cut(s, r, i):
         if r['file'] not in s.story:
@@ -209,16 +240,19 @@ def main(base):
     out = PRIV / 'dump'; shutil.rmtree(out, ignore_errors=True); out.mkdir()
     avoid = {p['id'] for p in people if p['apart_reason'] == 'conflict'}
     hist = Counter()
+    names = {p['id']: p['name'] for p in people if on(p['wrapped_publish']) and not p['died'] and p['id'] not in avoid}
     for p in people:
         if not on(p['wrapped_publish']): continue
         L, seen = D.pick(p, avoid - {p['id']})
-        hist[f'{len(L)} cells' if len(L) in (24, 48) else '0' if not L else '1-5' if len(L) < 6 else '6-23'] += 1
+        facts = D.facts(p, L, avoid - {p['id']}, names) if L else {}
+        n = sum('more' not in o for o in L)
+        hist[f'{n} cells' if n in (24, 48) else '0' if not L else '1-5' if n < 6 else '6-23'] += 1
         if not L: continue
         W, H, C = 216, 256, 6
         sheet = Image.new('RGB', (W * C, H * -(-len(L) // C)))
         for k, o in enumerate(L): sheet.paste(D.cut(o['r'], o['i']).resize((W, H), Image.LANCZOS), (k % C * W, k // C * H))
         sheet.save(out / f"{p['id']}.webp", quality=80, method=4)
-        info = {'cols': C, 'w': W, 'h': H, 'seen': seen, 'cells': [[o['ym'], *(o['at'] or (.5, .4))] for o in L]}
+        info = {'cols': C, 'w': W, 'h': H, 'seen': seen, 'facts': facts, 'cells': [[o['ym'], *(o['at'] or (.5, .4)), o.get('more', 0)] for o in L]}
         (out / f"{p['id']}.json").write_text(json.dumps(info), encoding='utf-8')
     print(f'{len(P)} people, {len(year_rows(YEAR))} Dumps in {YEAR}; own Dump cells per film: {dict(hist)}')
 

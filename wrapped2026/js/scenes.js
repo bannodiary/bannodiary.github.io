@@ -77,8 +77,20 @@
   const EN_MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const thMon = (d) => { const m = Number(String(d).split('-')[1]); return m ? 'ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ')[m - 1] : '2026'; };
   const thDay = (d) => `${Number(String(d).split('-')[2]) || ''} ${thMon(d)}`.trim();
-  const hasWorlds = (f) => (f.universe_names || []).length >= 2 || (f.costars || []).length > 0;
+  const filmPics = (f) => [...(f.pics || f.highlights || []), ...(f.memories?.photos || [])].filter((p) => p && p.src);
+  const hasWorlds = (f) => (f.universe_names || []).length >= 2 || (!f.facts?.partner && (f.costars || []).length > 0);
+  const ymTh = (ym) => `${thMon(ym)} ${ym.slice(0, 4)}`;
+  // small true stories from the Dumps, only the ones this person has
+  const factList = (f) => { const F = f.facts || {}; return [
+    F.duo && [`${F.duo} เฟรม`, 'ที่มีแค่เราสองคน'],
+    F.streak && [`${F.streak} เดือนติด`, 'ที่คุณโผล่ใน Dump แบบไม่ขาด'],
+    F.peak && [ymTh(F.peak[0]), `เดือนทองของคุณ ออก ${F.peak[1]} เฟรม`],
+    F.crew && [`${F.crew} คน`, 'เฟรมที่คุณรวมแก๊งแน่นที่สุด'],
+    F.first && [ymTh(F.first), 'เฟรมแรกของคุณใน Dump'],
+    F.months && [`${F.months} เดือน`, 'ที่มีคุณอยู่ในนั้น'],
+  ].filter(Boolean).slice(0, 4); };
   const dumpPage = (f, pg) => { const c = f.cells || []; return c.length >= 48 ? c.slice(pg * 24, pg * 24 + 24) : pg ? [] : c.slice(0, 24); };
+  const dumpSpan = (l) => { const a = l[0].ym, b = l[l.length - 1].ym, t = (q) => `${EN_MONTH[+q.slice(5) - 1]} ${q.slice(0, 4)}`; return a === b ? t(a) : `${t(a)} – ${t(b)}`; };
   const focus = (v) => Math.round(Math.max(0, Math.min(1, ((v ?? .5) - .5) * 1.8 + .5)) * 100);
   // how many cells in each row, so n cells fill the screen exactly and stay close to the Dump's own shape
   function dumpRows(n, W, H) {
@@ -112,7 +124,7 @@
 
     { id: 'dreams', hold: 9000, ch: 'gateway', when: () => true,
       html: (f) => `
-        ${(() => { const pics = [...(f.dump?.images || []).map((src) => ({ src })), ...(f.highlights || []), ...(f.memories?.photos || [])].filter((p) => p && p.src);
+        ${(() => { const pics = filmPics(f);
           const frame = (k) => (pics.length ? img(pics[k % pics.length].src, '', k) : Art.memoryArt(k + 3));
           const reel = (o, cls) => { const fr = Array.from({ length: 7 }, (_, k) => frame(k + o)); return `<div class="pv-reel ${cls}"><div class="pv-run">${Art.filmStrip(fr)}${Art.filmStrip(fr)}</div></div>`; };
           return `<div class="pv-reels">${reel(0, 'r1')}${reel(3, 'r2')}</div>`; })()}
@@ -257,19 +269,38 @@
     // 6-23 fill the screen in rows that fit, 1-5 are too few to fill it and hang as prints in the sky.
     ...[0, 1].map((pg) => ({ id: pg ? 'ourdump2' : 'ourdump', ch: 'library', hold: 9500, bleed: 1, when: (f) => dumpPage(f, pg).length > 0,
       html: (f) => { const L = dumpPage(f, pg), n = L.length, all = f.cells, ys = [...new Set(all.map((c) => c.ym.slice(0, 4)))].sort();
-        const span = (l) => { const a = l[0].ym, b = l[l.length - 1].ym, t = (q) => `${EN_MONTH[+q.slice(5) - 1]} ${q.slice(0, 4)}`; return a === b ? t(a) : `${t(a)} – ${t(b)}`; };
         const cell = (c, i) => `<div class="dc" style="--i:${i}"><img src="${esc(c.src)}" alt="" style="object-position:${focus(c.x)}% ${focus(c.y)}%"></div>`;
         if (n < 6) return `
-          <div class="prints n${n}">${L.map((c, i) => `<figure class="pr pr${i}" style="--i:${i}"><img src="${esc(c.src)}" alt=""><figcaption class="en">${span([c])}</figcaption></figure>`).join('')}</div>
+          <div class="prints n${n}">${L.map((c, i) => `<figure class="pr pr${i}" style="--i:${i}"><img src="${esc(c.src)}" alt=""><figcaption class="en">${dumpSpan([c])}</figcaption></figure>`).join('')}</div>
           <div class="copy"><p class="eyebrow en">Our Dump</p><h2 class="th-h">${n === 1 ? 'เฟรมที่มีคุณอยู่ด้วย' : `${n} เฟรมที่มีคุณอยู่ด้วย`}</h2>
             <p>${n === 1 ? 'มีแค่เฟรมเดียว แต่เก็บไว้อย่างดีเลยนะ' : 'ไม่ได้มีเยอะ แต่ทุกเฟรมเก็บไว้อย่างดีเลยนะ'}</p></div>`;
         let k = 0; const st = document.getElementById('stage'), rows = dumpRows(n, st.clientWidth || 390, st.clientHeight || 844);
         return `
           <div class="dgrid">${rows.map((c) => `<div class="dr">${L.slice(k, k + c).map((q) => cell(q, k++)).join('')}</div>`).join('')}</div>
           <div class="dshade"></div>
-          <div class="dstick"><b class="en">our dump${all.length >= 48 ? ` ${pg + 1}/2` : ''}</b><span>${span(L)}</span></div>
+          <div class="dstick"><b class="en">our dump${all.length >= 48 ? ` ${pg + 1}/2` : ''}</b><span>${dumpSpan(L)}</span></div>
           <div class="copy dend"><h2 class="th-h">${pg ? 'จนถึงวันนี้' : all.length >= 48 ? 'เรื่องของเราเริ่มจากตรงนี้' : ys.length > 1 ? `${ys.length} ปีของเราในจอเดียว` : 'ปีของเราในจอเดียว'}</h2></div>`; },
       enter: (el, f, api) => { const n = dumpPage(f, pg).length; api.sound.projector(1.5); later(el, 500 + n * 75, () => api.sound.shutter()); later(el, 1300 + n * 75, () => api.sound.sparkle()); } })),
+
+    { id: 'partner', ch: 'library', hold: 9500, when: (f) => !!f.facts?.partner && !!f.partner_photo,
+      html: (f) => { const [a, ...more] = f.facts.partner.who;
+        return `
+        <div class="duo"><i class="duo-b"></i><figure><img src="${esc(f.partner_photo)}" alt=""></figure></div>
+        <div class="copy">
+          <p class="eyebrow en">Your Frame Partner</p>
+          <p class="lead">คุณมักออกเฟรมคู่กับใคร?</p>
+          <h2 class="name-glow reveal-later duo-n">${esc(a.name)}</h2>
+          <p class="duo-l">อยู่เฟรมเดียวกันมาแล้ว <b class="num gold">${a.n}</b> เฟรม</p>
+          ${more.length ? `<div class="mv-co duo-m">${more.map((c, i) => `<span style="--i:${i}"><i>${Art.sparkle('#fff')}</i><b>${esc(c.name)}</b><em>${c.n} เฟรม</em></span>`).join('')}</div>` : ''}
+        </div>`; },
+      enter: (el, f, api) => { api.sound.shutter(); later(el, 2600, () => { api.sound.sparkle(); api.burstAt(el.querySelector('.duo-n'), { n: 40 }); }); } },
+
+    { id: 'facts', ch: 'library', hold: 8500, when: (f) => factList(f).length > 1,
+      html: (f) => { const L = factList(f);
+        return `
+        <div class="copy"><p class="eyebrow en">Little Things in Our Dump</p><h2 class="th-h">เรื่องเล็ก ๆ ที่ Dump จำได้</h2></div>
+        <div class="facts n${L.length}">${L.map(([v, t], i) => `<div style="--i:${i}"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>`; },
+      enter: (el, f, api) => { factList(f).forEach((_, i) => later(el, 700 + i * 550, () => api.sound.tick())); } },
 
     // things we did together this year that have no picture yet
     { id: 'told', ch: 'library', when: (f) => (f.moments || []).length > 0,
@@ -307,7 +338,7 @@
       enter: (el, f, api) => api.sound.shutter() },
 
     { id: 'multiverse', ch: 'library', hold: 9000, when: hasWorlds,
-      html: (f) => { const U = (f.universe_names || []).slice(0, 6), C = (f.costars || []).slice(0, 3), n = U.length;
+      html: (f) => { const U = (f.universe_names || []).slice(0, 6), C = f.facts?.partner ? [] : (f.costars || []).slice(0, 3), n = U.length;
         const at = (i, k, r) => { const a = (i / k) * Math.PI * 2 - Math.PI / 2; return `left:${50 + Math.cos(a) * r}%;top:${50 + Math.sin(a) * r}%`; };
         return `
         <div class="mv">
@@ -458,9 +489,9 @@
       } },
 
     { id: 'credits', wait: 1, ch: 'beyond', when: () => true,
-      html: (f) => { const hl = (f.highlights || []).slice(0, 7);
+      html: (f) => { const hl = filmPics(f);
         const P = [[14, 46], [30, 20], [50, 34], [70, 14], [88, 38], [68, 66], [36, 70]];
-        const frames = P.map((p, i) => ({ p, h: hl[i] || null, i }));
+        const frames = P.map((p, i) => ({ p, h: hl[i % (hl.length || 1)] || null, i }));
         return `
         <div class="fin-sky">
           <svg class="fin-lines" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline pathLength="100" points="${[...P, P[2]].map((p) => p.join(',')).join(' ')}"/></svg>
@@ -468,9 +499,10 @@
         </div>
         <div class="fin-name"><p class="eyebrow en">a new constellation</p><h2 class="th-h">กลุ่มดาว${esc(f.nickname)}</h2>
           ${f.message ? `<p class="msg">${esc(f.message)}</p>` : ''}</div>
-        <div class="fin-card"><img alt="การ์ดสรุป Banno's Diary 2026 Wrapped ของ${esc(f.nickname)}"><i class="fin-load"></i></div>
+        <div class="fin-card"><i class="fin-load"></i><div class="fin-run"><figure><img alt="การ์ดสรุป Banno's Diary 2026 Wrapped ของ${esc(f.nickname)}"></figure>${[0, 1].map((pg) => (dumpPage(f, pg).length ? `<figure><img alt="Dump ของ${esc(f.nickname)}"></figure>` : '')).join('')}</div></div>
         <div class="copy bottom end">
-          <div class="row"><button class="cta" data-act="save">บันทึกภาพสรุป</button><button class="cta ghost" data-act="replay">ดูอีกครั้ง</button></div>
+          ${dumpPage(f, 0).length ? `<div class="fin-tabs"><button class="on">สรุปปี 2026</button><button>Our Dump${dumpPage(f, 1).length ? ' 1' : ''}</button>${dumpPage(f, 1).length ? '<button>Our Dump 2</button>' : ''}</div>` : ''}
+          <div class="row"><button class="cta" data-act="save">บันทึกภาพนี้</button><button class="cta ghost" data-act="replay">ดูอีกครั้ง</button></div>
         </div>`; },
       // once the constellation is complete, the summary picture of the year comes up, ready to save
       enter: (el, f, api) => {
@@ -479,8 +511,14 @@
           sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.removeAttribute('preserveAspectRatio');
           pl.setAttribute('points', pl.getAttribute('points').split(' ').map((q) => { const [a, b] = q.split(',').map(Number); return `${a / 100 * W},${b / 100 * H}`; }).join(' ')); }
         api.sound.chime();
-        const im = el.querySelector('.fin-card img');
-        const ready = api.summary().then((u) => { im.src = u; return im.decode().catch(() => {}); }).catch(() => {});
+        const run = el.querySelector('.fin-run'), ims = [...run.querySelectorAll('img')], tabs = [...el.querySelectorAll('.fin-tabs button')];
+        const put = (i) => api.picture(i).then((u) => { ims[i].src = u; return ims[i].decode().catch(() => {}); }).catch(() => {});
+        const ready = put(0); ready.then(async () => { for (let i = 1; i < ims.length; i++) await put(i); });
+        // swipe between the pictures, or use the tabs; "save" saves the one in view
+        const show = (i) => { el.dataset.pic = i; tabs.forEach((b, k) => b.classList.toggle('on', k === i)); }; let still = 0;
+        run.addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => show(Math.round(run.scrollLeft / run.clientWidth)), 140); }, { passive: true });
+        tabs.forEach((b, i) => b.addEventListener('click', () => { show(i); run.scrollTo({ left: i * run.clientWidth, behavior: 'smooth' });
+          setTimeout(() => { if (el.dataset.pic === String(i) && Math.abs(run.scrollLeft - i * run.clientWidth) > 4) run.scrollLeft = i * run.clientWidth; }, 900); })); // some phones drop a smooth scroll
         later(el, 2300, () => { el.classList.add('s2'); api.sound.sparkle(); });
         later(el, f.message ? 4600 : 3800, async () => {
           el.classList.add('s3'); api.sound.whoosh();
@@ -491,5 +529,5 @@
       } },
   ];
 
-  g.Scenes = { SCENES, CHAPTERS, ACH, STORY, esc, thDate, compareMessage, dumpRows, thDay };
+  g.Scenes = { SCENES, CHAPTERS, ACH, STORY, esc, thDate, compareMessage, dumpRows, thDay, filmPics, dumpPage, dumpSpan, focus };
 })(window);

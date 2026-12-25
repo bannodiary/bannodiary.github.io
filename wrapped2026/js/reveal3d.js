@@ -131,12 +131,13 @@
     const onResize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     addEventListener('resize', onResize);
 
-    let phase = 'rise', t0 = performance.now(), exitT0 = 0, landedRes, exitRes, alive = true, burstT = -1;
+    let phase = 'rise', t0 = performance.now(), last = t0, exitT0 = 0, landedRes, exitRes, alive = true, burstT = -1;
     const landed = new Promise((r) => (landedRes = r));
     const RISE = 1.9;
     function frame(now) {
       if (!alive) return;
       if (!host.isConnected) return destroy();
+      const step = Math.min(50, Math.max(0, now - last)) / 1000; last = now; // real time per frame: same speed at 30, 60 or 120 Hz
       const t = (now - t0) / 1000; uni.uTime.value = pu.uTime.value = t;
       tilt.x += (tilt.tx - tilt.x) * .06; tilt.y += (tilt.ty - tilt.y) * .06;
       if (phase === 'rise') {
@@ -157,14 +158,14 @@
         rays.material.opacity = Math.min(.55, it * .8); rays.rotation.z = it * .12;
       } else if (phase === 'exit') {
         const k = Math.min(1, (now - exitT0) / 850), e = ease.in(k);
-        card.position.z = e * 8.5; card.rotation.y += .02; glow.material.opacity *= .92; rays.material.opacity *= .9;
+        card.position.z = e * 8.5; card.rotation.y += 1.2 * step; glow.material.opacity *= Math.pow(.92, step * 60); rays.material.opacity *= Math.pow(.9, step * 60);
         pts.scale.setScalar(1 + e * 3); pts.position.z = e * 3;
         renderer.domElement.style.opacity = String(1 - Math.max(0, k - .6) / .4);
         if (k >= 1) { exitRes(); return destroy(); }
       }
       if (burstT >= 0) { // particles fly out and settle into a slow orbit
-        const bt = t - burstT, p = pg.attributes.position.array, dmp = Math.exp(-bt * 2.2), dt = 1 / 60;
-        for (let i = 0; i < N * 3; i += 3) { p[i] += vel[i] * dmp * dt; p[i + 1] += vel[i + 1] * dmp * dt; p[i + 2] += vel[i + 2] * dmp * dt * .5; const x = p[i], y = p[i + 1]; p[i] = x * Math.cos(.0015) - y * Math.sin(.0015); p[i + 1] = x * Math.sin(.0015) + y * Math.cos(.0015); }
+        const bt = t - burstT, p = pg.attributes.position.array, dmp = Math.exp(-bt * 2.2), dt = step, turn = .09 * step;
+        for (let i = 0; i < N * 3; i += 3) { p[i] += vel[i] * dmp * dt; p[i + 1] += vel[i + 1] * dmp * dt; p[i + 2] += vel[i + 2] * dmp * dt * .5; const x = p[i], y = p[i + 1]; p[i] = x * Math.cos(turn) - y * Math.sin(turn); p[i + 1] = x * Math.sin(turn) + y * Math.cos(turn); }
         pg.attributes.position.needsUpdate = true; pts.position.lerp(new THREE.Vector3(0, 0, 0), .1);
       }
       renderer.render(scene, cam); requestAnimationFrame(frame);
