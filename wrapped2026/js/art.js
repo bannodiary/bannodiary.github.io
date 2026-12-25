@@ -106,12 +106,17 @@
   const ribbon = (c = '#f2c14e') => `<svg viewBox="0 0 400 60" class="art-ribbon" preserveAspectRatio="none"><path d="M0 30C80 0 140 60 200 30S320 0 400 30" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/></svg>`;
 
   // Abstract memory placeholder frame (no people) — used when no real photo
+  // a frame with no photo in it: a small night sky of its own (moon, hills or clouds, a constellation)
   function memoryArt(seed = 1) {
-    const h = (seed * 47) % 360, id = uid('ma');
-    return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 70% 82%)"/><stop offset="1" stop-color="hsl(${(h + 60) % 360} 60% 62%)"/></linearGradient></defs>
-      <rect width="100" height="100" fill="url(#${id})"/><circle cx="${30 + seed % 40}" cy="38" r="14" fill="#fff" opacity=".55"/>
-      <path d="M0 80Q25 ${55 + seed % 15} 50 72T100 66V100H0z" fill="#fff" opacity=".35"/>
-      <path transform="translate(74 24) scale(.6)" fill="#fff" d="M0-12C1-3 3-1 12 0 3 1 1 3 0 12-1 3-3 1-12 0-3-1-1-3 0-12z"/></svg>`;
+    const id = uid('ma'), k = Math.abs(seed) % 6, r = (n) => ((seed * 73 + n * 151) % 97) / 97;
+    const [a, b, c] = [['#1b1a55', '#6a54b8', '#8f7ad6'], ['#14204f', '#3f6fae', '#6fa3cf'], ['#2a1850', '#9a5aa8', '#c98ac0'], ['#101a48', '#4a4fb0', '#7d86dc'], ['#241a4a', '#b0776a', '#dba68a'], ['#0f2444', '#3f8f9a', '#7cc4c0']][k];
+    const P = [0, 1, 2, 3].map((n) => [14 + n * 23 + r(n) * 9, 18 + r(n + 4) * 30]), mx = 24 + r(9) * 50;
+    const low = k % 2 ? `<path d="M0 82Q22 ${60 + r(5) * 12} 46 76T100 68V100H0z" fill="${c}" opacity=".55"/><path d="M0 92Q30 ${74 + r(6) * 8} 62 88T100 82V100H0z" fill="${a}" opacity=".55"/>`
+      : `<g fill="${c}" opacity=".6"><circle cx="${12 + r(5) * 10}" cy="92" r="16"/><circle cx="36" cy="${94 - r(6) * 6}" r="19"/><circle cx="62" cy="95" r="17"/><circle cx="${84 + r(7) * 8}" cy="90" r="18"/></g>`;
+    return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+      <rect width="100" height="100" fill="url(#${id})"/><circle cx="${mx}" cy="56" r="17" fill="#fff" opacity=".08"/><circle cx="${mx}" cy="56" r="10" fill="#ffeec2" opacity=".9"/><circle cx="${mx + 4.5}" cy="53" r="8.6" fill="${b}" opacity="${k < 3 ? .95 : 0}"/>
+      ${low}<polyline points="${P.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#ffe9b0" stroke-width=".6" opacity=".5"/>
+      ${P.map((p, n) => `<circle cx="${p[0]}" cy="${p[1]}" r="${n % 2 ? 1.2 : 1.8}" fill="#fff"/>`).join('')}</svg>`;
   }
 
   g.Art = { sparkle, cloud, door, reel, filmStrip, clock, crystalStar, piecePath, book, plane, envelope, ribbon, memoryArt };

@@ -74,9 +74,30 @@
   const clouds = (tone, cls = '') => `<div class="clouds-layer ${cls}">${[1, 2, 3].map(i => `<div class="cl cl${i}">${Art.cloud(tone, i)}</div>`).join('')}</div>`;
   const sparkles = (n = 6, c = '#fff') => Array.from({ length: n }, (_, i) => `<i class="spk" style="left:${(i * 37 + 11) % 92}%;top:${(i * 53 + 7) % 80}%;animation-delay:${(i * 0.37) % 2}s">${Art.sparkle(c)}</i>`).join('');
 
+  const EN_MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const thMon = (d) => { const m = Number(String(d).split('-')[1]); return m ? 'ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ')[m - 1] : '2026'; };
+  const thDay = (d) => `${Number(String(d).split('-')[2]) || ''} ${thMon(d)}`.trim();
+  const hasWorlds = (f) => (f.universe_names || []).length >= 2 || (f.costars || []).length > 0;
+  const dumpPage = (f, pg) => { const c = f.cells || []; return c.length >= 48 ? c.slice(pg * 24, pg * 24 + 24) : pg ? [] : c.slice(0, 24); };
+  const focus = (v) => Math.round(Math.max(0, Math.min(1, ((v ?? .5) - .5) * 1.8 + .5)) * 100);
+  // how many cells in each row, so n cells fill the screen exactly and stay close to the Dump's own shape
+  function dumpRows(n, W, H) {
+    if (n === 24) return [4, 4, 4, 4, 4, 4];
+    let best = null, bv = 1e9;
+    for (let r = 2; r <= 8 && r <= n; r++) {
+      const lo = Math.floor(n / r), big = n % r, rows = Array.from({ length: r }, (_, i) => lo + (Math.floor((i + 1) * big / r) - Math.floor(i * big / r)));
+      if (Math.max(...rows) > 5) continue;
+      const v = rows.reduce((a, c) => a + Math.abs(Math.log((W / c) / (H / r) / .8)), 0) / r;
+      if (v < bv) { bv = v; best = rows; }
+    }
+    return best || [n];
+  }
+
   const SCENES = [
+    // One chapter after another, never back and forth: who we are -> this year in numbers -> our pictures -> gifts -> goodbye.
+    // hold = ms before it moves on by itself (default: by the length of the text) · wait = the viewer moves it on
     // ── The Gateway of Memories ──────────────────────────────
-    { id: 'welcome', ch: 'gateway', when: () => true,
+    { id: 'welcome', wait: 1, ch: 'gateway', when: () => true,
       html: (f) => `
         <div class="gate">${Art.door('#c9b8ff')}</div>${clouds('lav', 'low')}
         <div class="reel-float">${Art.reel()}</div>${sparkles(7)}
@@ -89,7 +110,7 @@
         </div>`,
       enter: (el, f, api) => { api.sound.projector(1.2); } },
 
-    { id: 'previously', ch: 'gateway', when: () => true,
+    { id: 'dreams', hold: 9000, ch: 'gateway', when: () => true,
       html: (f) => `
         ${(() => { const pics = [...(f.dump?.images || []).map((src) => ({ src })), ...(f.highlights || []), ...(f.memories?.photos || [])].filter((p) => p && p.src);
           const frame = (k) => (pics.length ? img(pics[k % pics.length].src, '', k) : Art.memoryArt(k + 3));
@@ -97,58 +118,27 @@
           return `<div class="pv-reels">${reel(0, 'r1')}${reel(3, 'r2')}</div>`; })()}
         <div class="copy">
           <p class="eyebrow en">Previously on Banno's Diary</p>
-          <h2 class="th-h">ม้วนฟิล์มต้นปี 2026</h2>
-          <p>ย้อนกลับไปเมื่อต้นปี 2026 เราเริ่มต้นม้วนฟิล์มที่เต็มไปด้วยความฝันและเรื่องราวที่ยังไม่เกิดขึ้น</p>
-        </div>`,
-      enter: (el, f, api) => api.sound.projector(1.6) },
-
-    { id: 'dreams', ch: 'gateway', when: () => true,
-      html: (f) => `
-        <div class="float-frames">${[0, 1, 2, 3, 4, 5].map((i) => (f.highlights || [])[i]).map((h, i) => `<div class="mf mf${i}">${img(h?.src, h?.caption, i + 11)}</div>`).join('')}</div>
-        <div class="copy">
-          <p class="eyebrow en">From Dreams to Memories</p>
-          <p class="lead">จากเรื่องราวที่เราเคยจินตนาการ สู่เรื่องราวที่เกิดขึ้นจริง</p>
-          <p>ปี 2026 พาฉันไปพบกับผู้คน สถานที่ และเรื่องราวมากมาย</p>
+          <p class="lead">ปี 2026 พาฉันไปพบกับผู้คน สถานที่ และเรื่องราวมากมาย</p>
           <p class="reveal-late">และหนึ่งในนั้น… มีคุณอยู่ด้วย</p>
           <h2 class="name-glow reveal-later">${esc(f.nickname)}</h2>
         </div>`,
-      enter: (el, f, api) => { later(el, 2600, () => { api.sound.sparkle(); api.burstAt(el.querySelector('.name-glow'), { n: 30 }); }); } },
+      enter: (el, f, api) => { api.sound.projector(1.6); later(el, 2600, () => { api.sound.sparkle(); api.burstAt(el.querySelector('.name-glow'), { n: 30 }); }); } },
 
     // ── The Clock of Our Story ───────────────────────────────
-    { id: 'debut', ch: 'clock', when: (f) => num(f.first_met_year),
-      html: (f) => `
+    { id: 'debut', ch: 'clock', hold: 9000, when: (f) => num(f.first_met_year) && f.friendship_years >= 1,
+      html: (f) => { const n = f.friendship_years, k = Math.min(n, 9), yrs = Array.from({ length: k + 1 }, (_, i) => Math.round(f.first_met_year + (n * i) / k));
+        return `
         <div class="clock-wrap">${Art.clock()}</div>
-        ${f.first_photo ? `<div class="polaroid tilt-l">${img(f.first_photo, 'ภาพแรก')}<span>${f.first_met_year + 543}</span></div>` : ''}
+        ${f.first_photo ? `<div class="polaroid tilt-l">${img(f.first_photo, 'ภาพแรก')}<span>${f.first_met_year}</span></div>` : ''}
         <div class="copy">
           <p class="eyebrow en">Your Debut</p>
-          <p>จำได้ไหมว่าเราเริ่มรู้จักกันตั้งแต่เมื่อไหร่?</p>
+          <p>เรื่องราวของเราเริ่มต้นขึ้นในปี</p>
           <div class="year-roll"><span class="big num" data-from="2026" data-plain="1">2026</span></div>
-          <p>เรื่องราวของเราเริ่มต้นขึ้นในปี ${f.first_met_year}${f.origin ? ` ณ จักรวาล <b class="origin" style="--oc:${esc(f.origin.color || '#c9b8ff')}">${esc(f.origin.name)}</b>` : ''}</p>
-        </div>`,
-      enter: (el, f, api) => { api.sound.tick(); countUp(el.querySelector('.year-roll .big'), f.first_met_year, 1800, 0, () => api.sound.tick()); } },
-
-    { id: 'howlong', ch: 'clock', when: (f) => num(f.friendship_years),
-      html: (f) => {
-        const y0 = f.first_met_year ?? 2026, yrs = Array.from({ length: Math.min(12, 2026 - y0 + 1) }, (_, i) => 2026 - Math.min(11, 2026 - y0) + i);
-        const zero = f.friendship_years < 1;
-        return `
-        <div class="copy">
-          <p class="eyebrow en">How Long Has It Been?</p>
-          ${zero ? `<h2 class="th-h">ซีซันแรกของเรา</h2><p>เรื่องราวของเราเพิ่งเริ่มต้นในปีนี้เอง และนี่เป็นแค่ตอนแรกเท่านั้น</p>`
-                 : `<p>เผลอแป๊บเดียว เรื่องราวของเราก็เริ่มต้นมาแล้ว</p><div class="huge num"><span class="cnt">0</span><small> ปี</small></div><p>เวลาผ่านไปเร็วเหมือนกันนะ!</p>`}
+          <p class="reveal-late">เผลอแป๊บเดียว ก็ <b class="num gold">${n}</b> ปีแล้วนะ</p>
         </div>
-        <div class="timeline">${yrs.map((y, i) => `<div class="tl" style="--i:${i}"><i></i><span>${y}</span></div>`).join('')}</div>`;
-      },
-      enter: (el, f) => countUp(el.querySelector('.cnt'), f.friendship_years, 1200) },
+        <div class="timeline">${yrs.map((y, i) => `<div class="tl" style="--i:${i}"><i></i><span>${i === 0 || i === k || k < 6 ? y : ''}</span></div>`).join('')}</div>`; },
+      enter: (el, f, api) => { api.sound.tick(); countUp(el.querySelector('.year-roll .big'), f.first_met_year, 1800, 0); later(el, 2600, () => api.sound.sparkle()); } },
 
-    { id: 'route', ch: 'clock', when: (f) => !!route(f),
-      html: (f) => { const [t, m] = route(f);
-        return `<div class="route-orb">${Art.crystalStar('ice')}</div>
-        <div class="copy"><p class="eyebrow en">Special Story Route</p><h2 class="en-h">${t}</h2><p class="lead">${m}</p>
-        ${num(f.reunion_gap_days) && f.story_type === 'reunion' ? `<p class="mini">ห่างกันไป ${fmt(f.reunion_gap_days)} วัน</p>` : ''}
-        ${f.unexpected && f.story_type !== 'unexpected' ? '<p class="mini">และการเจอกันครั้งแรกของปีนี้ ก็ไม่ได้อยู่ในแผนเลยสักนิด</p>' : ''}</div>`; } },
-
-    // ── Fragments of 2026 ────────────────────────────────────
     { id: 'rookie', ch: 'clock', when: (f) => !!f.newbie,
       html: (f) => { const n = f.newbie, days = n.met ? Math.max(1, Math.round((Date.now() - new Date(n.met)) / 864e5)) : 0;
         return `
@@ -160,7 +150,23 @@
           <p class="mini">ซีซันแรกของเราเพิ่งเริ่มต้นเท่านั้นเอง</p></div>`; },
       enter: (el, f, api) => { countUp(el.querySelector('.cnt'), f.newbie.no, 1100); later(el, 1200, () => { api.sound.sparkle(); api.burstAt(el.querySelector('.cast-badge'), { n: 40 }); }); } },
 
-    { id: 'squad', ch: 'clock', when: (f) => !!f.squad,
+    { id: 'firstday', ch: 'clock', when: (f) => !!f.met?.date && !f.newbie,
+      html: (f) => { const [, m, d] = f.met.date.split('-').map(Number);
+        return `
+        <div class="cal"><i class="cal-p p3"></i><i class="cal-p p2"></i><div class="cal-p p1"><span>${TH_MONTH[m - 1]}</span><b class="num">${d || ''}</b><small class="en">2026</small></div></div>
+        <div class="copy"><p class="eyebrow en">The First Day of This Season</p>
+          <h2 class="th-h">วันแรกที่เราได้เจอกันในปีนี้</h2>
+          ${num(f.met.no) ? `<p>คุณคือคนที่ <b class="num gold">${f.met.no}</b> จาก <b class="num">${f.met.of}</b> คน ที่ฉันได้เจอในปี 2026</p>` : ''}</div>`; },
+      enter: (el, f, api) => { api.sound.shutter(); later(el, 1300, () => { api.sound.sparkle(); api.burstAt(el.querySelector('.cal'), { n: 36 }); }); } },
+
+    { id: 'route', ch: 'clock', when: (f) => !!route(f) && !(f.newbie && !KIND[f.story_kind]) && !(f.story_type === 'long_time' && !KIND[f.story_kind] && num(f.first_met_year)),
+      html: (f) => { const [t, m] = route(f);
+        return `<div class="route-orb">${Art.crystalStar('ice')}</div>
+        <div class="copy"><p class="eyebrow en">Special Story Route</p><h2 class="en-h">${t}</h2><p class="lead">${m}</p>
+        ${num(f.reunion_gap_days) && f.story_type === 'reunion' ? `<p class="mini">ห่างกันไป ${fmt(f.reunion_gap_days)} วัน</p>` : ''}
+        ${f.unexpected && f.story_type !== 'unexpected' ? '<p class="mini">และการเจอกันครั้งแรกของปีนี้ ก็ไม่ได้อยู่ในแผนเลยสักนิด</p>' : ''}</div>`; } },
+
+    { id: 'squad', ch: 'clock', when: (f) => !!f.squad && !hasWorlds(f),
       html: (f) => `
         <div class="squad">${Array.from({ length: Math.min(f.squad.size, 24) }, (_, i) => `<i style="--i:${i}" class="${i === 0 ? 'me' : ''}"></i>`).join('')}</div>
         <div class="copy"><p class="eyebrow en">Your Universe</p>
@@ -170,24 +176,7 @@
           ${num(f.universes) ? `<p class="mini">และเราเจอกันมาแล้วใน <b class="num">${f.universes}</b> จักรวาล</p>` : ''}</div>`,
       enter: (el, f) => countUp(el.querySelector('.cnt'), f.squad.size, 1200) },
 
-    // Multiverse: the worlds we share, and who usually turns up with you
-    { id: 'multiverse', ch: 'fragments', when: (f) => (f.universe_names || []).length >= 2 || (f.costars || []).length > 0,
-      html: (f) => { const U = (f.universe_names || []).slice(0, 6), C = (f.costars || []).slice(0, 3), n = U.length;
-        const at = (i, k, r) => { const a = (i / k) * Math.PI * 2 - Math.PI / 2; return `left:${50 + Math.cos(a) * r}%;top:${50 + Math.sin(a) * r}%`; };
-        return `
-        <div class="mv">
-          <div class="mv-ring"></div><div class="mv-ring r2"></div>
-          <div class="mv-spin">${U.map((u, i) => `<div class="mv-p" style="${at(i, n, 46)};--i:${i}"><span>${esc(u)}</span></div>`).join('')}</div>
-          <div class="mv-core"><i>${Art.sparkle('#ffe08a')}</i><b>${esc(f.nickname)}</b></div>
-        </div>
-        <div class="copy">
-          <p class="eyebrow en">Our Multiverse</p>
-          ${n >= 2 ? `<h2 class="th-h">เราเจอกันมาแล้ว <span class="num">${n}</span> จักรวาล</h2>` : '<h2 class="th-h">ทุกครั้งที่ได้เจอคุณ</h2>'}
-          ${C.length ? `<p>${n >= 2 ? 'และทุกครั้งที่เจอคุณ ' : ''}มักจะได้เจอคนเหล่านี้ด้วยเสมอ</p>
-          <div class="mv-co">${C.map((c, i) => `<span style="--i:${i}"><i>${Art.sparkle(i ? '#fff' : '#ffe08a')}</i><b>${esc(c.name)}</b><em>${c.n} เฟรมด้วยกัน</em></span>`).join('')}</div>` : ''}
-        </div>`; },
-      enter: (el, f, api) => { api.sound.sparkle(); later(el, 900, () => api.burstAt(el.querySelector('.mv-core'), { n: 40 })); } },
-
+    // ── Fragments of 2026 ────────────────────────────────────
     { id: 'dump', ch: 'fragments', when: (f) => !!f.dump && f.dump.slots > 0 && f.mode !== 'memorial',
       html: (f) => `
         <div class="jigsaw">${Array.from({ length: 12 }, (_, i) => { const r = Math.floor(i / 4), c = i % 4, s = [r ? -1 : 0, c < 3 ? 1 : 0, r < 2 ? 1 : 0, c ? -1 : 0];
@@ -200,7 +189,7 @@
         </div>`,
       enter: (el, f, api) => { api.sound.whoosh(); countUp(el.querySelector('.cnt'), f.dump.total_slots, 1600); } },
 
-    { id: 'guess', ch: 'fragments', when: (f) => !!f.dump && f.dump.slots > 0 && f.mode !== 'memorial',
+    { id: 'guess', wait: 1, ch: 'fragments', when: (f) => !!f.dump && f.dump.slots > 0 && f.mode !== 'memorial',
       html: (f) => `
         <div class="copy">
           <p class="eyebrow en">Guess Your Airtime</p>
@@ -229,12 +218,12 @@
         <div class="copy">
           <p class="eyebrow en">Airtime Reveal</p>
           <p>คุณปรากฏตัวทั้งหมด <b class="num">${f.dump.slots}</b> เฟรม</p>
-          <p class="lead">นี่คือเฟรมที่มีคุณอยู่ด้วย!</p>
+          ${f.dump.images?.length ? '<p class="lead">นี่คือเฟรมที่มีคุณอยู่ด้วย!</p>' : `<p class="lead">จากทั้งหมด ${f.dump.total_slots} เฟรมของปีนี้</p>`}
         </div>
         ${f.dump.images?.length ? `<div class="thumbs">${f.dump.images.slice(0, 8).map((s, i) => `<button class="th" data-zoom="${esc(s)}" style="--i:${i}">${img(s, 'เฟรม')}</button>`).join('')}</div>` : ''}`; },
       enter: (el, f, api) => { countUp(el.querySelector('.cnt-p'), f.dump.airtime, 1600, 1); later(el, 1500, () => api.sound.sparkle()); } },
 
-    { id: 'rank', ch: 'fragments', when: (f) => !!f.dump && num(f.dump.rank) && f.mode !== 'memorial',
+    { id: 'rank', ch: 'fragments', when: (f) => !!f.dump && num(f.dump.rank) && f.dump.rank <= 10 && f.dump.slots > 0 && f.mode !== 'memorial',
       html: (f) => { const r = f.dump.rank, tier = r <= 3 ? 'top3' : r <= 10 ? 'top10' : '';
         return `
         <div class="rank-badge ${tier}">${Art.crystalStar(tier ? 'gold' : 'ice')}<div class="rank-n num"><span class="rank-med"><small>#</small><span class="slot">?</span></span></div></div>
@@ -250,7 +239,7 @@
         const spin = setInterval(() => { s.textContent = 1 + Math.floor(Math.random() * max); api.sound.tick(); if (++i > 18 || el.closest('.fast')) { clearInterval(spin); s.textContent = f.dump.rank; s.style.minWidth = ''; el.querySelector('.rank-badge').classList.add('landed'); api.sound.chime(); api.burstAt(s, { n: f.dump.rank <= 10 ? 70 : 30 }); } }, 70);
       } },
 
-    { id: 'compare', ch: 'fragments', when: (f) => !!f.dump && !!compareMessage(f) && f.mode !== 'memorial',
+    { id: 'compare', ch: 'fragments', when: (f) => !!f.dump && !!f.prev && f.dump.slots > 0 && f.dump.slots >= (f.prev.slots || 0) && !!compareMessage(f) && f.mode !== 'memorial',
       html: (f) => { const p = f.prev || {}, d = f.dump, mx = Math.max(d.slots, p.slots || 0, 1);
         const col = (yr, o, cls) => `<div class="cmp ${cls}"><span class="en">${yr}</span>
           <div class="bar"><i style="--h:${((o.slots || 0) / mx) * 100}%"></i></div>
@@ -263,18 +252,89 @@
         <p class="lead verdict">${compareMessage(f)}</p>`; },
       enter: (el, f, api) => later(el, 1200, () => api.sound.sparkle()) },
 
-    // ── Starlight Collection (awards) ────────────────────────
-    { id: 'hall', ch: 'starlight', when: (f) => (f.hall || []).length > 0,
+    // ── Memory Library ───────────────────────────────────────
+    // Our Dump: the person's own cells, full screen like an IG story. 24 make a 4 x 6 page, 48 make two pages,
+    // 6-23 fill the screen in rows that fit, 1-5 are too few to fill it and hang as prints in the sky.
+    ...[0, 1].map((pg) => ({ id: pg ? 'ourdump2' : 'ourdump', ch: 'library', hold: 9500, bleed: 1, when: (f) => dumpPage(f, pg).length > 0,
+      html: (f) => { const L = dumpPage(f, pg), n = L.length, all = f.cells, ys = [...new Set(all.map((c) => c.ym.slice(0, 4)))].sort();
+        const span = (l) => { const a = l[0].ym, b = l[l.length - 1].ym, t = (q) => `${EN_MONTH[+q.slice(5) - 1]} ${q.slice(0, 4)}`; return a === b ? t(a) : `${t(a)} – ${t(b)}`; };
+        const cell = (c, i) => `<div class="dc" style="--i:${i}"><img src="${esc(c.src)}" alt="" style="object-position:${focus(c.x)}% ${focus(c.y)}%"></div>`;
+        if (n < 6) return `
+          <div class="prints n${n}">${L.map((c, i) => `<figure class="pr pr${i}" style="--i:${i}"><img src="${esc(c.src)}" alt=""><figcaption class="en">${span([c])}</figcaption></figure>`).join('')}</div>
+          <div class="copy"><p class="eyebrow en">Our Dump</p><h2 class="th-h">${n === 1 ? 'เฟรมที่มีคุณอยู่ด้วย' : `${n} เฟรมที่มีคุณอยู่ด้วย`}</h2>
+            <p>${n === 1 ? 'มีแค่เฟรมเดียว แต่เก็บไว้อย่างดีเลยนะ' : 'ไม่ได้มีเยอะ แต่ทุกเฟรมเก็บไว้อย่างดีเลยนะ'}</p></div>`;
+        let k = 0; const st = document.getElementById('stage'), rows = dumpRows(n, st.clientWidth || 390, st.clientHeight || 844);
+        return `
+          <div class="dgrid">${rows.map((c) => `<div class="dr">${L.slice(k, k + c).map((q) => cell(q, k++)).join('')}</div>`).join('')}</div>
+          <div class="dshade"></div>
+          <div class="dstick"><b class="en">our dump${all.length >= 48 ? ` ${pg + 1}/2` : ''}</b><span>${span(L)}</span></div>
+          <div class="copy dend"><h2 class="th-h">${pg ? 'จนถึงวันนี้' : all.length >= 48 ? 'เรื่องของเราเริ่มจากตรงนี้' : ys.length > 1 ? `${ys.length} ปีของเราในจอเดียว` : 'ปีของเราในจอเดียว'}</h2></div>`; },
+      enter: (el, f, api) => { const n = dumpPage(f, pg).length; api.sound.projector(1.5); later(el, 500 + n * 75, () => api.sound.shutter()); later(el, 1300 + n * 75, () => api.sound.sparkle()); } })),
+
+    // things we did together this year that have no picture yet
+    { id: 'told', ch: 'library', when: (f) => (f.moments || []).length > 0,
+      html: (f) => `
+        <div class="copy"><p class="eyebrow en">Moments We Shared</p><h2 class="th-h">เรื่องที่เราทำด้วยกันในปีนี้</h2></div>
+        <ol class="hall">${f.moments.map((m, i) => `<li style="--i:${i}"><span class="yr">${thMon(m.date)}</span><div><b>${esc(m.title)}</b></div></li>`).join('')}</ol>`,
+      enter: (el, f, api) => api.sound.sparkle() },
+
+    { id: 'moments', ch: 'library', when: (f) => (f.memories?.photos || []).length > 0,
+      html: (f) => `
+        <div class="book-wrap">${Art.book()}</div>
+        <div class="book-glow"></div><div class="mem-rise">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="--i:${i};width:${8 + (i % 3) * 4}px">${Art.sparkle(i % 3 ? '#fff' : '#ffe08a')}</i>`).join('')}</div>
+        <div class="polaroids">${f.memories.photos.slice(0, 6).map((p, i) => `<button class="polaroid" data-zoom="${esc(p.src || '')}" style="--i:${i};--rot:${((i * 37) % 14) - 7}deg">${img(p.src, p.caption, i + 21)}<span>${esc(p.caption || thDate(p.date))}</span></button>`).join('')}</div>
+        <div class="copy bottom"><p class="eyebrow en">Moments We Shared</p>
+          <p>แต่เรื่องราวของเราไม่ได้มีแค่ภาพที่อยู่ใน Dump หรอกนะ นี่คือบางช่วงเวลาที่เราได้เดินทางผ่านมาด้วยกันในปี 2026</p></div>`,
+      enter: (el, f, api) => api.sound.shutter() },
+
+    { id: 'memstats', ch: 'library', when: (f) => num(f.memories?.photo_count) && f.memories.photo_count > 2,
+      html: (f) => { const m = f.memories;
+        return `<div class="ribbons">${Art.ribbon('#f2c14e')}${Art.ribbon('#cfc4f5')}</div>
+        <div class="copy"><p class="eyebrow en">Memory Statistics</p>
+          <p>ปีนี้เรามีภาพร่วมกัน</p><div class="huge num"><span class="cnt">0</span><small> ภาพ</small></div>
+          ${num(m.event_count) ? `<p>จาก <b class="num">${m.event_count}</b> เหตุการณ์</p>` : ''}
+          ${m.top_month ? `<p class="mini">เดือนที่มีภาพมากที่สุด: ${thDate(m.top_month)}</p>` : ''}</div>`; },
+      enter: (el, f) => countUp(el.querySelector('.cnt'), f.memories.photo_count, 1300) },
+
+    { id: 'thennow', ch: 'library', when: (f) => !!(f.then_now?.then && f.then_now?.now),
+      html: (f) => `
+        <div class="copy"><p class="eyebrow en">Then &amp; Now</p><p>จากเฟรมแรกที่เราเคยอยู่ด้วยกัน จนถึงเฟรมล่าสุดของปีนี้ มีอะไรเปลี่ยนไปเยอะเหมือนกันนะ</p></div>
+        <div class="tn">
+          <div class="polaroid tilt-l">${img(f.then_now.then.src, 'ภาพแรก', 31)}<span>${esc(f.then_now.then.label || '')}</span></div>
+          <div class="tn-arrow">${Art.sparkle('#fff')}</div>
+          <div class="polaroid tilt-r">${img(f.then_now.now.src, 'ภาพล่าสุด', 32)}<span>${esc(f.then_now.now.label || '')}</span></div>
+        </div>`,
+      enter: (el, f, api) => api.sound.shutter() },
+
+    { id: 'multiverse', ch: 'library', hold: 9000, when: hasWorlds,
+      html: (f) => { const U = (f.universe_names || []).slice(0, 6), C = (f.costars || []).slice(0, 3), n = U.length;
+        const at = (i, k, r) => { const a = (i / k) * Math.PI * 2 - Math.PI / 2; return `left:${50 + Math.cos(a) * r}%;top:${50 + Math.sin(a) * r}%`; };
+        return `
+        <div class="mv">
+          <div class="mv-ring"></div><div class="mv-ring r2"></div>
+          <div class="mv-spin">${U.map((u, i) => `<div class="mv-p" style="${at(i, n, 46)};--i:${i}"><span>${esc(u)}</span></div>`).join('')}</div>
+          <div class="mv-core"><i>${Art.sparkle('#ffe08a')}</i><b>${esc(f.nickname)}</b></div>
+        </div>
+        <div class="copy">
+          <p class="eyebrow en">Our Multiverse</p>
+          ${n >= 2 ? `<h2 class="th-h">เราเจอกันมาแล้ว <span class="num">${n}</span> จักรวาล</h2>` : '<h2 class="th-h">ทุกครั้งที่ได้เจอคุณ</h2>'}
+          ${C.length ? `<p>${n >= 2 ? 'และทุกครั้งที่เจอคุณ ' : ''}มักจะได้เจอคนเหล่านี้ด้วย</p>
+          <div class="mv-co">${C.map((c, i) => `<span style="--i:${i}"><i>${Art.sparkle(i ? '#fff' : '#ffe08a')}</i><b>${esc(c.name)}</b><em>${c.n} เฟรมด้วยกัน</em></span>`).join('')}</div>` : ''}
+        </div>`; },
+      enter: (el, f, api) => { api.sound.sparkle(); later(el, 900, () => api.burstAt(el.querySelector('.mv-core'), { n: 40 })); } },
+
+    // ── Starlight Collection ─────────────────────────────────
+    { id: 'hall', ch: 'starlight', when: (f) => (f.hall || []).length > 0 && (f.achievements || []).length > 0,
       html: (f) => { const yrs = [...new Set(f.hall.map(a => a.year))];
         return `
         <div class="copy"><p class="eyebrow en">Banno Award · Hall of Fame</p>
           <h2 class="th-h">ก่อนจะเปิดรางวัลปีนี้…</h2>
           <p>ย้อนดูเส้นทางรางวัลของคุณกันหน่อย คุณมีชื่ออยู่ใน Banno Award มาแล้ว <b class="num">${yrs.length}</b> ปี</p></div>
         <ol class="hall">${f.hall.map((a, i) => `<li style="--i:${i}"><span class="en yr">${a.year}</span><div><b>${esc(a.title)}</b>${a.desc ? `<small>${esc(a.desc)}</small>` : ''}</div></li>`).join('')}
-          <li class="now" style="--i:${f.hall.length}"><span class="en yr">2026</span><div><b>?</b><small>แตะเพื่อไปดูรางวัลปีนี้</small></div></li></ol>`; },
+          <li class="now" style="--i:${f.hall.length}"><span class="en yr">2026</span><div><b>?</b><small>ไปดูรางวัลปีนี้กัน</small></div></li></ol>`; },
       enter: (el, f, api) => later(el, 400 + f.hall.length * 250, () => api.sound.sparkle()) },
 
-    { id: 'achievements', ch: 'starlight', when: (f) => (f.achievements || []).some(a => ACH[a] || a.title),
+    { id: 'achievements', wait: 1, ch: 'starlight', when: (f) => (f.achievements || []).some(a => ACH[a] || a.title),
       html: (f) => { const list = f.achievements.map(a => typeof a === 'string' ? ACH[a] && { id: a, t: ACH[a][0], d: ACH[a][1], k: ACH[a][2] } : { t: a.title, d: a.desc || '', k: a.kind || 'gold' }).filter(Boolean).slice(0, 3);
         return `
         <div class="copy"><p class="eyebrow en">Achievement Unlocked</p><h2 class="th-h">คุณปลดล็อกรางวัลประจำปีแล้ว!</h2><p class="mini">แตะดาวเพื่อเปิดรางวัล</p></div>
@@ -282,10 +342,10 @@
           <div class="aw-front">${Art.crystalStar(a.k)}</div>
           <div class="aw-back ${a.k}"><div class="aw-star">${Art.sparkle('#fff')}</div><b class="en">${esc(a.t)}</b><span>${esc(a.d)}</span></div></div></button>`).join('')}</div>`; },
       enter: (el, f, api) => {
-        el.querySelectorAll('.award').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (b.classList.contains('open')) return; b.classList.add('open'); api.sound.chime(); api.burstAt(b, { colors: ['#ffe08a', '#fff', '#ffd36b'], n: 50 }); }));
+        el.querySelectorAll('.award').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (b.classList.contains('open')) return; b.classList.add('open'); if (!el.querySelector('.award:not(.open)')) api.after(3600); api.sound.chime(); api.burstAt(b, { colors: ['#ffe08a', '#fff', '#ffd36b'], n: 50 }); }));
       } },
 
-    { id: 'awardday', ch: 'starlight', when: (f) => (f.award_day || []).length > 0,
+    { id: 'awardday', wait: 1, ch: 'starlight', when: (f) => (f.award_day || []).length > 0,
       html: (f) => { const m = f.award_day[0], tease = m.tease, yr = m.year || 2026;
         const media = m.type === 'video'
           ? `<video class="ad-media" src="${esc(m.src)}" playsinline preload="metadata" ${tease ? '' : 'autoplay muted loop'}></video>`
@@ -323,37 +383,7 @@
         fr.addEventListener('click', (e) => { if (e.target.closest('button')) return; e.stopPropagation(); if (!fr.classList.contains('teased')) story(); });
       } },
 
-    // ── Memory Library ───────────────────────────────────────
-    { id: 'moments', ch: 'library', when: (f) => (f.memories?.photos || []).length > 0,
-      html: (f) => `
-        <div class="book-wrap">${Art.book()}</div>
-        <div class="book-glow"></div><div class="mem-rise">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="--i:${i};width:${8 + (i % 3) * 4}px">${Art.sparkle(i % 3 ? '#fff' : '#ffe08a')}</i>`).join('')}</div>
-        <div class="polaroids">${f.memories.photos.slice(0, 6).map((p, i) => `<button class="polaroid" data-zoom="${esc(p.src || '')}" style="--i:${i};--rot:${((i * 37) % 14) - 7}deg">${img(p.src, p.caption, i + 21)}<span>${esc(p.caption || thDate(p.date))}</span></button>`).join('')}</div>
-        <div class="copy bottom"><p class="eyebrow en">Moments We Shared</p>
-          <p>แต่เรื่องราวของเราไม่ได้มีแค่ภาพที่อยู่ใน Dump หรอกนะ นี่คือบางช่วงเวลาที่เราได้เดินทางผ่านมาด้วยกันในปี 2026</p></div>`,
-      enter: (el, f, api) => api.sound.shutter() },
-
-    { id: 'memstats', ch: 'library', when: (f) => num(f.memories?.photo_count) && f.memories.photo_count > 0,
-      html: (f) => { const m = f.memories;
-        return `<div class="ribbons">${Art.ribbon('#f2c14e')}${Art.ribbon('#cfc4f5')}</div>
-        <div class="copy"><p class="eyebrow en">Memory Statistics</p>
-          <p>ปีนี้เรามีภาพร่วมกัน</p><div class="huge num"><span class="cnt">0</span><small> ภาพ</small></div>
-          ${num(m.event_count) ? `<p>จาก <b class="num">${m.event_count}</b> เหตุการณ์</p>` : ''}
-          ${m.top_month ? `<p class="mini">เดือนที่มีภาพมากที่สุด: ${thDate(m.top_month)}</p>` : ''}</div>`; },
-      enter: (el, f) => countUp(el.querySelector('.cnt'), f.memories.photo_count, 1300) },
-
-    { id: 'thennow', ch: 'library', when: (f) => !!(f.then_now?.then && f.then_now?.now),
-      html: (f) => `
-        <div class="copy"><p class="eyebrow en">Then &amp; Now</p><p>จากเฟรมแรกที่เราเคยอยู่ด้วยกัน จนถึงเฟรมล่าสุดของปีนี้ มีอะไรเปลี่ยนไปเยอะเหมือนกันนะ</p></div>
-        <div class="tn">
-          <div class="polaroid tilt-l">${img(f.then_now.then.src, 'ภาพแรก', 31)}<span>${esc(f.then_now.then.label || '')}</span></div>
-          <div class="tn-arrow">${Art.sparkle('#fff')}</div>
-          <div class="polaroid tilt-r">${img(f.then_now.now.src, 'ภาพล่าสุด', 32)}<span>${esc(f.then_now.now.label || '')}</span></div>
-        </div>`,
-      enter: (el, f, api) => api.sound.shutter() },
-
-    // ── Starlight Collection (card) ──────────────────────────
-    { id: 'pack', ch: 'starlight', when: (f) => !!f.card,
+    { id: 'pack', wait: 1, ch: 'starlight', when: (f) => !!f.card,
       html: (f) => `
         <div class="copy"><p class="eyebrow en">Special Film Pack</p>
           <p>ก่อนที่ภาพยนตร์เรื่องนี้จะจบลง ฉันมีของที่ระลึกจากการผจญภัยครั้งนี้เก็บไว้ให้คุณด้วย</p>
@@ -379,8 +409,8 @@
               const q = el.querySelector('.env-card').getBoundingClientRect(), hr = el.getBoundingClientRect();
               el.classList.add('flipped', 'gl');
               Reveal3D.play(host, { design: d, from: { x: q.left - hr.left, y: q.top - hr.top, w: q.width, h: q.height }, serial: f.card.serial })
-                .then((ctl) => ctl.landed.then(() => { api.sound.chime(); api.burstAt(host, { n: 80 }); }));
-            } else { el.classList.add('flipped'); api.sound.chime(); api.burstAt(el.querySelector('.pack'), { n: 70 }); }
+                .then((ctl) => ctl.landed.then(() => { api.sound.chime(); api.burstAt(host, { n: 80 }); api.after(5200); }));
+            } else { el.classList.add('flipped'); api.sound.chime(); api.burstAt(el.querySelector('.pack'), { n: 70 }); api.after(5200); }
           }); };
         el.querySelector('.open-pack').addEventListener('click', open); el.querySelector('.pack').addEventListener('click', open);
         const hc = el.querySelector('.holo-card');
@@ -403,7 +433,7 @@
       enter: (el, f) => countUp(el.querySelector('.cnt'), f.card.collector_number || 0, 1300) },
 
     // ── Beyond the Next Sky ──────────────────────────────────
-    { id: 'next', ch: 'beyond', when: (f) => f.mode !== 'memorial',
+    { id: 'next', hold: 7400, ch: 'beyond', when: (f) => f.mode !== 'memorial',
       html: () => `
         <div class="nx-shoot">${[0, 1, 2].map((i) => `<i style="--i:${i}"></i>`).join('')}</div>
         <div class="copy nx-top"><p class="eyebrow en">Coming Soon · Next Season</p><h2 class="en-h">2027</h2></div>
@@ -425,11 +455,9 @@
         const fig = el.querySelector('.nx-fig');
         const stir = () => { if (!el.isConnected) return; fig.classList.remove('stir'); void fig.offsetWidth; fig.classList.add('stir'); api.sound.sparkle(); };
         later(el, 3900, stir); later(el, 5400, stir);
-        setTimeout(() => { if (el.isConnected && el.classList.contains('on') && !el.classList.contains('out')) api.next(); }, 7000);
       } },
 
-    // Finale: the year's moments become a constellation named after the friend, then the title card.
-    { id: 'credits', ch: 'beyond', when: () => true,
+    { id: 'credits', wait: 1, ch: 'beyond', when: () => true,
       html: (f) => { const hl = (f.highlights || []).slice(0, 7);
         const P = [[14, 46], [30, 20], [50, 34], [70, 14], [88, 38], [68, 66], [36, 70]];
         const frames = P.map((p, i) => ({ p, h: hl[i] || null, i }));
@@ -463,5 +491,5 @@
       } },
   ];
 
-  g.Scenes = { SCENES, CHAPTERS, ACH, STORY, esc, thDate, compareMessage };
+  g.Scenes = { SCENES, CHAPTERS, ACH, STORY, esc, thDate, compareMessage, dumpRows, thDay };
 })(window);

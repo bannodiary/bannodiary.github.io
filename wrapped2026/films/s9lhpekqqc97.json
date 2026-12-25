@@ -1,6 +1,8 @@
 {
  "nickname": "เดียร์",
  "story_type": "long_time",
+ "first_met_year": 2024,
+ "friendship_years": 2,
  "origin": {
   "name": "Chula"
  },
@@ -16,22 +18,24 @@
   }
  ],
  "dump": {
-  "total_slots": 264,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 9
+  "total_slots": 336,
+  "slots": 8,
+  "airtime": 2.4,
+  "rank": 10,
+  "total_people": 71
  },
  "prev": {
   "slots": 1,
   "airtime": 0.28,
-  "rank": 29
+  "rank": 44
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสาขาธีสิสทองคำ",
    "kind": "gold"
   },
-  "multiverse"
+  "rising_star",
+  "record_breaker"
  ],
  "card": {
   "editions": [
@@ -44,5 +48,6 @@
    2025,
    2026
   ]
- }
+ },
+ "sealed": 1
 }

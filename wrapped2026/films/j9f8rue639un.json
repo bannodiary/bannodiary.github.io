@@ -1,9 +1,12 @@
 {
  "nickname": "กระต่าย",
  "story_type": "long_time",
+ "first_met_year": 2023,
+ "friendship_years": 3,
  "origin": {
   "name": "YWC18"
  },
+ "universes": 2,
  "hall": [
   {
    "year": 2025,
@@ -11,15 +14,16 @@
   }
  ],
  "dump": {
-  "total_slots": 264,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 9
+  "total_slots": 336,
+  "slots": 3,
+  "airtime": 0.9,
+  "rank": 26,
+  "total_people": 71
  },
  "prev": {
   "slots": 4,
   "airtime": 1.11,
-  "rank": 16
+  "rank": 22
  },
  "achievements": [
   {
@@ -29,7 +33,8 @@
   {
    "title": "Banno Award: รางวัลมกราทองคำ",
    "kind": "gold"
-  }
+  },
+  "multiverse"
  ],
  "card": {
   "editions": [
@@ -42,5 +47,6 @@
    2025,
    2026
   ]
- }
+ },
+ "sealed": 1
 }

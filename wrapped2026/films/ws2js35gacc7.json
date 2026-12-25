@@ -6,23 +6,23 @@
  },
  "squad": {
   "name": "Yorwor",
-  "size": 40
+  "size": 41
  },
- "universes": 3,
+ "universes": 2,
  "dump": {
-  "total_slots": 264,
+  "total_slots": 336,
   "slots": 1,
-  "airtime": 0.4,
-  "rank": 1,
-  "total_people": 9
+  "airtime": 0.3,
+  "rank": 46,
+  "total_people": 71
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลบันโน่อะวอร์ดสาขาคุณครู",
    "kind": "gold"
   },
-  "new_champion",
-  "multiverse"
+  "multiverse",
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -34,5 +34,6 @@
   "history": [
    2026
   ]
- }
+ },
+ "sealed": 1
 }

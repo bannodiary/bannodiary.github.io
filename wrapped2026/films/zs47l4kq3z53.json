@@ -10,10 +10,16 @@
  },
  "universes": 2,
  "dump": {
-  "total_slots": 264,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 9
+  "total_slots": 336,
+  "slots": 2,
+  "airtime": 0.6,
+  "rank": 34,
+  "total_people": 71
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 32
  },
  "achievements": [
   {
@@ -22,21 +28,6 @@
   },
   "multiverse"
  ],
- "memories": {
-  "photo_count": 2,
-  "event_count": 2,
-  "top_month": "2026-05",
-  "photos": [
-   {
-    "caption": "เป็นหลังบ้านผู้จัดค่าย JWC14",
-    "date": "2026-05-30"
-   },
-   {
-    "caption": "กรรมการสัมภาษณ์น้องเข้าฝ่าย Design ค่าย YWC21",
-    "date": "2026-10-31"
-   }
-  ]
- },
  "card": {
   "editions": [
    "blue"
@@ -47,5 +38,6 @@
   "history": [
    2026
   ]
- }
+ },
+ "sealed": 1
 }

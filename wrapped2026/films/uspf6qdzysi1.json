@@ -14,15 +14,16 @@
   }
  ],
  "dump": {
-  "total_slots": 264,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 9
+  "total_slots": 336,
+  "slots": 10,
+  "airtime": 3.0,
+  "rank": 6,
+  "total_people": 71
  },
  "prev": {
   "slots": 18,
   "airtime": 5.0,
-  "rank": 3
+  "rank": 5
  },
  "achievements": [
   {
@@ -35,19 +36,8 @@
    "desc": "ผู้ได้รับรางวัล DUMP Bingo 2025 รางวัลที่ 3",
    "kind": "gold"
   },
-  "the_og"
+  "consistent"
  ],
- "memories": {
-  "photo_count": 1,
-  "event_count": 1,
-  "top_month": "2026-04",
-  "photos": [
-   {
-    "caption": "เจมส์ช่วยวางระบบเบื้องหลัง: LINE OA และฐานข้อมูลใหม่",
-    "date": "2026-04"
-   }
-  ]
- },
  "card": {
   "editions": [
    "blue"
@@ -59,5 +49,6 @@
    2025,
    2026
   ]
- }
+ },
+ "sealed": 1
 }

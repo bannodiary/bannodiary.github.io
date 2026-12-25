@@ -1,17 +1,36 @@
 {
  "nickname": "เจมี่",
  "story_type": "long_time",
+ "story_kind": "family",
+ "first_met_year": 2004,
+ "friendship_years": 22,
+ "origin": {
+  "name": "Yorwor"
+ },
+ "squad": {
+  "name": "Yorwor",
+  "size": 41
+ },
+ "universes": 6,
  "dump": {
-  "total_slots": 264,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 9
+  "total_slots": 336,
+  "slots": 22,
+  "airtime": 6.5,
+  "rank": 2,
+  "total_people": 71
+ },
+ "prev": {
+  "slots": 30,
+  "airtime": 8.33,
+  "rank": 1
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสาขาครอบครัว",
    "kind": "gold"
-  }
+  },
+  "consistent",
+  "the_og"
  ],
  "card": {
   "editions": [
@@ -24,5 +43,6 @@
    2025,
    2026
   ]
- }
+ },
+ "sealed": 1
 }

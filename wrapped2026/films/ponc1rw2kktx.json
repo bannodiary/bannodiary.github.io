@@ -10,20 +10,18 @@
   "name": "PSU",
   "size": 25
  },
- "universes": 2,
  "dump": {
-  "total_slots": 264,
+  "total_slots": 336,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 9
+  "total_people": 71
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลบันโน่อะวอร์ดสาขาเริ่ดเลยแหละ",
    "kind": "gold"
   },
-  "the_og",
-  "multiverse"
+  "the_og"
  ],
  "card": {
   "editions": [
@@ -35,5 +33,6 @@
   "history": [
    2026
   ]
- }
+ },
+ "sealed": 1
 }

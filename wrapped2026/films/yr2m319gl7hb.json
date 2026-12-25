@@ -8,23 +8,23 @@
  },
  "squad": {
   "name": "Yorwor",
-  "size": 40
+  "size": 41
  },
  "universes": 3,
  "dump": {
-  "total_slots": 264,
-  "slots": 1,
-  "airtime": 0.4,
-  "rank": 1,
-  "total_people": 9
+  "total_slots": 336,
+  "slots": 4,
+  "airtime": 1.2,
+  "rank": 19,
+  "total_people": 71
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลพิเศษแห่งบุคคลที่เคยหายสาบสูญ",
    "kind": "gold"
   },
-  "new_champion",
-  "the_og"
+  "the_og",
+  "multiverse"
  ],
  "card": {
   "editions": [
@@ -36,5 +36,6 @@
   "history": [
    2026
   ]
- }
+ },
+ "sealed": 1
 }

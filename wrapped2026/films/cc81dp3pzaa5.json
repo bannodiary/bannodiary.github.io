@@ -10,18 +10,16 @@
   "name": "Teacher",
   "size": 11
  },
- "universes": 2,
  "newbie": {
-  "no": 25,
-  "of": 27
+  "no": 15,
+  "of": 28,
+  "met": "2026-09-18"
  },
  "dump": {
-  "total_slots": 264,
+  "total_slots": 336,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 9
+  "total_people": 71
  },
- "achievements": [
-  "multiverse"
- ]
+ "sealed": 1
 }

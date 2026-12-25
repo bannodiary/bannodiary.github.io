@@ -1,17 +1,26 @@
 {
  "nickname": "อาม่าอาแหมะ",
  "story_type": "long_time",
+ "story_kind": "family",
  "dump": {
-  "total_slots": 264,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 9
+  "total_slots": 336,
+  "slots": 4,
+  "airtime": 1.2,
+  "rank": 19,
+  "total_people": 71
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 32
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลผู้อาวุโสแห่ง Banno Award",
    "kind": "gold"
-  }
+  },
+  "rising_star",
+  "record_breaker"
  ],
  "card": {
   "editions": [
@@ -23,5 +32,6 @@
   "history": [
    2026
   ]
- }
+ },
+ "sealed": 1
 }

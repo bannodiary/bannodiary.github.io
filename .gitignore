@@ -2,3 +2,5 @@
 # Banno Wrapped: private CSVs never go public
 wrapped2026/private/
 __pycache__/
+# sealed photo bundles stay on this computer until Banno says they may go online
+wrapped2026/films/*.bin

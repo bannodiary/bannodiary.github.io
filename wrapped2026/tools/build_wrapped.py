@@ -3,14 +3,17 @@
 
   python tools/build_wrapped.py                       # private/ -> films/<access_token>.json
   python tools/build_wrapped.py --src tools/demo --prefix demo-   # demo films (fictional)
-  python tools/build_wrapped.py import-lifeline "D:/Self System/Lifeline/data"
-        # seeds private/people.csv + private/dump_appearances.csv from Lifeline (never overwrites)
+  python tools/sync_lifeline.py                        # first: Lifeline -> private/ (CSVs + own Dump cells)
 
 Private CSVs live in wrapped2026/private/ (gitignored). Only the minimal per-person JSON
 is written to films/, and only for rows with publish=yes. Memorial rows also need
 publish=yes plus story_mode=memorial; the player then skips the ranking scenes.
+
+Photos and anything about other people go into films/<token>.bin, sealed with a key that exists only in
+private/keys.csv and in the friend's own link (private/links.csv, "#k=..."). Without it the film still
+plays, just without those scenes.
 """
-import csv, json, sys, secrets, argparse, hashlib, re, unicodedata, shutil
+import base64, csv, json, sys, secrets, argparse, hashlib, re, unicodedata, shutil, subprocess, tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -50,7 +53,8 @@ def rank_table(counts):
 
 def dump_year(src, year):
     """slots per person (distinct cells), total cells, images per person."""
-    months = {r['month']: r for r in read(src, 'dump_months.csv') if r.get('month', '').startswith(str(year))}
+    mrows = [r for r in read(src, 'dump_months.csv') if r.get('month', '').startswith(str(year))]  # a month can have two Dumps
+    months = {r['month']: r for r in mrows}
     cells = defaultdict(set); images = defaultdict(list); seen_months = set()
     for r in read(src, 'dump_appearances.csv'):
         m = r.get('month', '')
@@ -59,8 +63,7 @@ def dump_year(src, year):
         cells[r['person_id']].add((m, r.get('cell', '')))
         img = r.get('image') or months.get(m, {}).get('image')
         if img and img not in images[r['person_id']]: images[r['person_id']].append(img)
-    all_months = set(months) | seen_months
-    total = sum(toint(months.get(m, {}).get('cells')) or CELLS_DEFAULT for m in all_months)
+    total = sum(toint(r.get('cells')) or CELLS_DEFAULT for r in mrows) + CELLS_DEFAULT * len(seen_months - set(months))
     slots = {pid: len(c) for pid, c in cells.items()}
     dump_year.cells = cells  # (month, cell) per person, for who-appears-with-whom
     return slots, total, images
@@ -118,6 +121,8 @@ def build(src, out, prefix):
     if rookie and not slots.get(rookie): rookie = None
 
     out.mkdir(parents=True, exist_ok=True)
+    keys = {r['access_token']: r['key'] for r in read(src, 'keys.csv')}
+    seals, links, tmp = [], [], Path(tempfile.mkdtemp(prefix='bw26-'))
     written, skipped, by_name = [], [], defaultdict(list)
     for p in people:
         pid = p['person_id']
@@ -132,6 +137,7 @@ def build(src, out, prefix):
             skipped.append(f'{pid} (memorial: set memorial_ok=yes to publish)'); continue
         y0 = toint(p.get('first_met_year'))
         f = {'nickname': p.get('nickname') or pid, 'story_type': p.get('story_type') or None}
+        priv = {}  # sealed: photos, the day we met, other people's names, group names, event titles
         if p.get('story_kind') and p['story_kind'] != p.get('story_type'): f['story_kind'] = p['story_kind']
         if yes(p.get('unexpected')): f['unexpected'] = True  # met by chance, on top of any route  # finer route from Lifeline, e.g. new_close / closer
         if memorial: f['mode'] = 'memorial'
@@ -143,15 +149,17 @@ def build(src, out, prefix):
         if p.get('wish_next'): f['wish_next'] = p['wish_next']
         if p.get('origin') and group_size[p['origin']] >= 3: f['squad'] = {'name': p['origin'], 'size': group_size[p['origin']]}
         univ = [u.strip() for u in (p.get('universes') or '').split('|') if u.strip()]
-        if len(univ) >= 2: f['universes'] = len(univ); f['universe_names'] = univ[:6]
+        if len(univ) >= 2: f['universes'] = len(univ); priv['universe_names'] = univ[:6]
         # who usually shows up in the same Dump frames; only friends whose own film is published
         # (publish=yes) are named, at most three
         mine_cells = cells.get(pid, set())
         if mine_cells:
             co = Counter({q['person_id']: len(mine_cells & cells.get(q['person_id'], set())) for q in published if q['person_id'] != pid
-                         and q.get('story_mode') != 'memorial' and q.get('status') != 'memorial'})
-            top = [(q, n) for q, n in co.most_common(3) if n > 0]
-            if top: f['costars'] = [{'name': by_id[q].get('nickname') or q, 'n': n} for q, n in top]
+                         and q.get('story_mode') != 'memorial' and q.get('status') != 'memorial' and q.get('avoid') != 'yes'})
+            top = [(q, n) for q, n in co.most_common(3) if n > 1]  # one shared frame is not a habit
+            if top: priv['costars'] = [{'name': by_id[q].get('nickname') or q, 'n': n} for q, n in top]
+        if p.get('met_this_year') and not memorial:
+            priv['met'] = {'date': p['met_this_year'], 'no': toint(p.get('met_no')), 'of': toint(p.get('met_of'))}
         if pid in newbie_no:
             f['newbie'] = {'no': newbie_no[pid], 'of': len(newbies), 'met': (p.get('first_met_date') or '')[:10] or None}
         if past_ach.get(pid):
@@ -200,13 +208,16 @@ def build(src, out, prefix):
         if ach: f['achievements'] = ach[:3]
 
         m = mems.get(pid, [])
-        if m:
-            months = Counter(x['date'][:7] for x in m)
-            f['memories'] = {'photo_count': len(m), 'event_count': len({x.get('event') for x in m if x.get('event')}) or None,
+        shots = [x for x in m if x.get('src')]
+        if shots:
+            months = Counter(x['date'][:7] for x in shots)
+            f['memories'] = {'photo_count': len(shots), 'event_count': len({x.get('event') for x in shots if x.get('event')}) or None,
                              'top_month': months.most_common(1)[0][0],
                              'photos': [{'src': x.get('src'), 'caption': x.get('caption'), 'date': x['date']}
-                                        for x in sorted(m, key=lambda x: (x.get('highlight') != 'yes', x['date']))[:6]]}
-            f['highlights'] = [{'src': x.get('src'), 'caption': x.get('caption')} for x in m if x.get('highlight') == 'yes'][:6]
+                                        for x in sorted(shots, key=lambda x: (x.get('highlight') != 'yes', x['date']))[:6]]}
+            f['highlights'] = [{'src': x.get('src'), 'caption': x.get('caption')} for x in shots if x.get('highlight') == 'yes'][:6]
+        told = [x for x in m if not x.get('src') and x.get('caption')]
+        if told: priv['moments'] = [{'title': x['caption'], 'date': x['date']} for x in sorted(told, key=lambda x: x['date'])[:5]]
         if p.get('then_src') and p.get('now_src'):
             f['then_now'] = {'then': {'src': p['then_src'], 'label': p.get('then_label')}, 'now': {'src': p['now_src'], 'label': p.get('now_label')}}
         if rows:
@@ -216,12 +227,34 @@ def build(src, out, prefix):
                          'collector_number': collector_no.get(pid), 'total_collectors': len(order),
                          'history': sorted(history[pid])}
             if designs_printed: f['card']['printed'] = designs_printed
+        # the sealed part: 4 bytes length + JSON + the sheet of Dump cells
+        cj = Path(src) / 'dump' / f'{pid}.json'
+        sheet = b''
+        if cj.exists(): priv['cells'] = json.loads(cj.read_text(encoding='utf-8')); sheet = cj.with_suffix('.webp').read_bytes()
+        priv = prune(priv)
+        if priv:
+            key = keys.setdefault(token, secrets.token_urlsafe(32))
+            meta = json.dumps(priv, ensure_ascii=False).encode('utf-8')
+            (tmp / token).write_bytes(len(meta).to_bytes(4, 'big') + meta + sheet)
+            seals.append({'in': str(tmp / token), 'out': str(out / f'{prefix}{token}.bin'), 'key': key})
+            f['sealed'] = 1
+        links.append([f['nickname'], pid, f.get('story_type'), len((priv.get('cells') or {}).get('cells', [])),
+                      f'https://bannodiary.github.io/wrapped2026/?c={prefix}{token}' + (f'#k={keys[token]}' if priv else '')])
         f = prune(f)
         (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
         written.append(f'{prefix}{token}.json ← {pid}')
         label = p.get('origin') or next((u for u in (p.get('universes') or '').split('|') if u), '') or             (f"รู้จักกันตั้งแต่ {p['first_met_year']}" if p.get('first_met_year') else '')
         for nm in {name_key(x) for x in [p.get('nickname', '')] + re.split(r'[|,]', p.get('aliases') or '')} - {''}:
             by_name[nm].append({'t': f'{prefix}{token}', 'n': p.get('nickname') or '', 'o': label})
+    for old in out.glob(f'{prefix}*.bin'):
+        if prefix or not old.name.startswith('demo-'): old.unlink()
+    try:
+        if seals: subprocess.run(['node', str(ROOT / 'tools' / 'seal.mjs')], input=json.dumps(seals), text=True, check=True)
+    finally: shutil.rmtree(tmp, ignore_errors=True)
+    for name, head, data in (('keys.csv', ['access_token', 'key'], keys.items()), ('links.csv', ['nickname', 'person_id', 'story_type', 'dump_photos', 'link'], links)):
+        with (Path(src) / name).open('w', encoding='utf-8-sig', newline='') as fh:
+            w = csv.writer(fh); w.writerow(head); w.writerows(data)
+    print(f'{len(seals)} sealed part(s); personal links with their keys: {Path(src) / "links.csv"}')
     # name lookup: films/n/<hash>.json, so a friend can type a nickname without the site exposing a list of everyone
     nd = out / 'n'
     if not prefix:
@@ -242,38 +275,6 @@ def prune(o):
     return o
 
 
-def import_lifeline(lifeline, dst):
-    lifeline, dst = Path(lifeline), dst
-    dst.mkdir(parents=True, exist_ok=True)
-    pp = dst / 'people.csv'
-    if not pp.exists():
-        rows = read(lifeline, 'people.csv')
-        with pp.open('w', encoding='utf-8-sig', newline='') as fh:
-            w = csv.writer(fh)
-            w.writerow(HEADERS['people.csv'])
-            for r in rows:
-                if r.get('role') == 'self' or yes(r.get('hidden')): continue
-                tags = [t for t in r.get('tags', '').split('|') if t]
-                w.writerow([r['id'], r.get('name'), (r.get('met') or '')[:4], tags[0] if tags else '', '', '', '', '', '',
-                            'memorial' if r.get('died') else 'active', 'memorial' if r.get('died') else 'normal', 'no',
-                            '', '|'.join(tags), '', '', '', '', ''])
-        print('wrote', pp)
-    else:
-        print('kept existing', pp)
-    ap = dst / 'dump_appearances.csv'
-    if not ap.exists():
-        with ap.open('w', encoding='utf-8-sig', newline='') as fh:
-            w = csv.writer(fh); w.writerow(HEADERS['dump_appearances.csv'])
-            for d in read(lifeline, 'dumps.csv'):
-                for cell in filter(None, d.get('cells', '').split('|')):
-                    idx, _, pid = cell.partition(':')
-                    if pid and pid != 'me': w.writerow([d['month'], idx, pid, ''])
-        print('wrote', ap)
-    else:
-        print('kept existing', ap)
-    print('next: fill story_type, publish, access_token (see tools/templates) — tokens:', secrets.token_urlsafe(9))
-
-
 NAME_SALT = 'bw26:'
 def name_key(s):
     s = unicodedata.normalize('NFC', s or '').lower()
@@ -290,7 +291,8 @@ def edition_of(design_id):
 HEADERS = {
     'people.csv': ['person_id', 'nickname', 'first_met_year', 'origin', 'origin_color', 'story_type', 'reunion_gap_days', 'message',
                    'first_photo', 'status', 'story_mode', 'publish', 'access_token', 'universes', 'then_src', 'then_label', 'now_src', 'now_label', 'note_private',
-                   'first_met_date', 'wish_next', 'aliases', 'memorial_ok', 'story_kind', 'unexpected'],
+                   'first_met_date', 'wish_next', 'aliases', 'memorial_ok', 'story_kind', 'unexpected',
+                   'met_this_year', 'met_no', 'met_of'],
     'dump_months.csv': ['month', 'cells', 'image'],
     'dump_appearances.csv': ['month', 'cell', 'person_id', 'image'],
     'prev_stats.csv': ['person_id', 'slots', 'airtime', 'rank', 'total_slots'],
@@ -303,9 +305,6 @@ HEADERS = {
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    if len(sys.argv) > 1 and sys.argv[1] == 'import-lifeline':
-        import_lifeline(sys.argv[2] if len(sys.argv) > 2 else r'D:\Self System\Lifeline\data', ROOT / 'private')
-        sys.exit()
     if len(sys.argv) > 1 and sys.argv[1] == 'templates':
         t = ROOT / 'tools' / 'templates'; t.mkdir(parents=True, exist_ok=True)
         for n, h in HEADERS.items():

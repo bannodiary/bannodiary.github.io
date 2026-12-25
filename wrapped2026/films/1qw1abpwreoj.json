@@ -2,16 +2,18 @@
  "nickname": "แป้ง",
  "story_type": "long_time",
  "dump": {
-  "total_slots": 264,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 9
+  "total_slots": 336,
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 46,
+  "total_people": 71
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลผู้ให้กำเนิดบันโน่ ผู้มีสายตาเฉียบแหลมที่เลือกบันโน่",
    "kind": "gold"
-  }
+  },
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -23,5 +25,6 @@
   "history": [
    2026
   ]
- }
+ },
+ "sealed": 1
 }

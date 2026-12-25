@@ -7,7 +7,9 @@ const token = (params.get('c') || params.get('film') || '').replace(/[^\w-]/g, '
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const show = (id) => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
 
-let film = null, list = [], idx = -1, busyUntil = 0, transitioning = false;
+// the key of the sealed part (photos and other people's names) is only in the friend's own link: #k=...
+const linkKey = (() => { const k = (location.hash.match(/k=([\w-]{43})/) || [])[1]; return k || (token && store.get('bw26.k.' + token, '')); })();
+let film = null, sealed = Promise.resolve(), list = [], idx = -1, busyUntil = 0, transitioning = false;
 
 // ── recognizer warm-up ─────────────────────────
 let rec = null;
@@ -129,6 +131,7 @@ async function boot() {
     try {
       const r = await fetch(`films/${token}.json`, { cache: 'no-cache' }); if (!r.ok) throw 0;
       film = await r.json();
+      sealed = openSealed(film, token, linkKey);
       $('#gateName').textContent = film.nickname;
       show('gate');
     } catch { $('#landMsg').textContent = 'ไม่พบม้วนฟิล์มจากลิงก์นี้ ลองสแกนการ์ดเพื่อดูเวอร์ชันทั่วไปได้เลย'; show('land'); }
@@ -139,7 +142,7 @@ for (const [id, mode] of [['#cam', 'land'], ['#lib', 'land'], ['#gateCam', 'gate
   $(id).addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) { Sound.unlock(); runScan(f, mode); } });
 $('#camBtn').addEventListener('click', () => scanWithCamera('land'));
 $('#gateCamBtn').addEventListener('click', () => scanWithCamera('gate'));
-$('#gateSkip').addEventListener('click', () => start(film));
+$('#gateSkip').addEventListener('click', () => start(film, params.get('at')));
 $('#nick').addEventListener('input', () => { store.set('bw26.nick', $('#nick').value.trim()); $('#nameHits').hidden = true; $('#landMsg').textContent = ''; });
 // type a nickname → open that friend's film. Lookups are hashed files, so the site never lists everyone.
 const nameKey = (s) => { s = (s || '').normalize('NFC').toLowerCase().replace(/[\s.\-_'’]+/g, '');
@@ -187,16 +190,61 @@ $('#pickAll').addEventListener('click', () => renderPick(DESIGNS));
 $('#pickBack').addEventListener('click', () => show(film ? 'gate' : 'land'));
 function genericFilm(d) { return { nickname: $('#nick').value.trim() || 'คุณ', card: { design_id: d.id, printed: d.printed }, generic: true }; }
 
+// ── the sealed part ────────────────────────────
+async function openSealed(f, tk, k) {
+  if (f.demo_cells) return addCells(f, Array.from({ length: f.demo_cells }, (_, i) => ({ ym: `${2023 + Math.floor(i * 4 / f.demo_cells)}-${String(i * 5 % 12 + 1).padStart(2, '0')}`, x: .5, y: .5,
+    src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Art.memoryArt(i + 3).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="216" height="256" ')) })));
+  if (!f.sealed || !k || !window.crypto?.subtle) return;
+  try {
+    const r = await fetch(`films/${tk}.bin`, { cache: 'no-cache' }); if (!r.ok) return;
+    const b = await r.arrayBuffer(), raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)), n = new DataView(p).getUint32(0);
+    const { cells, ...rest } = JSON.parse(new TextDecoder().decode(p.slice(4, 4 + n)));
+    store.set('bw26.k.' + tk, k); // it opened: this device remembers it
+    Object.assign(f, rest); if (!cells) return; f.seen = cells.seen;
+    const im = new Image(), u = URL.createObjectURL(new Blob([p.slice(4 + n)], { type: 'image/webp' })); im.src = u; await im.decode();
+    const out = await Promise.all(cells.cells.map(([ym, x, y], i) => new Promise((ok) => { const c = document.createElement('canvas'); c.width = cells.w; c.height = cells.h;
+      c.getContext('2d').drawImage(im, -(i % cells.cols) * cells.w, -Math.floor(i / cells.cols) * cells.h); c.toBlob((bl) => ok({ ym, x, y, src: URL.createObjectURL(bl) }), 'image/jpeg', .9); })));
+    URL.revokeObjectURL(u); addCells(f, out);
+  } catch (e) { console.warn('sealed part not opened', e); } // wrong or old key: the film plays without it
+}
+function addCells(f, cells) {
+  f.cells = cells; f.seen = f.seen || cells.length; const n = Math.min(7, cells.length);
+  const some = Array.from({ length: n }, (_, i) => cells[Math.floor((i + .5) * cells.length / n)]);
+  if (!(f.highlights || []).some((h) => h.src)) f.highlights = some.map((c) => ({ src: c.src }));
+  if (f.dump && !f.dump.images) f.dump.images = cells.filter((c) => c.ym.startsWith('2026')).slice(0, 8).map((c) => c.src);
+}
+
 // ── player ─────────────────────────────────────
 async function start(f, at) {
   Sound.unlock(); // while still inside the tap, before any await
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch {} // avoid text jumping when fonts swap in
+  await Promise.race([sealed, new Promise(r => setTimeout(r, 6000))]); // photos ready before the first scene
   film = f; list = SCENES.filter(s => { try { return s.when(f); } catch { return false; } });
   Sound.unlock(); show('player'); idx = -1;
   $('#bars').innerHTML = list.map(() => '<b><i></i></b>').join('');
   go(Math.max(0, list.findIndex(s => s.id === at)));
 }
+// ── plays on by itself, like a story ───────────
+const AUTO = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const play = { t: 0, dur: 0, held: false, last: 0 };
+function playFor(ms) { play.t = 0; play.dur = AUTO ? ms : 0; play.last = performance.now(); }
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(250, now - play.last); play.last = now;
+  if (!play.dur || play.held || transitioning || document.hidden || !$('#player').classList.contains('on') || $('#modal').classList.contains('on') || document.querySelector('.ad-story')) return;
+  play.t += dt; const b = $('#bars b.now i'); if (b) b.style.width = Math.min(100, play.t / play.dur * 100) + '%';
+  if (play.t >= play.dur) { play.dur = 0; next(); }
+}, 100);
+const holdFor = (s, el) => s.hold || Math.max(5600, Math.min(10000, 3400 + el.textContent.replace(/\s+/g, ' ').trim().length * 34));
+{ let h = 0; const stage = $('#stage');
+  const free = () => { clearTimeout(h); if (play.held) { play.held = false; $('#player').classList.remove('held'); play.letGo = performance.now(); } };
+  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('button,a,input,video')) return; h = setTimeout(() => { play.held = true; $('#player').classList.add('held'); }, 280); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) stage.addEventListener(ev, free);
+  stage.addEventListener('contextmenu', (e) => e.preventDefault());
+}
 const api = {
+  after(ms) { playFor(ms); }, // a scene that waited for the viewer goes on from here
   sky, sound: Sound,
   next() { busyUntil = 0; next(); },
   summary: () => summaryUrl(),
@@ -218,7 +266,7 @@ function mascotFor(s, stage) {
 }
 async function go(i) {
   if (transitioning || i < 0 || i >= list.length || i === idx) return;
-  transitioning = true;
+  transitioning = true; play.dur = 0;
   const s = list[i], prev = list[idx], stage = $('#stage');
   const chapterChange = !prev || prev.ch !== s.ch;
   if (prev && prev.id === 'welcome' && window.Mascot && Mascot.shown()) await Mascot.enterDoor(stage.querySelector('.sc-welcome .gate'));
@@ -228,18 +276,19 @@ async function go(i) {
     Sound.whoosh(); sky.theme(s.ch);
     if (prev && window.Tx) Tx.clouds(stage);
     if (prev && window.Mascot && MASCOT_FLY[s.ch] && s.id !== 'pack' && film.mode !== 'memorial') { Mascot.mount(stage); Mascot.fly(); }
-    await sky.warpPulse(i === 0 ? 700 : 1100);
-  } else { window.Tx && Tx.stars(stage); await new Promise(r => setTimeout(r, 380)); }
+    await sky.warpPulse(i === 0 ? 700 : 900);
+  } else { window.Tx && Tx.stars(stage); await new Promise(r => setTimeout(r, 300)); }
   olds.forEach((o) => o.remove()); stage.querySelectorAll('.scene').forEach((o) => o.remove());
   const el = document.createElement('section');
-  el.className = `scene sc-${s.id} ch-${s.ch}`; el.innerHTML = s.html(film); stage.appendChild(el);
-  if (window.Tx) { Tx.filmEdges(stage); if (!['next', 'awardday', 'credits', 'multiverse'].includes(s.id)) Tx.constellation(el, i); }
+  el.className = `scene sc-${s.id} ch-${s.ch}${s.bleed ? ' bleed' : ''}`; $('#player').classList.toggle('bleeds', !!s.bleed); $('#player').classList.toggle('first', i === 1); el.innerHTML = s.html(film); stage.appendChild(el);
+  if (window.Tx) { Tx.filmEdges(stage); if (!s.bleed && !['next', 'awardday', 'credits', 'multiverse'].includes(s.id)) Tx.constellation(el, i); }
   idx = i; document.body.dataset.ch = s.ch;
   $('#chapter').textContent = CHAPTERS[s.ch];
-  document.querySelectorAll('#bars b').forEach((b, k) => b.className = k < i ? 'done' : k === i ? 'now' : '');
+  document.querySelectorAll('#bars b').forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'now' : ''; b.firstChild.style.width = ''; });
   requestAnimationFrame(() => el.classList.add('on'));
   mascotFor(s, stage);
   try { s.enter && s.enter(el, film, api); } catch (e) { console.error(e); }
+  if (!s.wait) playFor(holdFor(s, el));
   busyUntil = performance.now() + 1300;
   transitioning = false;
 }
@@ -251,6 +300,7 @@ function tap(dir) {
   dir > 0 ? next() : back();
 }
 $('#stage').addEventListener('click', (e) => {
+  if (performance.now() - (play.letGo || 0) < 350) return; // that was a hold, not a tap
   const act = e.target.closest('[data-act]');
   if (act) { e.stopPropagation(); const a = act.dataset.act; if (a === 'next') { busyUntil = 0; next(); } else if (a === 'share') share(); else if (a === 'save') saveSummary(); else if (a === 'replay') start(film); return; }
   const z = e.target.closest('[data-zoom]'); if (z && z.dataset.zoom) { e.stopPropagation(); zoom(z.dataset.zoom); return; }
@@ -259,7 +309,7 @@ $('#stage').addEventListener('click', (e) => {
 });
 let sx = null;
 $('#stage').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
-$('#stage').addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) { e.preventDefault(); busyUntil = 0; dx < 0 ? next() : back(); } });
+$('#stage').addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60 && !play.held) { e.preventDefault(); busyUntil = 0; dx < 0 ? next() : back(); } });
 document.addEventListener('keydown', (e) => { if (!$('#player').classList.contains('on')) return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); tap(1); } else if (e.key === 'ArrowLeft') tap(-1); else if (e.key === 'Escape') closeModal(); });
 $('#mute').addEventListener('click', (e) => { e.stopPropagation(); Sound.on = !Sound.on; $('#mute').classList.toggle('off', !Sound.on); $('#mute').setAttribute('aria-label', Sound.on ? 'ปิดเสียง' : 'เปิดเสียง'); });
 $('#exit').addEventListener('click', (e) => { e.stopPropagation(); show(token && film && !film.generic ? 'gate' : 'land'); sky.theme('gateway'); });
@@ -343,7 +393,7 @@ async function shareCard(f) {
   x.fillStyle = '#cfc4f5'; x.font = '500 28px Outfit, sans-serif'; x.fillText('MY 2026 IN FRAMES', W / 2, fy + fh + 56);
   // the year in numbers: up to six tiles, with last year beside where there is one
   const P = f.prev || {}, tiles = [];
-  if (f.dump && f.mode !== 'memorial') {
+  if (f.dump && f.dump.slots > 0 && f.mode !== 'memorial') {
     tiles.push([`${f.dump.slots}`, 'เฟรมใน Dump', P.slots != null ? `ปีก่อน: ${P.slots}` : '']);
     tiles.push([`${Number(f.dump.airtime).toFixed(1)}%`, 'Airtime', P.airtime != null ? `ปีก่อน: ${P.airtime}%` : '']);
     if (f.dump.rank) tiles.push([`#${f.dump.rank}`, `จาก ${f.dump.total_people} คน`, P.rank ? `ปีก่อน: #${P.rank}` : '']);
@@ -351,6 +401,9 @@ async function shareCard(f) {
   if (f.friendship_years >= 1) tiles.push([`${f.friendship_years}`, 'ปีที่รู้จักกัน', f.first_met_year ? `ตั้งแต่ ${f.first_met_year}` : '']);
   if (f.memories?.photo_count) tiles.push([`${f.memories.photo_count}`, 'ภาพร่วมกัน', f.memories.event_count ? `${f.memories.event_count} เหตุการณ์` : '']);
   if (f.card?.collector_number) tiles.push([`#${f.card.collector_number}`, 'ผู้สะสมการ์ด', f.card.history?.length > 1 ? `สะสม ${f.card.history.length} ปี` : '']);
+  if (f.seen > (f.dump?.slots || 0)) tiles.push([`${f.seen}`, 'เฟรมในทุก Dump', 'ตั้งแต่ปี 2022']);
+  if (f.met?.date) tiles.push([Scenes.thDay(f.met.date), 'วันแรกที่เจอปีนี้', f.met.no ? `คนที่ ${f.met.no} จาก ${f.met.of}` : '']);
+  if ((f.achievements || []).length && tiles.length < 3) tiles.push([`${f.achievements.length}`, 'รางวัลปีนี้', 'Banno Award']);
   const T = tiles.slice(0, 6), cols = T.length <= 4 ? T.length || 1 : 3, rowsN = Math.ceil(T.length / cols), gap = 18, tw = (W - 140 - gap * (cols - 1)) / cols, th = 172, ty0 = 1220;
   T.forEach(([v, l, n], i) => { const col = i % cols, row = Math.floor(i / cols), bx = 70 + col * (tw + gap), by = ty0 + row * (th + gap);
     x.fillStyle = 'rgba(255,255,255,.08)'; x.strokeStyle = 'rgba(255,216,115,.35)'; x.lineWidth = 2; x.beginPath(); x.roundRect(bx, by, tw, th, 26); x.fill(); x.stroke();
@@ -408,7 +461,7 @@ function testMenu() {
     if (b.dataset.burst) { setOpen(false); Sound.unlock(); return Burst.open({ recognize: (im) => safeRecognize(im), designs: DESIGNS, seenAt: CARD_SEEN }); }
     if (b.dataset.film) {
       try {
-        const f = await fetch(`films/${b.dataset.film}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); setOpen(false);
+        const f = await fetch(`films/${b.dataset.film}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); setOpen(false); await openSealed(f, b.dataset.film);
         if (!$('#tmSim').checked) return start(f, at);
         film = f; $('#gateName').textContent = f.nickname; Sound.unlock();
         runScan(await ScanFX.samplePhoto(DESIGNS.find(d => edKey(d.id) === (f.card?.editions || [])[0]) || DESIGNS[0]), 'gate');

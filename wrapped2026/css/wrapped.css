@@ -141,7 +141,9 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .tl{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 11px "Space Grotesk","IBM Plex Sans Thai",sans-serif;color:var(--soft);animation:rise .5s calc(var(--i) * .08s + .6s) both}
 .tl i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
 .tl:last-child i{width:16px;height:16px;background:#fff}
-.timeline{background:linear-gradient(var(--gold),var(--gold)) 0 4px/100% 2px no-repeat}
+.timeline{background:linear-gradient(var(--gold),var(--gold)) 0 7px/100% 2px no-repeat}
+.timeline{align-items:flex-start}.tl span{min-height:1.4em}
+.tl i{margin:3px 0}.tl:last-child i{margin:0}
 .route-orb{width:min(42vw,170px);animation:clockIn 1.2s both,spinR 30s linear infinite}
 .route-orb svg,.art-crystal{width:100%;display:block}
 
@@ -830,3 +832,63 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .awake .nx-sil{filter:drop-shadow(0 0 2px rgba(255,226,170,.85)) drop-shadow(0 0 30px rgba(170,140,255,.7))}
 .awake .nx-glow{animation:nxGlow 2.6s ease-in-out infinite}
 .sc-next.fast .nx-rays{opacity:1}
+
+/* ── plays on by itself ── */
+.bars b.now i{animation:none;width:0;transition:width .12s linear}
+.stage{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.held .scene *,.held .scene *::before,.held .scene *::after{animation-play-state:paused!important}
+.hud{transition:opacity .25s}.held .hud{opacity:0}
+.tap-hint{opacity:0;transition:opacity .6s}.first .tap-hint{opacity:1}
+.gold{color:#ffe08a}
+
+/* ── our dump: a full-screen page of their own cells ── */
+.scene.bleed{padding:0;gap:0;overflow:hidden}
+.bleeds .film-edge{opacity:0}
+.bleeds .hud{z-index:6}
+.bleeds .hud::before{content:"";position:absolute;inset:0 0 -46px;z-index:-1;background:linear-gradient(rgba(6,6,30,.72),transparent);pointer-events:none}
+.dgrid{position:absolute;inset:0;display:flex;flex-direction:column;background:#06061e;transform-origin:50% 50%}
+.dr{flex:1 1 0;display:flex;min-height:0}
+.dc{flex:1 1 0;min-width:0;overflow:hidden;opacity:0}
+.dc img{width:100%;height:100%;object-fit:cover;display:block}
+.scene.on .dc{animation:dcIn .5s calc(.35s + var(--i) * .075s) cubic-bezier(.2,.9,.25,1) forwards}
+.scene.on .dc img{animation:dcSettle 1.1s calc(.35s + var(--i) * .075s) cubic-bezier(.2,.8,.2,1) both}
+.scene.on .dgrid{animation:dPush 9s 1s ease-out both}
+@keyframes dcIn{0%{opacity:0;filter:brightness(2.4)}60%{opacity:1}100%{opacity:1;filter:none}}
+@keyframes dcSettle{from{transform:scale(1.22)}to{transform:none}}
+@keyframes dPush{to{transform:scale(1.035)}}
+.dshade{position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(transparent,rgba(6,6,30,.8));opacity:0;pointer-events:none}
+.scene.on .dshade{animation:fadeIn .9s 2.4s forwards}
+.dstick{position:absolute;left:18px;top:max(96px,calc(env(safe-area-inset-top) + 86px));z-index:4;display:grid;gap:1px;text-align:left;padding:9px 15px 10px;border-radius:13px;rotate:-3deg;
+  background:linear-gradient(160deg,#fff3cf,#ffd873);color:#231a4e;box-shadow:0 8px 24px rgba(6,6,30,.45);opacity:0}
+.dstick b{font:700 21px/1.1 Outfit,"IBM Plex Sans Thai",sans-serif}
+.dstick span{font:500 12.5px/1.3 Outfit,"IBM Plex Sans Thai",sans-serif;color:#4a3d80}
+.scene.on .dstick{animation:stickIn .55s 2.2s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes stickIn{from{opacity:0;transform:scale(1.5) rotate(5deg)}to{opacity:1;transform:none}}
+.dend{position:absolute!important;left:22px;right:22px;bottom:max(38px,calc(env(safe-area-inset-bottom) + 28px));opacity:0}
+.dend .th-h{font-size:clamp(23px,6.6vw,30px);color:#fff}
+.scene.on .dend{animation:rise .8s 2.8s both}
+/* one to five cells: prints hanging in the sky */
+.prints{position:relative;width:min(100%,330px);height:min(50vh,400px);margin:0 auto 14px;flex:none}
+.pr{position:absolute;margin:0;width:var(--w,46%);left:var(--l);top:var(--t);rotate:var(--rot);padding:7px 7px 5px;background:#fbf8ff;border-radius:5px;box-shadow:0 14px 34px rgba(0,0,0,.45);opacity:0}
+.pr img{width:100%;aspect-ratio:216/256;object-fit:cover;display:block;border-radius:2px}
+.pr figcaption{font:500 12px/1.7 Outfit,sans-serif;color:#4a4378;text-align:center}
+.scene.on .pr{animation:prIn .9s calc(.3s + var(--i) * .28s) cubic-bezier(.2,1.1,.3,1) forwards}
+@keyframes prIn{from{opacity:0;transform:translateY(-36px) rotate(7deg) scale(1.08)}to{opacity:1;transform:none}}
+.n1 .pr{--w:68%;--l:16%;--t:6%;--rot:-2deg}
+.n2 .pr0{--w:54%;--l:0%;--t:2%;--rot:-5deg}.n2 .pr1{--w:54%;--l:46%;--t:30%;--rot:4deg}
+.n3 .pr0{--w:47%;--l:1%;--t:0%;--rot:-5deg}.n3 .pr1{--w:47%;--l:52%;--t:8%;--rot:4deg}.n3 .pr2{--w:47%;--l:25%;--t:46%;--rot:-1deg}
+.n4 .pr0,.n5 .pr0{--w:43%;--l:3%;--t:0%;--rot:-4deg}.n4 .pr1,.n5 .pr1{--w:43%;--l:54%;--t:5%;--rot:3deg}.n4 .pr2,.n5 .pr2{--w:43%;--l:2%;--t:48%;--rot:3deg}.n4 .pr3,.n5 .pr3{--w:43%;--l:55%;--t:53%;--rot:-4deg}
+.n5 .pr{--w:38%}.n5 .pr4{--w:38%;--l:31%;--t:27%;--rot:1deg}
+
+/* ── the first day of this season: a tear-off calendar ── */
+.cal{position:relative;width:min(52vw,206px);aspect-ratio:.86;margin:0 auto 22px;flex:none;perspective:700px}
+.cal-p{position:absolute;inset:0;border-radius:16px;background:#fbf7ff;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.cal-p.p1{display:flex;flex-direction:column;align-items:center;color:#231a4e;overflow:hidden}
+.cal-p span{align-self:stretch;padding:9px 0;text-align:center;font:600 18px/1.3 "IBM Plex Sans Thai",sans-serif;color:#3a2806;background:linear-gradient(#ffe08a,#f6c65f)}
+.cal-p b{margin:auto 0 0;font:700 clamp(74px,24vw,100px)/1 "Space Grotesk",sans-serif}
+.cal-p small{margin:4px 0 auto;font:600 15px/1 Outfit,sans-serif;color:#6b5fa5}
+.p2{rotate:3deg;opacity:.75}.p3{rotate:6.5deg;opacity:.45}
+.scene.on .p1{animation:calIn .9s .35s cubic-bezier(.3,1.2,.4,1) both;transform-origin:50% 0}
+@keyframes calIn{from{opacity:0;transform:rotateX(-75deg)}to{opacity:1;transform:none}}
+.scene.fast .dgrid{animation:none}
+@media (prefers-reduced-motion:reduce){.scene.on .dgrid,.scene.on .dc img{animation:none}}
