@@ -7,7 +7,7 @@ const token = (params.get('c') || params.get('film') || '').replace(/[^\w-]/g, '
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const show = (id) => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
 
-// the key of the sealed part (photos and other people's names) is only in the friend's own link: #k=...
+// the key of the sealed part (photos and other people's names) is in the film itself (f.k); older links carry it as #k=...
 const linkKey = (() => { const k = (location.hash.match(/k=([\w-]{43})/) || [])[1]; return [k, token && store.get('bw26.k.' + token, '')].filter(Boolean); })();
 addEventListener('hashchange', () => { if (/k=/.test(location.hash)) location.reload(); }); // the full link pasted over an open film
 let film = null, sealed = Promise.resolve(), list = [], idx = -1, busyUntil = 0, transitioning = false;
@@ -132,8 +132,7 @@ async function boot() {
     try {
       const r = await fetch(`films/${token}.json`, { cache: 'no-cache' }); if (!r.ok) throw 0;
       film = await r.json();
-      sealed = (async (f) => { for (const k of linkKey) if (await openSealed(f, token, k)) break;
-        if (f.sealed === 2 && !f.cells) $('#gateKey').hidden = false; })(film); // pictures exist but this link has no key: say so
+      sealed = (async (f) => { for (const k of [f.k, ...linkKey]) if (await openSealed(f, token, k)) break; })(film);
       $('#gateName').textContent = film.nickname;
       show('gate');
     } catch { $('#landMsg').textContent = 'ไม่พบม้วนฟิล์มจากลิงก์นี้ ลองสแกนการ์ดเพื่อดูเวอร์ชันทั่วไปได้เลย'; show('land'); }
@@ -551,7 +550,7 @@ function testMenu() {
     if (b.dataset.burst) { setOpen(false); Sound.unlock(); return Burst.open({ recognize: (im) => safeRecognize(im), designs: DESIGNS, seenAt: CARD_SEEN }); }
     if (b.dataset.film) {
       try {
-        const f = await fetch(`films/${b.dataset.film}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); setOpen(false); await openSealed(f, b.dataset.film);
+        const f = await fetch(`films/${b.dataset.film}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); setOpen(false); await openSealed(f, b.dataset.film, f.k);
         if (!$('#tmSim').checked) return start(f, at);
         film = f; $('#gateName').textContent = f.nickname; Sound.unlock();
         runScan(await ScanFX.samplePhoto(DESIGNS.find(d => edKey(d.id) === (f.card?.editions || [])[0]) || DESIGNS[0]), 'gate');

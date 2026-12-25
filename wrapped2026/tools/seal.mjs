@@ -1,6 +1,6 @@
 // Seals each friend's private part (Dump photos, who they are seen with, shared groups) with AES-256-GCM.
 // stdin: [{ in: "plain file", out: "sealed file", key: "base64url, 32 bytes" }]. Sealed file = iv(12) + ciphertext + tag(16).
-// The key is only in the friend's own link (#k=...), never in the site or the repo.
+// The key is in the film's own JSON (k), so a nickname is enough to open it.
 import { createCipheriv, randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 for (const j of JSON.parse(readFileSync(0, 'utf8'))) {

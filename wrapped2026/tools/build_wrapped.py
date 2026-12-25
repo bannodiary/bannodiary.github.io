@@ -9,9 +9,9 @@ Private CSVs live in wrapped2026/private/ (gitignored). Only the minimal per-per
 is written to films/, and only for rows with publish=yes. Memorial rows also need
 publish=yes plus story_mode=memorial; the player then skips the ranking scenes.
 
-Photos and anything about other people go into films/<token>.bin, sealed with a key that exists only in
-private/keys.csv and in the friend's own link (private/links.csv, "#k=..."). Without it the film still
-plays, just without those scenes.
+Photos and anything about other people go into films/<token>.bin, sealed with a key. Since 2026-12-26 the key
+is also written in the film's own JSON ("k"), as Banno decided: hundreds of friends cannot each be sent a personal link, so a
+nickname opens everything. The sealing now only keeps the pictures from lying around as plain image files.
 """
 import base64, csv, json, sys, secrets, argparse, hashlib, re, unicodedata, shutil, subprocess, tempfile
 from collections import Counter, defaultdict
@@ -237,9 +237,9 @@ def build(src, out, prefix):
             meta = json.dumps(priv, ensure_ascii=False).encode('utf-8')
             (tmp / token).write_bytes(len(meta).to_bytes(4, 'big') + meta + sheet)
             seals.append({'in': str(tmp / token), 'out': str(out / f'{prefix}{token}.bin'), 'key': key})
-            f['sealed'] = 2 if sheet else 1  # 2 = there are pictures
+            f['sealed'] = 2 if sheet else 1; f['k'] = key  # 2 = there are pictures
         links.append([f['nickname'], pid, f.get('story_type'), len((priv.get('cells') or {}).get('cells', [])),
-                      f'https://bannodiary.github.io/wrapped2026/?c={prefix}{token}' + (f'#k={keys[token]}' if priv else '')])
+                      f'https://bannodiary.github.io/wrapped2026/?c={prefix}{token}'])
         f = prune(f)
         (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
         written.append(f'{prefix}{token}.json ← {pid}')
@@ -255,7 +255,7 @@ def build(src, out, prefix):
         with (Path(src) / name).open('w', encoding='utf-8-sig', newline='') as fh:
             w = csv.writer(fh); w.writerow(head); w.writerows(data)
     opener(Path(src) / 'links.html', links)
-    print(f'{len(seals)} sealed part(s); personal links with their keys: {Path(src) / "links.csv"}')
+    print(f'{len(seals)} sealed part(s); links: {Path(src) / "links.csv"}')
     # name lookup: films/n/<hash>.json, so a friend can type a nickname without the site exposing a list of everyone
     nd = out / 'n'
     if not prefix:
@@ -277,7 +277,7 @@ def prune(o):
 
 
 def opener(p, links):
-    """private/links.html: every friend's personal link to open or copy. For Banno only, it holds all the keys."""
+    """private/links.html: every friend's personal link to open or copy. For Banno only: it lists everyone."""
     esc = lambda s: str(s).replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')
     li = ''.join(f'<li data-n="{esc(n).lower()} {esc(i).lower()}"><b>{esc(n)}</b><span>{str(k) + " รูป" if k else "ไม่มีรูป"}</span>'
                  f'<a href="{esc(u)}" target="_blank" rel="noopener">เปิดดู</a><button data-u="{esc(u)}">คัดลอกลิงก์</button></li>'
@@ -287,7 +287,7 @@ def opener(p, links):
 input{{width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;border-radius:12px;border:1px solid #6a5fb0;background:#201a55;color:#fff}}
 ul{{list-style:none;padding:0}}li{{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #2f2870}}li[hidden]{{display:none}}b{{flex:1;font-weight:600}}span{{color:#c9c0f0;font-size:14px}}
 a,button{{font:inherit;font-size:14px;padding:7px 14px;border-radius:99px;border:1px solid #ffd873;color:#ffe08a;background:none;text-decoration:none;cursor:pointer;white-space:nowrap}}button{{background:#ffd873;color:#231a4e}}</style>
-<h1>ลิงก์ส่วนตัวของทุกคน</h1><p>หน้านี้มีกุญแจเปิดรูปของทุกคน เก็บไว้ดูเองเท่านั้น ส่งให้เพื่อนเฉพาะลิงก์ของเขา</p><input id="q" placeholder="ค้นหาชื่อ" autofocus><ul>{li}</ul>
+<h1>ลิงก์ส่วนตัวของทุกคน</h1><p>เพื่อนพิมพ์ชื่อเล่นที่หน้าเว็บก็เปิดได้เลย หน้านี้ไว้ให้ Banno เปิดดูของแต่ละคน</p><input id="q" placeholder="ค้นหาชื่อ" autofocus><ul>{li}</ul>
 <script>q.oninput=()=>document.querySelectorAll('li').forEach(l=>l.hidden=!l.dataset.n.includes(q.value.trim().toLowerCase()));
 onclick=e=>{{const b=e.target.closest('button');if(!b)return;const t=document.createElement('textarea');t.value=b.dataset.u;document.body.append(t);t.select();document.execCommand('copy');t.remove();b.textContent='คัดลอกแล้ว';setTimeout(()=>b.textContent='คัดลอกลิงก์',1500)}}</script></html>""", encoding='utf-8')
 
