@@ -136,6 +136,10 @@ class Dumps:
             o = next((o for o in picked if o['r'] is r and o['i'] == i), None)
             if not o: o = {'r': r, 'i': i, 'ym': r['month'], 'at': s.score(r, i, p['id'])[1], 'more': 1}; picked.append(o)
             f['partner'] = {'photo': picked.index(o), 'who': [{'name': names[k], 'n': n} for k, n in top]}
+        # for the charts: every tagged frame, by month of this year and by year
+        every = [r['month'] for r in s.rows for who in s.cells[r['id']].values() if p['id'] in who]
+        f['m26'] = [every.count(f'{YEAR}-{m:02d}') for m in range(1, 13)]
+        f['years'] = {y: sum(m.startswith(str(y)) for m in every) for y in sorted({int(r['month'][:4]) for r in s.rows})}
         duo = sum(set(who) == {p['id'], 'me'} for _, _, who in L)
         if duo: f['duo'] = duo
         if len(months) > 1: f['first'] = min(months); f['months'] = len(months)

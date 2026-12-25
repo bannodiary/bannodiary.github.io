@@ -366,12 +366,12 @@
       enter: (el, f, api) => later(el, 400 + f.hall.length * 250, () => api.sound.sparkle()) },
 
     { id: 'achievements', wait: 1, ch: 'starlight', when: (f) => (f.achievements || []).some(a => ACH[a] || a.title),
-      html: (f) => { const list = f.achievements.map(a => typeof a === 'string' ? ACH[a] && { id: a, t: ACH[a][0], d: ACH[a][1], k: ACH[a][2] } : { t: a.title, d: a.desc || '', k: a.kind || 'gold' }).filter(Boolean).slice(0, 3);
+      html: (f) => { const list = f.achievements.map(a => typeof a === 'string' ? ACH[a] && { id: a, t: ACH[a][0], d: ACH[a][1], k: ACH[a][2] } : { t: (a.title || '').replace(/^Banno Award:\s*/, ''), by: /^Banno Award:/.test(a.title || ''), d: a.desc || '', k: a.kind || 'gold' }).filter(Boolean).slice(0, 3);
         return `
         <div class="copy"><p class="eyebrow en">Achievement Unlocked</p><h2 class="th-h">คุณปลดล็อกรางวัลประจำปีแล้ว!</h2><p class="mini">แตะดาวเพื่อเปิดรางวัล</p></div>
-        <div class="awards n${list.length}">${list.map((a, i) => `<button class="award" style="--i:${i}"><div class="aw-in">
+        <div class="awards n${list.length}">${list.map((a, i) => `<button class="award${a.t.length > 24 || a.d.length > 34 ? ' wide' : ''}" style="--i:${i}"><div class="aw-in">
           <div class="aw-front">${Art.crystalStar(a.k)}</div>
-          <div class="aw-back ${a.k}"><div class="aw-star">${Art.sparkle('#fff')}</div><b class="en">${esc(a.t)}</b><span>${esc(a.d)}</span></div></div></button>`).join('')}</div>`; },
+          <div class="aw-back ${a.k}"><div class="aw-star">${Art.sparkle('#fff')}</div>${a.by ? '<small>Banno Award</small>' : ''}<b class="en">${esc(a.t)}</b><span>${esc(a.d)}</span></div></div></button>`).join('')}</div>`; },
       enter: (el, f, api) => {
         el.querySelectorAll('.award').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (b.classList.contains('open')) return; b.classList.add('open'); if (!el.querySelector('.award:not(.open)')) api.after(3600); api.sound.chime(); api.burstAt(b, { colors: ['#ffe08a', '#fff', '#ffd36b'], n: 50 }); }));
       } },
@@ -449,9 +449,9 @@
       } },
 
     { id: 'collector', ch: 'starlight', when: (f) => !!f.card,
-      html: (f) => { const c = f.card, d = (window.DESIGNS || []).find(x => x.id === c.design_id);
+      html: (f) => { const c = f.card, d = (window.DESIGNS || []).find(x => x.id === c.design_id), blue = (c.editions || [])[0] === 'blue';
         return `
-        <div class="mini-card">${d ? `<img src="${d.image}" alt="" style="translate:${d.dx}% 0">` : ''}</div>
+        <div class="mini-card${d ? '' : ` star${blue ? ' blue' : ''}`}">${d ? `<img src="${d.image}" alt="" style="translate:${d.dx}% 0">` : Art.crystalStar(blue ? 'ice' : 'gold')}</div>
         <div class="copy"><p class="eyebrow en">Collector Statistics</p>
           ${d ? `<h2 class="en-h">${esc(d.name)}</h2><p>${esc(d.th)}</p>` : (c.editions || []).length ? `<h2 class="en-h">${esc(c.editions.map(edName).join(' + '))}</h2>` : ''}
           ${c.received_date ? `<p>คุณได้รับของที่ระลึกประจำปี 2026 เมื่อวันที่ <b>${thDate(c.received_date)}</b></p>` : ''}
@@ -501,7 +501,7 @@
           ${f.message ? `<p class="msg">${esc(f.message)}</p>` : ''}</div>
         <div class="fin-card"><i class="fin-load"></i><div class="fin-run"><figure><img alt="การ์ดสรุป Banno's Diary 2026 Wrapped ของ${esc(f.nickname)}"></figure>${[0, 1].map((pg) => (dumpPage(f, pg).length ? `<figure><img alt="Dump ของ${esc(f.nickname)}"></figure>` : '')).join('')}</div></div>
         <div class="copy bottom end">
-          ${dumpPage(f, 0).length ? `<div class="fin-tabs"><button class="on">สรุปปี 2026</button><button>Our Dump${dumpPage(f, 1).length ? ' 1' : ''}</button>${dumpPage(f, 1).length ? '<button>Our Dump 2</button>' : ''}</div>` : ''}
+${dumpPage(f, 0).length ? `<div class="fin-dots" aria-hidden="true">${[0, 1, 2].slice(0, dumpPage(f, 1).length ? 3 : 2).map((i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}
           <div class="row"><button class="cta" data-act="save">บันทึกภาพนี้</button><button class="cta ghost" data-act="replay">ดูอีกครั้ง</button></div>
         </div>`; },
       // once the constellation is complete, the summary picture of the year comes up, ready to save
@@ -511,14 +511,21 @@
           sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.removeAttribute('preserveAspectRatio');
           pl.setAttribute('points', pl.getAttribute('points').split(' ').map((q) => { const [a, b] = q.split(',').map(Number); return `${a / 100 * W},${b / 100 * H}`; }).join(' ')); }
         api.sound.chime();
-        const run = el.querySelector('.fin-run'), ims = [...run.querySelectorAll('img')], tabs = [...el.querySelectorAll('.fin-tabs button')];
+        const run = el.querySelector('.fin-run'), figs = [...run.children], ims = figs.map((q) => q.firstElementChild), dots = [...el.querySelectorAll('.fin-dots i')];
         const put = (i) => api.picture(i).then((u) => { ims[i].src = u; return ims[i].decode().catch(() => {}); }).catch(() => {});
-        const ready = put(0); ready.then(async () => { for (let i = 1; i < ims.length; i++) await put(i); });
-        // swipe between the pictures, or use the tabs; "save" saves the one in view
-        const show = (i) => { el.dataset.pic = i; tabs.forEach((b, k) => b.classList.toggle('on', k === i)); }; let still = 0;
-        run.addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => show(Math.round(run.scrollLeft / run.clientWidth)), 140); }, { passive: true });
-        tabs.forEach((b, i) => b.addEventListener('click', () => { show(i); run.scrollTo({ left: i * run.clientWidth, behavior: 'smooth' });
-          setTimeout(() => { if (el.dataset.pic === String(i) && Math.abs(run.scrollLeft - i * run.clientWidth) > 4) run.scrollLeft = i * run.clientWidth; }, 900); })); // some phones drop a smooth scroll
+        const ready = put(0), all = ready.then(async () => { for (let i = 1; i < ims.length; i++) await put(i); });
+        // the pictures go by on their own; a finger, mouse or wheel takes over. "Save" saves the one in the middle
+        const pos = (i) => figs[i].offsetLeft - (run.clientWidth - figs[i].offsetWidth) / 2, at = () => figs.reduce((m, _, i) => (Math.abs(pos(i) - run.scrollLeft) < Math.abs(pos(m) - run.scrollLeft) ? i : m), 0);
+        let still = 0, mine = false; const show = (i) => { el.dataset.pic = i; dots.forEach((b, k) => b.classList.toggle('on', k === i)); };
+        const glide = (i) => { show(i); run.scrollTo({ left: pos(i), behavior: 'smooth' }); setTimeout(() => { if (el.dataset.pic === String(i) && Math.abs(run.scrollLeft - pos(i)) > 4) run.scrollLeft = pos(i); }, 1000); };
+        run.addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => show(at()), 140); }, { passive: true });
+        for (const ev of ['pointerdown', 'touchstart', 'wheel']) el.addEventListener(ev, () => { mine = true; }, { passive: true });
+        { let x0 = null, s0 = 0; // drag with a mouse
+          run.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { x0 = e.clientX; s0 = run.scrollLeft; run.style.scrollSnapType = 'none'; run.setPointerCapture(e.pointerId); e.preventDefault(); } });
+          run.addEventListener('pointermove', (e) => { if (x0 != null) run.scrollLeft = s0 - (e.clientX - x0); });
+          for (const ev of ['pointerup', 'pointercancel']) run.addEventListener(ev, (e) => { if (x0 == null) return; const dx = e.clientX - x0, from = figs.reduce((m, _, i) => (Math.abs(pos(i) - s0) < Math.abs(pos(m) - s0) ? i : m), 0); x0 = null;
+            glide(Math.max(0, Math.min(figs.length - 1, from + (dx < -40 ? 1 : dx > 40 ? -1 : 0)))); setTimeout(() => { run.style.scrollSnapType = ''; }, 1050); }); }
+        if (ims.length > 1) all.then(() => { let n = 0; const step = () => { if (mine || !el.isConnected) return; if (el.classList.contains('s4') && !document.hidden && ++n > 6) { n = at() ? 2 : 0; glide((at() + 1) % ims.length); } setTimeout(step, 1000); }; step(); }); // 7 s on the summary, 5 on a Dump
         later(el, 2300, () => { el.classList.add('s2'); api.sound.sparkle(); });
         later(el, f.message ? 4600 : 3800, async () => {
           el.classList.add('s3'); api.sound.whoosh();

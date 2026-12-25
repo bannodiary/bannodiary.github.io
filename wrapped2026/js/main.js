@@ -403,71 +403,116 @@ async function shareCard(f) {
   x.fillText = (t, cx, y, max) => { let w = x.measureText(t).width; const k = max && w > max ? max / w : 1; w *= k;
     x.save(); x.translate(cx - w / 2, y); x.scale(k, 1); fill(t, 0, 0); x.restore(); };
   x.fillStyle = '#cfc4f5'; x.font = '600 36px Cinzel, serif'; x.fillText("BANNO'S DIARY · 2026 WRAPPED", W / 2, 110);
-  // a constellation behind the character
-  const C = [[120, 330], [260, 210], [420, 260], [660, 170], [860, 250], [950, 450], [820, 600]];
+  const TH = '"IBM Plex Sans Thai", sans-serif', NUM = '"Space Grotesk", "IBM Plex Sans Thai", sans-serif';
+  const left = (t, a, b, max) => { const w = x.measureText(t).width, k = max && w > max ? max / w : 1; x.save(); x.translate(a, b); x.scale(k, 1); fill(t, 0, 0); x.restore(); };
+  const panel = (a, b, w, h, r = 30) => { const q = x.createLinearGradient(0, b, 0, b + h); q.addColorStop(0, 'rgba(255,255,255,.13)'); q.addColorStop(1, 'rgba(255,255,255,.05)');
+    x.fillStyle = q; x.strokeStyle = 'rgba(255,216,115,.32)'; x.lineWidth = 2; x.beginPath(); x.roundRect(a, b, w, h, r); x.fill(); x.stroke(); };
+  const gold = (a, b) => { const q = x.createLinearGradient(0, a, 0, b); q.addColorStop(0, '#fff0bd'); q.addColorStop(1, '#f5b94a'); return q; };
+
+  // ── what this person has: charts, numbers and awards. Nothing they lack is shown ──
+  const live = f.mode !== 'memorial', D = live && f.dump?.slots > 0 ? f.dump : null, P = f.prev || {}, F = (live && f.facts) || {};
+  const years = F.years ? { ...F.years, ...(P.slots != null ? { 2025: P.slots } : {}) } : D && P.slots ? { 2025: P.slots, 2026: D.slots } : {};
+  const Y = Object.entries(years), m26 = F.m26 || [], hasM = m26.filter(Boolean).length > 1, hasY = live && Y.filter(([, n]) => n).length > 1;
+  const total = Y.reduce((a, [, n]) => a + n, 0), chart = hasM || hasY || !!D;
+  const tiles = [], add = (ok, ...t) => { if (ok) tiles.push(t); };
+  const pal = F.partner?.who[0];
+  add(D && !(chart && !hasM && !hasY), D && `${Number(D.airtime).toFixed(1)}%`, 'Airtime ปีนี้', P.airtime != null && P.airtime !== '' ? `ปีก่อน ${Number(P.airtime).toFixed(1)}%` : '');
+  add(D?.rank, `#${D?.rank}`, `จาก ${D?.total_people} คนใน Dump`, P.rank ? `ปีก่อน #${P.rank}` : '');
+  add(pal, pal?.name, 'เพื่อนร่วมเฟรม', `${pal?.n} เฟรมด้วยกัน`);
+  add(f.friendship_years >= 1, `${f.friendship_years} ปี`, 'ที่รู้จักกัน', f.first_met_year ? `ตั้งแต่ ${f.first_met_year}` : '');
+  add(F.duo, `${F.duo} เฟรม`, 'ที่มีแค่เราสองคน');
+  add(F.streak, `${F.streak} เดือน`, 'อยู่ใน Dump ติดกัน');
+  add(f.met?.date, f.met && Scenes.thDay(f.met.date), 'วันแรกที่เจอปีนี้', f.met?.no ? `คนที่ ${f.met.no} จาก ${f.met.of}` : '');
+  add(f.universes >= 2, `${f.universes}`, 'จักรวาลที่เรามีร่วมกัน');
+  add(f.card?.collector_number, `#${f.card?.collector_number}`, 'ผู้สะสมการ์ด', f.card?.history?.length > 1 ? `สะสม ${f.card.history.length} ปี` : '');
+  add(f.memories?.photo_count, `${f.memories?.photo_count}`, 'ภาพร่วมกัน');
+  add((f.achievements || []).length > 1 && tiles.length < 6, `${(f.achievements || []).length}`, 'รางวัลปีนี้');
+  const T = tiles.slice(0, 6), split = [[], [1], [2], [3], [2, 2], [3, 2], [3, 3]][T.length], th = chart ? 146 : 176, gap = 16;
+  const ACH = Scenes.ACH || {}, chips = (f.achievements || []).map((a) => (typeof a === 'string' ? ACH[a] && ACH[a][0] : (a.title || '').replace(/^Banno Award:\s*/, ''))).filter(Boolean).slice(0, 3);
+  x.font = `500 30px ${TH}`; const chipRows = []; { let acc = 0; for (let t of chips) { let w = x.measureText(t).width + 86;
+    if (w > 900) { // a long award name goes on two lines, cut where a word ends
+      const words = window.Intl?.Segmenter ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(t)].map((q) => q.segment) : t.split(/(?<= )/); let a = '';
+      while (words.length > 1 && x.measureText(a + words[0]).width < (w - 86) / 2) a += words.shift();
+      t = [a.trim(), words.join('').trim()]; w = Math.min(Math.max(...t.map((q) => x.measureText(q).width)) + 96, 940); }
+    if (!chipRows.length || acc + w > 940) { chipRows.push([]); acc = 0; } chipRows[chipRows.length - 1].push([t, w]); acc += w + 14; } }
+  if (chart && split.length > 1) chipRows.length = Math.min(chipRows.length, 1);
+
+  // ── the space is shared out: the character takes what the rest leaves, and the gaps between are even ──
+  const NAME = 158, FILM = 226, CHART = chart ? 318 : 0, TILES = split.length * (th + gap) - (split.length ? gap : 0), chipH = (row) => (row.some(([t]) => Array.isArray(t)) ? 98 : 54), CHIPS = chipRows.length ? chipRows.reduce((a, r) => a + chipH(r) + 12, -12) : 0;
+  const parts = [NAME, FILM, CHART, TILES, CHIPS].filter(Boolean), top = 142, bottom = 1764, free = bottom - top - parts.reduce((a, b) => a + b, 0);
+  const CH = Math.max(330, Math.min(600, free - parts.length * 30)), G = Math.max(16, Math.min(64, (free - CH) / parts.length));
+  let y = top + Math.max(0, (free - CH - G * parts.length) / 2);
+
+  // the character in the middle, a constellation behind: the person's card design, or Banno 2026 herself
+  const k0 = CH / 540, mid = y + CH / 2, C = [[-420, -120], [-280, -235], [-120, -190], [140, -262], [330, -190], [420, 10], [300, 175]].map(([a, b]) => [540 + a, mid + b * k0]);
   x.strokeStyle = 'rgba(255,232,170,.42)'; x.lineWidth = 2.5; x.beginPath(); C.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke();
   C.forEach(([a, b], i) => { glow(a, b, 26, 'rgba(255,224,150,.7)'); star(a, b, i % 2 ? 13 : 19, '#fff'); });
-  // the character, big in the middle: the person's card design, or Banno 2026 herself
-  glow(540, 450, 330, 'rgba(255,214,140,.28)');
-  const d = DESIGNS.find(z => z.id === f.card?.design_id);
-  const cardIm = d && await load(d.image);
-  if (cardIm) { const ch = 520, cw = ch * cardIm.width / cardIm.height;
-    x.save(); x.shadowColor = 'rgba(255,214,140,.6)'; x.shadowBlur = 60; x.drawImage(cardIm, 540 - cw / 2 + (d.dx || 0) / 100 * cw, 170, cw, ch); x.restore(); }
+  glow(540, mid, CH * .62, 'rgba(255,214,140,.28)');
+  const d = DESIGNS.find(z => z.id === f.card?.design_id), cardIm = d && await load(d.image);
+  if (cardIm) { const cw = CH * cardIm.width / cardIm.height;
+    x.save(); x.shadowColor = 'rgba(255,214,140,.6)'; x.shadowBlur = 60; x.drawImage(cardIm, 540 - cw / 2 + (d.dx || 0) / 100 * cw, y, cw, CH); x.restore(); }
   else if (window.Mascot && Mascot.LAYERS) {
-    const mh = 540, mw = mh * 1025 / 1088, mx = 540 - mw / 2, my = 160;
-    const ims = await Promise.all(Mascot.LAYERS.map(([n]) => load(`assets/mascot/${n}.webp`)));
+    const mw = CH * 1025 / 1088, mx = 540 - mw / 2, ims = await Promise.all(Mascot.LAYERS.map(([n]) => load(`assets/mascot/${n}.webp`)));
     x.save(); x.shadowColor = 'rgba(255,224,170,.55)'; x.shadowBlur = 50;
-    Mascot.LAYERS.forEach(([, lx, ly, lw, lh], i) => { if (ims[i]) x.drawImage(ims[i], mx + lx / 100 * mw, my + ly / 100 * mh, lw / 100 * mw, lh / 100 * mh); });
+    Mascot.LAYERS.forEach(([, lx, ly, lw, lh], i) => { if (ims[i]) x.drawImage(ims[i], mx + lx / 100 * mw, y + ly / 100 * CH, lw / 100 * mw, lh / 100 * CH); });
     x.restore(); }
-  x.fillStyle = '#fff'; x.font = '600 92px "IBM Plex Sans Thai", sans-serif'; x.fillText(f.nickname, W / 2, 800, 960);
-  x.fillStyle = '#e9e4ff'; x.font = '500 36px "IBM Plex Sans Thai", sans-serif';
+  y += CH + G;
+  x.fillStyle = '#fff'; x.font = `600 84px ${TH}`; x.fillText(f.nickname, W / 2, y + 78, 940);
   const sub = [d && d.name, f.first_met_year && `รู้จักกันตั้งแต่ ${f.first_met_year}`, f.origin && f.origin.name].filter(Boolean).join('  ·  ');
-  if (sub) x.fillText(sub, W / 2, 862, 960);
-  // film strip: the person's own Dump frames first, then highlights, then drawn memories
-  const pics = Scenes.filmPics(f);
-  const fy = 905, fh = 250;
-  x.save(); x.translate(540, fy + fh / 2); x.rotate(-.035); x.translate(-540, -(fy + fh / 2));
-  x.fillStyle = '#0d0b24'; x.fillRect(-20, fy, W + 40, fh);
-  x.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 30; i++) { x.beginPath(); x.roundRect(10 + i * 38, fy + 12, 20, 16, 3); x.roundRect(10 + i * 38, fy + fh - 28, 20, 16, 3); x.fill(); }
-  for (let i = 0; i < 5; i++) { const im = await load(pics.length && pics[i % pics.length].src) || await load(svgSrc(Art.memoryArt(i + 21)));
-    const bx = 34 + i * 206, by = fy + 40, bw = 190, bh = fh - 80;
-    x.save(); x.beginPath(); x.roundRect(bx, by, bw, bh, 8); x.clip();
-    if (im) { const k = Math.max(bw / im.width, bh / im.height); x.drawImage(im, bx + (bw - im.width * k) / 2, by + (bh - im.height * k) / 2, im.width * k, im.height * k); }
-    x.restore(); }
-  x.restore();
-  x.fillStyle = '#cfc4f5'; x.font = '500 28px Outfit, sans-serif'; x.fillText('MY 2026 IN FRAMES', W / 2, fy + fh + 56);
-  // the year in numbers: up to six tiles, with last year beside where there is one
-  const P = f.prev || {}, tiles = [];
-  if (f.dump && f.dump.slots > 0 && f.mode !== 'memorial') {
-    tiles.push([`${f.dump.slots}`, 'เฟรมใน Dump', P.slots != null ? `ปีก่อน: ${P.slots}` : '']);
-    tiles.push([`${Number(f.dump.airtime).toFixed(1)}%`, 'Airtime', P.airtime != null ? `ปีก่อน: ${P.airtime}%` : '']);
-    if (f.dump.rank) tiles.push([`#${f.dump.rank}`, `จาก ${f.dump.total_people} คน`, P.rank ? `ปีก่อน: #${P.rank}` : '']);
-  }
-  if (f.friendship_years >= 1) tiles.push([`${f.friendship_years}`, 'ปีที่รู้จักกัน', f.first_met_year ? `ตั้งแต่ ${f.first_met_year}` : '']);
-  if (f.memories?.photo_count) tiles.push([`${f.memories.photo_count}`, 'ภาพร่วมกัน', f.memories.event_count ? `${f.memories.event_count} เหตุการณ์` : '']);
-  if (f.card?.collector_number) tiles.push([`#${f.card.collector_number}`, 'ผู้สะสมการ์ด', f.card.history?.length > 1 ? `สะสม ${f.card.history.length} ปี` : '']);
-  if (f.seen > (f.dump?.slots || 0)) tiles.push([`${f.seen}`, 'เฟรมในทุก Dump', 'ตั้งแต่ปี 2022']);
-  if (f.met?.date) tiles.push([Scenes.thDay(f.met.date), 'วันแรกที่เจอปีนี้', f.met.no ? `คนที่ ${f.met.no} จาก ${f.met.of}` : '']);
-  if ((f.achievements || []).length && tiles.length < 3) tiles.push([`${f.achievements.length}`, 'รางวัลปีนี้', 'Banno Award']);
-  const T = tiles.slice(0, 6), cols = T.length <= 4 ? T.length || 1 : 3, rowsN = Math.ceil(T.length / cols), gap = 18, tw = (W - 140 - gap * (cols - 1)) / cols, th = 172, ty0 = 1220;
-  T.forEach(([v, l, n], i) => { const col = i % cols, row = Math.floor(i / cols), bx = 70 + col * (tw + gap), by = ty0 + row * (th + gap);
-    x.fillStyle = 'rgba(255,255,255,.08)'; x.strokeStyle = 'rgba(255,216,115,.35)'; x.lineWidth = 2; x.beginPath(); x.roundRect(bx, by, tw, th, 26); x.fill(); x.stroke();
-    x.fillStyle = '#ffe08a'; x.font = '600 70px "Space Grotesk", sans-serif'; x.fillText(v, bx + tw / 2, by + 82, tw - 24);
-    x.fillStyle = '#fff'; x.font = '500 29px "IBM Plex Sans Thai", sans-serif'; x.fillText(l, bx + tw / 2, by + 124, tw - 16);
-    if (n) { x.fillStyle = '#a99fd8'; x.font = '500 24px "IBM Plex Sans Thai", sans-serif'; x.fillText(n, bx + tw / 2, by + 156, tw - 16); } });
+  x.fillStyle = '#e9e4ff'; x.font = `500 34px ${TH}`; if (sub) x.fillText(sub, W / 2, y + 148, 940);
+  y += NAME + G;
+
+  // the film strip: this year's own frames first
+  { const pics = Scenes.filmPics(f), fh = FILM - 6;
+    x.save(); x.translate(540, y + fh / 2); x.rotate(-.03); x.translate(-540, -(y + fh / 2));
+    x.fillStyle = '#0d0b24'; x.fillRect(-20, y, W + 40, fh);
+    x.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 30; i++) { x.beginPath(); x.roundRect(10 + i * 38, y + 10, 20, 14, 3); x.roundRect(10 + i * 38, y + fh - 24, 20, 14, 3); x.fill(); }
+    for (let i = 0; i < 5; i++) { const im = await load(pics.length && pics[i % pics.length].src) || await load(svgSrc(Art.memoryArt(i + 21)));
+      const bx = 34 + i * 206, by = y + 34, bw = 190, bh = fh - 68;
+      x.save(); x.beginPath(); x.roundRect(bx, by, bw, bh, 8); x.clip();
+      if (im) { const k = Math.max(bw / im.width, bh / im.height); x.drawImage(im, bx + (bw - im.width * k) / 2, by + (bh - im.height * k) * .38, im.width * k, im.height * k); }
+      x.restore(); }
+    x.restore(); y += FILM + G; }
+
+  // charts: this year month by month, and year by year
+  const bars = (a, w, list, size) => { // list: [label, value]; the highest is gold
+    const base = y + CHART - 56, tall = 142, most = Math.max(...list.map(([, n]) => n), 1), step = w / list.length, bw = Math.min(step * .62, 74);
+    x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 2; x.beginPath(); x.moveTo(a, base); x.lineTo(a + w, base); x.stroke();
+    list.forEach(([l, n], i) => { const cx = a + step * (i + .5), h = n / most * tall, top1 = n === most;
+      if (n) { x.fillStyle = top1 ? gold(base - h, base) : 'rgba(178,160,255,.75)'; x.beginPath(); x.roundRect(cx - bw / 2, base - h, bw, h, [Math.min(12, h / 2), Math.min(12, h / 2), 0, 0]); x.fill();
+        x.fillStyle = top1 ? '#ffe08a' : '#e2dafc'; x.font = `600 26px ${NUM}`; x.fillText(String(n), cx, base - h - 10); }
+      x.fillStyle = top1 ? '#fff' : '#b9b0e6'; x.font = `500 ${size}px ${TH}`; const near = list.length > 8 && !top1 && (i % 2 || [i - 1, i + 1].some((q) => list[q]?.[1] === most)); // twelve months: every other name, and the best one
+      if (!near) x.fillText(l, cx, base + 34, list.length > 8 ? step * 1.7 : step - 2); }); };
+  const head = (a, w, t, big) => { x.fillStyle = '#fff'; x.font = `500 30px ${TH}`; left(t, a + 28, y + 50, w - 56 - (big ? 150 : 0));
+    if (big) { x.fillStyle = '#ffe08a'; x.font = `700 44px ${NUM}`; const bw = x.measureText(big).width; left(big, a + w - 28 - bw, y + 54); } };
+  if (chart) {
+    const yr = Y.map(([k, n]) => [k, n]), mon = 'ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' ');
+    if (hasM) { const w = hasY ? 574 : 940; panel(70, y, w, CHART); head(70, w, 'เฟรมของฉันในปี 2026', `${D ? D.slots : m26.reduce((a, b) => a + b, 0)}`); bars(86, w - 32, m26.map((n, i) => [mon[i], n]), 24);
+      if (hasY) { panel(660, y, 350, CHART); head(660, 350, 'ทุกปีรวมกัน', `${total}`); bars(676, 318, yr.map(([k, n]) => [`'${k.slice(2)}`, n]), 24); } }
+    else if (hasY) { panel(70, y, 940, CHART); head(70, 940, 'เฟรมของฉันในแต่ละปี', `${total}`); bars(110, 860, yr, 28); }
+    else { panel(70, y, 940, CHART); const cx = 250, cy = y + CHART / 2, r = 106, part = Math.min(1, D.airtime / 100); // one ring: their share of the year
+      x.lineWidth = 26; x.lineCap = 'round'; x.strokeStyle = 'rgba(255,255,255,.13)'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+      x.strokeStyle = '#ffd873'; x.beginPath(); x.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.max(.03, part * Math.PI * 2)); x.stroke();
+      x.fillStyle = '#ffe08a'; x.font = `700 50px ${NUM}`; x.fillText(`${Number(D.airtime).toFixed(1)}%`, cx, cy + 18, 170);
+      x.fillStyle = '#fff'; x.font = `600 74px ${NUM}`; left(`${D.slots} เฟรม`, 430, cy + 4, 540); x.fillStyle = '#d9d0fb'; x.font = `500 32px ${TH}`; left(`จากทั้งหมด ${D.total_slots} เฟรมใน Dump ปี 2026`, 430, cy + 62, 540); }
+    y += CHART + G; }
+
+  // the numbers
+  let ti = 0; split.forEach((n, r) => { const tw = (940 - gap * (n - 1)) / n;
+    for (let i = 0; i < n; i++, ti++) { const [v, l, note] = T[ti], bx = 70 + i * (tw + gap), by = y + r * (th + gap), cy = by + (th - (note ? 122 : 92)) / 2;
+      panel(bx, by, tw, th, 26); x.fillStyle = gold(cy, cy + 60); x.font = `600 54px ${NUM}`; x.fillText(v, bx + tw / 2, cy + 48, tw - 36);
+      x.fillStyle = '#fff'; x.font = `500 28px ${TH}`; x.fillText(l, bx + tw / 2, cy + 88, tw - 28);
+      if (note) { x.fillStyle = '#b3a9e2'; x.font = `500 23px ${TH}`; x.fillText(note, bx + tw / 2, cy + 119, tw - 28); } } });
+  if (split.length) y += TILES + G;
+
   // awards
-  const ACH = Scenes.ACH || {};
-  const aw = (f.achievements || []).map((a) => (typeof a === 'string' ? ACH[a] && ACH[a][0] : a.title)).filter(Boolean).slice(0, 3);
-  let ay = ty0 + rowsN * (th + gap) + 14;
-  if (aw.length) { x.font = '500 30px "IBM Plex Sans Thai", sans-serif';
-    const ws = aw.map((t) => Math.min(x.measureText(t).width + 86, 900));
-    const rows = [[]]; let acc = 0; aw.forEach((t, i) => { if (acc + ws[i] > 940 && rows[rows.length - 1].length) { rows.push([]); acc = 0; } rows[rows.length - 1].push([t, ws[i]]); acc += ws[i] + 14; });
-    rows.forEach((row) => { let cx = 540 - (row.reduce((a, [, w]) => a + w, 0) + 14 * (row.length - 1)) / 2;
-      row.forEach(([t, w]) => { x.fillStyle = 'rgba(255,214,120,.14)'; x.strokeStyle = 'rgba(255,214,120,.55)'; x.beginPath(); x.roundRect(cx, ay, w, 54, 27); x.fill(); x.stroke();
-        star(cx + 32, ay + 27, 12, '#ffe08a'); x.fillStyle = '#fff3d0'; x.fillText(t, cx + w / 2 + 14, ay + 37, w - 76); cx += w + 14; });
-      ay += 68; }); }
-  x.fillStyle = '#fff'; x.font = 'italic 600 66px "Cormorant Garamond", serif'; x.fillText('New Day, Same Joy.', W / 2, Math.max(ay + 70, 1790));
-  x.font = '500 28px Outfit, sans-serif'; x.fillStyle = '#8f86c8'; x.fillText('bannodiary.github.io/wrapped2026', W / 2, 1880);
+  x.lineWidth = 2; x.font = `500 30px ${TH}`;
+  chipRows.forEach((row) => { const h = chipH(row); let cx = 540 - (row.reduce((a, [, w]) => a + w, 0) + 14 * (row.length - 1)) / 2;
+    row.forEach(([t, w]) => { x.fillStyle = 'rgba(255,214,120,.14)'; x.strokeStyle = 'rgba(255,214,120,.55)'; x.beginPath(); x.roundRect(cx, y, w, h, 27); x.fill(); x.stroke();
+      star(cx + 34, y + h / 2, 12, '#ffe08a'); x.fillStyle = '#fff3d0'; [].concat(t).forEach((q, i, L) => x.fillText(q, cx + w / 2 + 14, y + 37 + i * 43 + (L.length < 2 ? (h - 54) / 2 : 0), w - 76)); cx += w + 14; });
+    y += h + 12; });
+  x.fillStyle = '#fff'; x.font = 'italic 600 54px "Cormorant Garamond", serif'; x.fillText('New Day, Same Joy.', W / 2, 1830);
+  x.font = '500 26px Outfit, sans-serif'; x.fillStyle = '#a59cd8'; x.fillText('bannodiary.github.io/wrapped2026', W / 2, 1880);
   const url = c.toDataURL('image/jpeg', 0.92); c.width = c.height = 0;
   return url;
 }

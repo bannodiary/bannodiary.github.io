@@ -12,10 +12,10 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 1,
-  "airtime": 0.3,
-  "rank": 49,
-  "total_people": 82
+  "slots": 2,
+  "airtime": 0.6,
+  "rank": 34,
+  "total_people": 83
  },
  "prev": {
   "slots": 4,
@@ -26,8 +26,7 @@
   {
    "title": "Banno Award: รางวัลบันโน่ทองคำสาขาประธานบริษัท",
    "kind": "gold"
-  },
-  "rare_cameo"
+  }
  ],
  "card": {
   "editions": [
