@@ -17,15 +17,17 @@
  },
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 2,
+  "airtime": 0.6,
+  "rank": 61,
+  "total_people": 171
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสาขานานาชาติก้าวไกล V.1",
    "kind": "gold"
-  }
+  },
+  "rookie"
  ],
  "card": {
   "editions": [
@@ -38,6 +40,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "vlPzjOpiL8fNleDd85KIO-DDIL4HyenP0ZS2F5HlV7Y"
 }

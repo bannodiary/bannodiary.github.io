@@ -17,9 +17,10 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 171
  },
  "prev": {
   "slots": 8,
@@ -31,7 +32,8 @@
    "title": "Banno Award: รางวัลสาขา 3D ทองคำ และว่าที่ CEO ดาวรุ่งแห่งปี",
    "kind": "gold"
   },
-  "multiverse"
+  "multiverse",
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -44,6 +46,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "osvf0aCxzAZusPMaCtniCKDJ3sVboiBbeIQaTdVrPH0"
 }

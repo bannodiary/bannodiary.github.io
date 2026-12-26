@@ -17,10 +17,10 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 10,
-  "airtime": 3.0,
-  "rank": 6,
-  "total_people": 86
+  "slots": 11,
+  "airtime": 3.3,
+  "rank": 14,
+  "total_people": 171
  },
  "prev": {
   "slots": 13,
@@ -32,7 +32,6 @@
    "title": "Banno Award: รางวัลเพื่อนหลงเหลือในหาดใหญ่ดีเด่น สาขานักส่งมีม",
    "kind": "gold"
   },
-  "consistent",
   "multiverse"
  ],
  "card": {

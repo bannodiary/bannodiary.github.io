@@ -15,10 +15,10 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 10,
-  "airtime": 3.0,
-  "rank": 6,
-  "total_people": 86
+  "slots": 12,
+  "airtime": 3.6,
+  "rank": 13,
+  "total_people": 171
  },
  "prev": {
   "slots": 18,
@@ -36,7 +36,7 @@
    "desc": "ผู้ได้รับรางวัล DUMP Bingo 2025 รางวัลที่ 3",
    "kind": "gold"
   },
-  "consistent"
+  "the_og"
  ],
  "card": {
   "editions": [

@@ -14,10 +14,10 @@
  "universes": 6,
  "dump": {
   "total_slots": 336,
-  "slots": 22,
-  "airtime": 6.5,
+  "slots": 42,
+  "airtime": 12.5,
   "rank": 2,
-  "total_people": 86
+  "total_people": 171
  },
  "prev": {
   "slots": 32,
@@ -29,8 +29,8 @@
    "title": "Banno Award: รางวัลสาขาครอบครัว",
    "kind": "gold"
   },
-  "consistent",
-  "the_og"
+  "record_breaker",
+  "consistent"
  ],
  "card": {
   "editions": [

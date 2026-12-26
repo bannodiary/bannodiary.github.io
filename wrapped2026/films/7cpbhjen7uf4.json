@@ -10,15 +10,17 @@
  },
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 171
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสุดยอดจูเนียร์มาร์เก็ตติ้ง สาขายอดนัก evaluate",
    "kind": "gold"
-  }
+  },
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -31,6 +33,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "UYCuQG1BSm-PzMC6RgS4_bbuezHIEm5LF4nY_Ijvgio"
 }

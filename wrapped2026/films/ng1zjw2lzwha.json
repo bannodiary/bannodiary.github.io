@@ -11,9 +11,10 @@
  "universes": 2,
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 4,
+  "airtime": 1.2,
+  "rank": 38,
+  "total_people": 171
  },
  "achievements": [
   {
@@ -33,6 +34,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "IynvgXLZgm-WV0i4QT_Fx1tMf9zwS73hho8bQtG5Y14"
 }

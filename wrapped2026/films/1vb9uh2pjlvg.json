@@ -3,15 +3,17 @@
  "story_type": "long_time",
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 171
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลเจ้าของคลินิคมือทอง ผู้สามารถควบคุมภูได้",
    "kind": "gold"
-  }
+  },
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -24,6 +26,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "pucQfarRqh308SmNHCZUFiJFINZZQKJ7BY9fCR8iMtI"
 }

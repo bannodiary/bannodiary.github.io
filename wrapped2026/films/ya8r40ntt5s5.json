@@ -13,9 +13,10 @@
  "universes": 2,
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 171
  },
  "prev": {
   "slots": 1,

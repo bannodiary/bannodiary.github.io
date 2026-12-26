@@ -11,16 +11,18 @@
  "universes": 2,
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 171
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลนักวิจัยดีเด่น สาขาหนีที่ปรึกษา",
    "kind": "gold"
   },
-  "multiverse"
+  "multiverse",
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -34,6 +36,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "QQFcme41ct3DAxihyzJx3TrONOj1y2ZRuktJW8m7bEI"
 }

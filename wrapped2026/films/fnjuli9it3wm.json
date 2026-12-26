@@ -18,13 +18,15 @@
  },
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 171
  },
  "achievements": [
-  "multiverse"
+  "multiverse",
+  "rare_cameo"
  ],
- "sealed": 1,
+ "sealed": 2,
  "k": "SEpoRTB2zyi3lJa6_al-qYxvtGczt5z1W9B200gtHKo"
 }

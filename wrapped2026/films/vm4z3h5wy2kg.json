@@ -11,16 +11,18 @@
  "universes": 3,
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 171
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสาขาหัวใจไม่ปฎิเสธค่ายแห่งปี",
    "kind": "gold"
   },
-  "multiverse"
+  "multiverse",
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -33,6 +35,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "Hb5Frn7Mbedllh_0FkDxao40A3jjirv-P6zLWzlxM-E"
 }

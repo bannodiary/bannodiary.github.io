@@ -17,9 +17,10 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 171
  },
  "prev": {
   "slots": 6,
@@ -31,7 +32,8 @@
    "title": "Banno Award: รางวัลสาขา CEO สาวกับร่าง 3 บททองคำ",
    "kind": "gold"
   },
-  "multiverse"
+  "multiverse",
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -44,6 +46,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "bymo-F9hqzt8YtPpDsj7pkoBJZM_22-0gNUq2XtmPqc"
 }

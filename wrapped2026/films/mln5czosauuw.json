@@ -3,10 +3,14 @@
  "story_type": "reunion",
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 86
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 171
  },
+ "achievements": [
+  "rare_cameo"
+ ],
  "card": {
   "editions": [
    "blue"
@@ -18,6 +22,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "BLnxrqZpcBEjmoALeLiW3C2Ec7P99cXglFrgq_v086g"
 }

@@ -4,10 +4,10 @@
  "story_kind": "family",
  "dump": {
   "total_slots": 336,
-  "slots": 4,
-  "airtime": 1.2,
-  "rank": 19,
-  "total_people": 86
+  "slots": 5,
+  "airtime": 1.5,
+  "rank": 29,
+  "total_people": 171
  },
  "prev": {
   "slots": 2,
@@ -19,7 +19,6 @@
    "title": "Banno Award: รางวัลผู้อาวุโสแห่ง Banno Award",
    "kind": "gold"
   },
-  "rising_star",
   "record_breaker"
  ],
  "card": {

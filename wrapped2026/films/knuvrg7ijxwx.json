@@ -15,10 +15,10 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 11,
-  "airtime": 3.3,
-  "rank": 5,
-  "total_people": 86
+  "slots": 13,
+  "airtime": 3.9,
+  "rank": 11,
+  "total_people": 171
  },
  "prev": {
   "slots": 10,
@@ -30,8 +30,8 @@
    "title": "Banno Award: รางวัลสาขาปวดหัวดีเด่น",
    "kind": "gold"
   },
-  "rising_star",
-  "record_breaker"
+  "record_breaker",
+  "the_og"
  ],
  "card": {
   "editions": [

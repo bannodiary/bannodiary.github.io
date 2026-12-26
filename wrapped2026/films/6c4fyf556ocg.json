@@ -17,10 +17,10 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 1,
-  "airtime": 0.3,
-  "rank": 50,
-  "total_people": 86
+  "slots": 5,
+  "airtime": 1.5,
+  "rank": 29,
+  "total_people": 171
  },
  "prev": {
   "slots": 14,
@@ -32,8 +32,7 @@
    "title": "Banno Award: รางวัลสาขาการแสดงและจักรยานทองคำ",
    "kind": "gold"
   },
-  "multiverse",
-  "rare_cameo"
+  "multiverse"
  ],
  "card": {
   "editions": [

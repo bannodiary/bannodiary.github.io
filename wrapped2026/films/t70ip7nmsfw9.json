@@ -13,15 +13,14 @@
  "universes": 2,
  "dump": {
   "total_slots": 336,
-  "slots": 1,
-  "airtime": 0.3,
-  "rank": 50,
-  "total_people": 86
+  "slots": 2,
+  "airtime": 0.6,
+  "rank": 61,
+  "total_people": 171
  },
  "achievements": [
   "the_og",
-  "multiverse",
-  "rare_cameo"
+  "multiverse"
  ],
  "sealed": 2,
  "k": "jFDyayO_9Z-kgy9k7beIjq8IQgJFnnisvtthWgY3j6M"
