@@ -6,15 +6,17 @@
  },
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 171
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 124,
+  "total_people": 199
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลบันโน่ทองคำสาขามิตรภาพสร้างได้ด้วยมือเรา",
    "kind": "gold"
-  }
+  },
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -27,6 +29,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "JRC2oC3ocEEwhEPJGNuxBznXbChvel1ybmWcM4AKzb4"
 }

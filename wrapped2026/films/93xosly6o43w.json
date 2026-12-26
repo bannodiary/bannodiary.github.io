@@ -6,14 +6,19 @@
  },
  "squad": {
   "name": "YWC",
-  "size": 23
+  "size": 28
  },
  "universes": 3,
  "dump": {
   "total_slots": 336,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 171
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 67
  },
  "achievements": [
   {
@@ -33,6 +38,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "dj1yeOmCdLD3Oxz2p0HVjxB4gzpw-knbgKWEgoMmpG0"
 }

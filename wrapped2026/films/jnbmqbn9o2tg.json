@@ -10,15 +10,17 @@
  },
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 171
+  "slots": 3,
+  "airtime": 0.9,
+  "rank": 55,
+  "total_people": 199
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลหน้าใหม่ สาขาเจอครั้งแรกก็โดนถ่ายเลย",
    "kind": "gold"
-  }
+  },
+  "rookie"
  ],
  "card": {
   "editions": [
@@ -31,6 +33,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "L7L20qGG7h_ivlghyhL52sjHddA2IjxSX5jUHlaX2A0"
 }

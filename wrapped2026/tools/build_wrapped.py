@@ -244,7 +244,7 @@ def build(src, out, prefix):
         (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
         written.append(f'{prefix}{token}.json ← {pid}')
         label = p.get('origin') or next((u for u in (p.get('universes') or '').split('|') if u), '') or             (f"รู้จักกันตั้งแต่ {p['first_met_year']}" if p.get('first_met_year') else '')
-        for nm in {name_key(x) for x in [p.get('nickname', '')] + re.split(r'[|,]', p.get('aliases') or '')} - {''}:
+        for nm in {k for x in [p.get('nickname', '')] + re.split(r'[|,]', p.get('aliases') or '') for k in index_keys(x)}:
             by_name[nm].append({'t': f'{prefix}{token}', 'n': p.get('nickname') or '', 'o': label})
     for old in out.glob(f'{prefix}*.bin'):
         if prefix or not old.name.startswith('demo-'): old.unlink()
@@ -288,15 +288,30 @@ input{{width:100%;box-sizing:border-box;padding:12px 16px;font:inherit;border-ra
 ul{{list-style:none;padding:0}}li{{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #2f2870}}li[hidden]{{display:none}}b{{flex:1;font-weight:600}}span{{color:#c9c0f0;font-size:14px}}
 a,button{{font:inherit;font-size:14px;padding:7px 14px;border-radius:99px;border:1px solid #ffd873;color:#ffe08a;background:none;text-decoration:none;cursor:pointer;white-space:nowrap}}button{{background:#ffd873;color:#231a4e}}</style>
 <h1>ลิงก์ส่วนตัวของทุกคน</h1><p>เพื่อนพิมพ์ชื่อเล่นที่หน้าเว็บก็เปิดได้เลย หน้านี้ไว้ให้ Banno เปิดดูของแต่ละคน</p><input id="q" placeholder="ค้นหาชื่อ" autofocus><ul>{li}</ul>
-<script>q.oninput=()=>document.querySelectorAll('li').forEach(l=>l.hidden=!l.dataset.n.includes(q.value.trim().toLowerCase()));
+<script>q.oninput=()=>{{const t=q.value.trim().toLowerCase(),u=t.replace(/{TITLE.pattern}/,'');document.querySelectorAll('li').forEach(l=>l.hidden=!l.dataset.n.includes(t)&&!l.dataset.n.includes(u))}};
 onclick=e=>{{const b=e.target.closest('button');if(!b)return;const t=document.createElement('textarea');t.value=b.dataset.u;document.body.append(t);t.select();document.execCommand('copy');t.remove();b.textContent='คัดลอกแล้ว';setTimeout(()=>b.textContent='คัดลอกลิงก์',1500)}}</script></html>""", encoding='utf-8')
 
 
 NAME_SALT = 'bw26:'
-def name_key(s):
+# what people put in front of a name: titles and family words. Never cut where the rest would start with a vowel sign or be a single letter.
+# Keep in step with nameKeys in js/main.js (and nameQs in Lifeline's js/core/base.js)
+TITLE = re.compile(r"^(?:พี่|น้อง|คุณ|ครู|อาจารย์|อจ|ดร|หมอ|เฮีย|เจ๊|เจ้|ซ้อ|ลุง|ป้า|น้า|นางสาว|นาง|นาย|ช่าง|โค้ช|อี้|กู๋|เจ็ก|หยี|ผ่อผ่อ|p(?=[ก-๛]))(?=[^ะ-ฺ็-๎].)")
+TITLE_DOT = re.compile(r"^\s*(?:(?:อ|p|n|aj|dr)[.'’]\s*|(?:p|phi|nong|kru|ajarn|khun|dr)\s+)")
+def name_keys(s):
+    """Every way to type this name: as written, then with each title taken off ("คุณครูไก่" -> คุณครูไก่, ครูไก่, ไก่)."""
     s = unicodedata.normalize('NFC', s or '').lower()
-    s = re.sub(r"[\s.\-_'’]+", '', s)
-    return re.sub(r'^(พี่|น้อง|ครู|อาจารย์|อ\.|คุณ|p(?=[฀-๿]))', '', s) or s
+    clean = lambda x: re.sub(r"[\s.\-_'’]+", '', x)
+    out = [clean(s)]; t = clean(TITLE_DOT.sub('', s))
+    while t:
+        if t not in out: out.append(t)
+        u = TITLE.sub('', t)
+        if u == t: break
+        t = u
+    return [x for x in out if x]
+def index_keys(name):
+    """name_keys, plus each word of a name written as two ("พี่ป๋อม สุธัม" is also found as ป๋อม). Words with a number in them are groups, not names."""
+    words = [w for w in re.split(r'[\s()·/,]+', name or '') if len(w) > 1 and not re.search(r'\d', w)]
+    return {k for x in [name, *(words if len(words) > 1 else [])] for k in name_keys(x)} - {re.sub(r"[\s.]", '', x) for x in 'พี่|น้อง|คุณ|ครู|อาจารย์|อจ|ดร|หมอ|เฮีย|เจ๊|เจ้|ซ้อ|ลุง|ป้า|น้า|นางสาว|นาง|นาย|ช่าง|โค้ช|อี้|กู๋|เจ็ก|หยี|ผ่อผ่อ'.split('|')}
 def name_hash(k):
     return hashlib.sha256((NAME_SALT + k).encode('utf-8')).hexdigest()[:20]
 

@@ -8,20 +8,20 @@
  },
  "squad": {
   "name": "Teacher",
-  "size": 11
+  "size": 12
  },
  "universes": 3,
  "dump": {
   "total_slots": 336,
   "slots": 4,
   "airtime": 1.2,
-  "rank": 38,
-  "total_people": 171
+  "rank": 40,
+  "total_people": 199
  },
  "prev": {
-  "slots": 2,
-  "airtime": 0.56,
-  "rank": 33
+  "slots": 3,
+  "airtime": 0.83,
+  "rank": 35
  },
  "achievements": [
   {

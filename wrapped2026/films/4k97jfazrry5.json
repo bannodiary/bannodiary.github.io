@@ -6,7 +6,7 @@
  },
  "squad": {
   "name": "PSU",
-  "size": 25
+  "size": 27
  },
  "universes": 3,
  "hall": [
@@ -19,8 +19,8 @@
   "total_slots": 336,
   "slots": 11,
   "airtime": 3.3,
-  "rank": 14,
-  "total_people": 171
+  "rank": 15,
+  "total_people": 199
  },
  "prev": {
   "slots": 13,

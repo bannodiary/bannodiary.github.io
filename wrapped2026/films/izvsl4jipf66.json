@@ -8,7 +8,7 @@
  },
  "squad": {
   "name": "Yorwor",
-  "size": 41
+  "size": 43
  },
  "universes": 2,
  "hall": [
@@ -19,22 +19,23 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 171
+  "slots": 4,
+  "airtime": 1.2,
+  "rank": 40,
+  "total_people": 199
  },
  "prev": {
   "slots": 3,
   "airtime": 0.83,
-  "rank": 27
+  "rank": 35
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสาขาปุ๊กกี้ทองคำ สาขานางงามมิตรภาพ สส หาดใหญ่ เซี่ย ๆ",
    "kind": "gold"
   },
-  "the_og",
-  "multiverse"
+  "record_breaker",
+  "the_og"
  ],
  "card": {
   "editions": [

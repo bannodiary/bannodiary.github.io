@@ -1,0 +1,29 @@
+{
+ "nickname": "ผ่อผ่อฟอง",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "squad": {
+  "name": "ญาติ",
+  "size": 15
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 4,
+  "airtime": 1.2,
+  "rank": 40,
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 3,
+  "airtime": 0.83,
+  "rank": 35
+ },
+ "achievements": [
+  "record_breaker"
+ ],
+ "sealed": 2,
+ "k": "cYje64xXQP4Nc_EX8RVELBAMPyeBlNreTdohqAaKkHc"
+}

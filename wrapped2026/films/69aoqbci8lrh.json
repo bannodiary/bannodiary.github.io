@@ -6,14 +6,14 @@
  },
  "squad": {
   "name": "PSU",
-  "size": 25
+  "size": 27
  },
  "universes": 3,
  "dump": {
   "total_slots": 336,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 171
+  "total_people": 199
  },
  "achievements": [
   {

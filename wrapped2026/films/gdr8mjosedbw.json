@@ -2,17 +2,24 @@
  "nickname": "อาม่าอาแหมะ",
  "story_type": "long_time",
  "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "squad": {
+  "name": "ญาติ",
+  "size": 15
+ },
  "dump": {
   "total_slots": 336,
   "slots": 5,
   "airtime": 1.5,
-  "rank": 29,
-  "total_people": 171
+  "rank": 34,
+  "total_people": 199
  },
  "prev": {
-  "slots": 2,
-  "airtime": 0.56,
-  "rank": 33
+  "slots": 3,
+  "airtime": 0.83,
+  "rank": 35
  },
  "achievements": [
   {

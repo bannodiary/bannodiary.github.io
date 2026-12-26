@@ -1,0 +1,29 @@
+{
+ "nickname": "หยีจ๋า",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "squad": {
+  "name": "ญาติ",
+  "size": 15
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 124,
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 44
+ },
+ "achievements": [
+  "rare_cameo"
+ ],
+ "sealed": 2,
+ "k": "oyDuX0s1Om9CiqvyFo5Q6T0u7aC1-RgFc85nP4lZtV0"
+}

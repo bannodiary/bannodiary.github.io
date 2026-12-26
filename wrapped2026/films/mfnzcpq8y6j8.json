@@ -8,22 +8,28 @@
  },
  "squad": {
   "name": "Teacher",
-  "size": 11
+  "size": 12
  },
  "universes": 3,
  "dump": {
   "total_slots": 336,
   "slots": 8,
   "airtime": 2.4,
-  "rank": 20,
-  "total_people": 171
+  "rank": 22,
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 44
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลประธานสอบวิจัยระดับมงกุฎเพชร",
    "kind": "gold"
   },
-  "multiverse"
+  "rising_star",
+  "record_breaker"
  ],
  "card": {
   "editions": [

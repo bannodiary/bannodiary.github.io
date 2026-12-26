@@ -11,7 +11,7 @@ import csv, json, re, shutil, sys, datetime
 from collections import Counter, defaultdict
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 PRIV = ROOT / 'private'
@@ -52,16 +52,26 @@ def story_box(im):
     return y / h, win / h
 
 
+def cover(im, W, H, at):
+    """Fill W x H without stretching, keeping the face at `at` in view. Returns the picture and where the face is now."""
+    a, b = im.size; k = max(W / a, H / b); w, h = min(a, W / k), min(b, H / k)
+    x, y = clamp(at[0] * a - w / 2, 0, a - w), clamp(at[1] * b - h / 2, 0, b - h)
+    return im.resize((W, H), Image.LANCZOS, (x, y, x + w, y + h)), (round((at[0] * a - x) / w, 3), round((at[1] * b - y) / h, 3))
+
+
 class Dumps:
     def __init__(s, base):
         s.dir = base / 'media' / 'MonthDump'
+        s.shapes = {}
         s.rows = [r for r in rows(base / 'system/data/dumps.csv') if r['file'] and (s.dir / r['file']).exists()]
         s.cells = {}                                # row id -> {cell: [people]}
         for r in s.rows:
             c = s.cells[r['id']] = defaultdict(list)
             for x in lst(r['cells']):
                 i, _, pid = x.partition(':')
-                if i.isdigit() and pid and pid not in c[int(i)]: c[int(i)].append(pid)
+                if not i.isdigit() or not pid: continue
+                i = s.shape(r)[0].get(int(i), int(i))     # a cell inside a wider frame counts as that frame
+                if pid not in c[i]: c[i].append(pid)
         s.faces = {}
         try:
             idx = json.loads((base / 'system/data/faces/index.json').read_text(encoding='utf-8'))
@@ -71,15 +81,15 @@ class Dumps:
                 if pic and pic['kind'] == 'dump':
                     s.faces[rel.removeprefix('MonthDump/')] = [(f['x'], f['sy'], f['w'], name.get(f['id'], '')) for f in pic['faces']]
         except (OSError, KeyError, ValueError) as e: print('no face data, cells are taken in order:', e)
-        s.story, s.frame = {}, {}
+        s.story = {}
 
     def grid(s, r):
         m = re.match(r'(\d+)x(\d+)(?= |$)', r['grid'] or '4x6'); return (int(m[1]), int(m[2])) if m else (4, 6)
 
     def whole(s, r, i, o):
         """The picture a cell belongs to, and where the face is in the whole of it."""
-        x, y, w, h = fr = s.frames(r)[i]; c = s.grid(r)[0]; at = o.get('at')
-        if at: o['at'] = (round((i % c - x + at[0]) / w, 3), round((i // c - y + at[1]) / h, 3))
+        x, y, w, h = fr = s.frames(r)[i]; at = o.get('at')
+        if at: o['at'] = (round((at[0] - x) / w, 3), round((at[1] - y) / h, 3))
         return {**o, 'r': r, 'i': i, 'fr': fr, 'ym': r['month']}
 
     def sticker(s, r, i):
@@ -89,25 +99,91 @@ class Dumps:
         return sum(v > 14 for v in wide) >= 9
 
     def frames(s, r):
-        """{cell: (x, y, w, h) in cells}: a picture can fill several cells. Written in Lifeline as "4x6 2:2x1 8:2x2"."""
-        if r['id'] not in s.frame:
-            c, n = s.grid(r); out = {i: (i % c, i // c, 1, 1) for i in range(c * n)}
-            for i, w, h in re.findall(r' (\d+):(\d+)x(\d+)', r['grid'] or ''):
-                i, w, h = int(i), int(w), int(h); out.update({i + y * c + x: (i % c, i // c, w, h) for y in range(h) for x in range(w)})
-            s.frame[r['id']] = out
-        return s.frame[r['id']]
+        """{frame: (x, y, w, h) in cells}."""
+        return s.shape(r)[1]
+
+    def shape(s, r):
+        """(cell -> its frame, {frame: box in cells}, small pictures pasted on top). The same rules as dumpFrOf in Lifeline's js/views/dump.js:
+        "4x6 2:2x1" = a picture that fills two cells, " 1000:237_165:80" = a pasted circle, " 1001:000_750:250_083" = a pasted box; both are frames of their own."""
+        if r['id'] not in s.shapes:
+            g = r['grid'] or '4x6'; c, n = s.grid(r); home = {i: i for i in range(c * n)}; box = {}; ins = []
+            for i, w, h in re.findall(r' (\d+):(\d+)x(\d+)', g):
+                i, w, h = int(i), int(w), int(h); home.update({i + y * c + x: i for y in range(h) for x in range(w)}); box[i] = (i % c, i // c, w, h)
+            for i, x, y, w, h in re.findall(r' (\d{4,}):(\d+)_(\d+):(\d+)(?:_(\d+))?(?= |$)', g):
+                ins.append((int(i), int(x) / 1e3, int(y) / 1e3, int(w) / 1e3, int(h) / 1e3 if h else 0))
+            box = {i: box.get(i, (i % c, i // c, 1, 1)) for i in home if home[i] == i}
+            for i, (x, y, w, h) in list(box.items()):     # a box that hides one whole side of a cell leaves the rest as its picture
+                over = [b for b in ((a * c, t * n, (a + p) * c, (t + q) * n) for _, a, t, p, q in ins if q)
+                        if b[0] < x + w - .03 and b[2] > x + .03 and b[1] < y + h - .03 and b[3] > y + .03]
+                if not over: continue
+                def cut(a, size, j):
+                    v = sorted({a, a + size, *(b[k] for b in over for k in (j, j + 2) if a <= b[k] <= a + size)})
+                    return [q for k, q in enumerate(v) if not k or q - v[k - 1] > .03]
+                xs, ys = cut(x, w, 0), cut(y, h, 1)
+                free = [(a, t, p, q) for a, p in zip(xs, xs[1:]) for t, q in zip(ys, ys[1:])
+                        if not any(b[0] < (a + p) / 2 < b[2] and b[1] < (t + q) / 2 < b[3] for b in over)]
+                if free:
+                    a, t, p, q = min(f[0] for f in free), min(f[1] for f in free), max(f[2] for f in free), max(f[3] for f in free)
+                    box[i] = (a, t, p - a, q - t)
+            for i, x, y, w, h in ins:
+                box[i] = (x * c, y * n, w * c, h * n) if h else ((x - w) * c, (y - w * 9 / 16) * n, 2 * w * c, 2 * w * 9 / 16 * n)
+            s.shapes[r['id']] = home, box, ins
+        return s.shapes[r['id']]
+
+    def clean(s, r, i, pid):
+        """The part of a frame to show: without the "add yours" card, with this person whole and as many of the others as can be.
+        None = nothing in the way, or no such part. The same rule as dumpClean in Lifeline's js/views/dump.js."""
+        cards = re.findall(r' 9\d\d:(\d+)_(\d+):(\d+)_(\d+)(?= |$)', r['grid'] or '')
+        c, n = s.grid(r); F = v = s.frames(r)[i]; done = False
+        if not cards: return None
+        all_ = [(x * c, y * n, w * c, p) for x, y, w, p in s.faces.get(r['file'], []) if s.frame_at(r, x, y) == i]
+        def keeps(b, a, m):                         # a side that was the frame's own edge does not count
+            x, y, w, _ = a; e = 1e-6
+            return ((b[0] <= F[0] + e or x - w * m >= b[0]) and (b[0] + b[2] >= F[0] + F[2] - e or x + w * m <= b[0] + b[2])
+                    and (b[1] <= F[1] + e or y - w * m * 1.1 >= b[1]) and (b[1] + b[3] >= F[1] + F[3] - e or y + w * m * 1.1 <= b[1] + b[3])
+                    and b[0] < x < b[0] + b[2] and b[1] < y < b[1] + b[3])
+        for k in cards:
+            a, t, p, q = (int(z) / 1e3 for z in k); x0, y0, x1, y1 = a * c - .02, t * n - .02, (a + p) * c + .02, (t + q) * n + .02
+            x, y, w, h = v
+            if x0 >= x + w - .03 or x1 <= x + .03 or y0 >= y + h - .03 or y1 <= y + .03: continue
+            best, top = None, 0
+            for b in ((x, y, x0 - x, h), (x1, y, x + w - x1, h), (x, y, w, y0 - y), (x, y1, w, y + h - y1)):
+                m = min(b[2], b[3])
+                if m < .28 or any(f[3] == pid for f in all_) and not any(f[3] == pid and keeps(b, f, .55) for f in all_): continue
+                g = m * m * (1.3 if b[2] >= 1.5 * b[3] else 1) * (.4 + (sum(keeps(b, f, .4) for f in all_) / len(all_) if all_ else 1))
+                if g > top: best, top = b, g
+            if not best: return None
+            v, done = best, True
+        return v if done else None
+
+    def covered(s, r, i):
+        """How much a card over this frame costs it: 1 = nothing there."""
+        c, n = s.grid(r); x, y, w, h = s.frames(r)[i]
+        for k in re.findall(r' 9\d\d:(\d+)_(\d+):(\d+)_(\d+)(?= |$)', r['grid'] or ''):
+            a, t, p, q = (int(z) / 1e3 for z in k)
+            if a * c < x + w - .05 and (a + p) * c > x + .05 and t * n < y + h - .05 and (t + q) * n > y + .05: return True
+        return False
+
+    def frame_at(s, r, x, y):
+        """The frame at a point (0..1) of the dump: a pasted circle, a pasted box, then the cell behind."""
+        home, _, ins = s.shape(r); c, n = s.grid(r)
+        near = [(d, k, p[0]) for k, p in enumerate(ins) if not p[4] and (d := ((x - p[1]) ** 2 + ((y - p[2]) * 16 / 9) ** 2) ** .5 / p[3]) <= 1]
+        if near: near.sort(key=lambda v: (v[0], -v[1])); return near[0][2]
+        flat = [(p[3] * p[4], k, p[0]) for k, p in enumerate(ins) if p[4] and p[1] <= x < p[1] + p[3] and p[2] <= y < p[2] + p[4]]
+        if flat: return min(flat)[2]
+        return home[clamp(int(y * n), 0, n - 1) * c + clamp(int(x * c), 0, c - 1)]
 
     def score(s, r, i, pid):
-        """0..1: a clear face, whole inside the cell, among few others. Also where it is in the cell."""
-        c, n = s.grid(r)
-        here = [f for f in s.faces.get(r['file'], []) if clamp(int(f[1] * n), 0, n - 1) * c + clamp(int(f[0] * c), 0, c - 1) == i]
+        """0..1: a clear face, whole inside the frame, among few others. Also where it is, in cells."""
+        c, n = s.grid(r); X, Y, W, H = s.frames(r)[i]
+        here = [f for f in s.faces.get(r['file'], []) if s.frame_at(r, f[0], f[1]) == i]
         best, at = 0, None
         for x, y, w0, who in here:
             if who != pid: continue
-            w = w0 * c; h = w * 1.1; cx, cy = x * c - i % c, y * n - i // c
-            gap = min(cx - w / 2, 1 - cx - w / 2, cy - h / 2, 1 - cy - h / 2) / w
+            w = w0 * c; h = w * 1.1; cx, cy = x * c - X, y * n - Y
+            gap = min(cx - w / 2, W - cx - w / 2, cy - h / 2, H - cy - h / 2) / w
             v = clamp((w - .05) / .17, .1, 1) ** .7 * clamp(.65 + gap * .7, .15, 1)
-            if v > best: best, at = v, (round(cx, 3), round(cy, 3))
+            if v > best: best, at = v, (x * c, y * n)
         return (best * clamp(1.1 - len(here) * .05, .5, 1), at) if at else (.25, None)
 
     def pick(s, p, avoid):
@@ -121,7 +197,10 @@ class Dumps:
                 pin = '+' + k in mine
                 if not pin and avoid & set(who): continue
                 sc, at = s.score(r, i, p['id'])
-                L.append(s.whole(r, i, {'s': sc * (.5 if s.sticker(r, i) else 1), 'at': at, 'pin': pin}))
+                hid = 1
+                if s.covered(r, i): v, f = s.clean(r, i, p['id']), s.frames(r)[i]; hid = .5 + .5 * v[2] * v[3] / (f[2] * f[3]) if v else .5
+                elif ' 9' not in (r['grid'] or '') and s.sticker(r, i): hid = .5     # a dump whose card is not written down yet
+                L.append(s.whole(r, i, {'s': sc * hid, 'at': at, 'pin': pin}))
         best = {}                                   # a big picture can carry the same friend in two cells: once is enough
         for o in L:
             k = (o['r']['id'], o['fr'])
@@ -191,11 +270,15 @@ class Dumps:
 
     def cut_whole(s, o):
         im = s.page(o['r']); c, n = s.grid(o['r']); W, H = im.width / c, im.height / n; x, y, w, h = o['fr']
-        return im.crop((round(x * W) + 1, round(y * H) + 1, round((x + w) * W) - 1, round((y + h) * H) - 1))
+        pic = im.crop((round(x * W) + 1, round(y * H) + 1, round((x + w) * W) - 1, round((y + h) * H) - 1))
+        if not any(p[0] == o['i'] and not p[4] for p in s.shape(o['r'])[2]): return pic
+        a, b = pic.size                             # a pasted circle: its corners belong to other pictures, so fill them from the circle itself
+        back = pic.crop((round(a * .15), round(b * .15), round(a * .85), round(b * .85))).resize((a, b)).filter(ImageFilter.GaussianBlur(a / 14)).point(lambda v: v * .8)
+        mask = Image.new('L', (a * 4, b * 4)); ImageDraw.Draw(mask).ellipse((4, 4, a * 4 - 5, b * 4 - 5), fill=255)
+        back.paste(pic, (0, 0), mask.resize((a, b), Image.LANCZOS)); return back
 
     def cut(s, r, i):
-        im = s.page(r); c, n = s.grid(r); w, h = im.width / c, im.height / n; x, y = i % c, i // c
-        return im.crop((round(x * w) + 1, round(y * h) + 1, round((x + 1) * w) - 1, round((y + 1) * h) - 1))
+        return s.cut_whole({'r': r, 'i': i, 'fr': s.frames(r)[i]})
 
 
 def main(base):
@@ -294,12 +377,18 @@ def main(base):
         put_, end = [], len(L)
         for k, o in enumerate(L):
             im, at, o['wide'] = D.cut_whole(o), o['at'] or (.5, .4), 0
-            if o['fr'][2] > o['fr'][3]:
+            (x, y, w, h), v = o['fr'], D.clean(o['r'], o['i'], p['id'])
+            if v:                                   # zoom past the "add yours" card
+                W0, H0 = im.size; at = (clamp((at[0] * w + x - v[0]) / v[2], 0, 1), clamp((at[1] * h + y - v[1]) / v[3], 0, 1))
+                im = im.crop((round((v[0] - x) / w * W0), round((v[1] - y) / h * H0), round((v[0] - x + v[2]) / w * W0), round((v[1] - y + v[3]) / h * H0))); w, h = v[2], v[3]
+            if w > h * 1.5:
+                im, at = cover(im, W * 2, H, at); o['at'] = at
                 end += end % C == C - 1; o['wide'] = end; end += 2
-                put_.append((im.resize((W * 2, H), Image.LANCZOS), o['wide']))
+                put_.append((im, o['wide']))
                 left = clamp(at[0] * 2 - .5, 0, 1); o['at'] = (round(at[0] * 2 - left, 3), at[1])
-                im = im.resize((W * 2, H), Image.LANCZOS).crop((round(left * W), 0, round(left * W) + W, H))
-            put_.append((im.resize((W, H), Image.LANCZOS), k))
+                im = im.crop((round(left * W), 0, round(left * W) + W, H))
+            else: im, o['at'] = cover(im, W, H, at)
+            put_.append((im, k))
         sheet = Image.new('RGB', (W * C, H * -(-end // C)))
         for im, k in put_: sheet.paste(im, (k % C * W, k // C * H))
         sheet.save(out / f"{p['id']}.webp", quality=80, method=4)

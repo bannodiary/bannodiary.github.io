@@ -1,0 +1,24 @@
+{
+ "nickname": "รี",
+ "story_type": "long_time",
+ "origin": {
+  "name": "PSU"
+ },
+ "squad": {
+  "name": "PSU",
+  "size": 27
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 3,
+  "airtime": 0.9,
+  "rank": 55,
+  "total_people": 199
+ },
+ "achievements": [
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "MATzK_qFLMw897cRXpYFpo0jM49Ue4hqssLokIDqgF8"
+}

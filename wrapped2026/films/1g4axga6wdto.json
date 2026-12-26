@@ -8,7 +8,7 @@
  },
  "squad": {
   "name": "PSU",
-  "size": 25
+  "size": 27
  },
  "newbie": {
   "no": 2,
@@ -19,15 +19,14 @@
   "total_slots": 336,
   "slots": 2,
   "airtime": 0.6,
-  "rank": 61,
-  "total_people": 171
+  "rank": 78,
+  "total_people": 199
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสาขานานาชาติก้าวไกล V.1",
    "kind": "gold"
-  },
-  "rookie"
+  }
  ],
  "card": {
   "editions": [

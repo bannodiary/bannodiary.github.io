@@ -8,20 +8,20 @@
  },
  "squad": {
   "name": "Yorwor",
-  "size": 41
+  "size": 43
  },
  "universes": 3,
  "dump": {
   "total_slots": 336,
-  "slots": 6,
-  "airtime": 1.8,
-  "rank": 25,
-  "total_people": 171
+  "slots": 8,
+  "airtime": 2.4,
+  "rank": 22,
+  "total_people": 199
  },
  "prev": {
   "slots": 1,
   "airtime": 0.28,
-  "rank": 46
+  "rank": 67
  },
  "achievements": [
   {

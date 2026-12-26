@@ -8,19 +8,19 @@
  },
  "squad": {
   "name": "Yorwor",
-  "size": 41
+  "size": 43
  },
  "universes": 3,
  "dump": {
   "total_slots": 336,
   "slots": 5,
   "airtime": 1.5,
-  "rank": 29,
-  "total_people": 171
+  "rank": 34,
+  "total_people": 199
  },
  "prev": {
-  "slots": 4,
-  "airtime": 1.11,
+  "slots": 5,
+  "airtime": 1.39,
   "rank": 22
  },
  "achievements": [
@@ -28,8 +28,8 @@
    "title": "Banno Award: รางวัลเจ้าของวันเกิด สาขาส้วมทองคำ",
    "kind": "gold"
   },
-  "record_breaker",
-  "the_og"
+  "the_og",
+  "multiverse"
  ],
  "card": {
   "editions": [

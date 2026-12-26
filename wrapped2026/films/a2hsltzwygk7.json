@@ -1,0 +1,30 @@
+{
+ "nickname": "เจ็กเจษ",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "squad": {
+  "name": "ญาติ",
+  "size": 15
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 6,
+  "airtime": 1.8,
+  "rank": 31,
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 67
+ },
+ "achievements": [
+  "rising_star",
+  "record_breaker"
+ ],
+ "sealed": 2,
+ "k": "y6TyQoVLysVy7GgQYas3BapTD1OpWBl_bJb4EZgCflQ"
+}

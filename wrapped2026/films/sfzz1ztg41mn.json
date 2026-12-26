@@ -5,14 +5,20 @@
   "total_slots": 336,
   "slots": 2,
   "airtime": 0.6,
-  "rank": 61,
-  "total_people": 171
+  "rank": 78,
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 67
  },
  "achievements": [
   {
    "title": "Banno Award: บันโน่ทองคำ สาขาเกรงใจพี่มิกซ์ 555",
    "kind": "gold"
-  }
+  },
+  "record_breaker"
  ],
  "card": {
   "editions": [

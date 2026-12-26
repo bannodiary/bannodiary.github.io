@@ -9,19 +9,19 @@
  },
  "squad": {
   "name": "Yorwor",
-  "size": 41
+  "size": 43
  },
  "universes": 6,
  "dump": {
   "total_slots": 336,
-  "slots": 42,
-  "airtime": 12.5,
-  "rank": 2,
-  "total_people": 171
+  "slots": 43,
+  "airtime": 12.8,
+  "rank": 4,
+  "total_people": 199
  },
  "prev": {
-  "slots": 32,
-  "airtime": 8.89,
+  "slots": 45,
+  "airtime": 12.5,
   "rank": 1
  },
  "achievements": [
@@ -29,8 +29,8 @@
    "title": "Banno Award: รางวัลสาขาครอบครัว",
    "kind": "gold"
   },
-  "record_breaker",
-  "consistent"
+  "consistent",
+  "the_og"
  ],
  "card": {
   "editions": [

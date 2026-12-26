@@ -1,0 +1,25 @@
+{
+ "nickname": "สแตมป์",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "squad": {
+  "name": "YWC",
+  "size": 28
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 124,
+  "total_people": 199
+ },
+ "achievements": [
+  "multiverse",
+  "rare_cameo"
+ ],
+ "sealed": 2,
+ "k": "mta7NGBuI2Ey1vmWw2CIQUqC4ij271LvtvqZYpoGrtg"
+}

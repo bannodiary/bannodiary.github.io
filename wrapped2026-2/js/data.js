@@ -5,9 +5,14 @@ const Data = (() => {
   const day = (s) => { const [, m, d] = String(s).split('-').map(Number); return `${d || ''} ${MON[m - 1] || ''}`.trim(); }, ym = (s) => `${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   // a nickname → the films with that name. Lookups are hashed files, so the site never lists everyone
-  const nameKey = (s) => { s = (s || '').normalize('NFC').toLowerCase().replace(/[\s.\-_'’]+/g, ''); return s.replace(/^(พี่|น้อง|ครู|อาจารย์|อ\.|คุณ|p(?=[฀-๿]))/, '') || s; };
-  async function find(nick) { const k = nameKey(nick); if (!k) return []; const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('bw26:' + k)));
+  const TITLE = /^(?:พี่|น้อง|คุณ|ครู|อาจารย์|อจ|ดร|หมอ|เฮีย|เจ๊|เจ้|ซ้อ|ลุง|ป้า|น้า|นางสาว|นาง|นาย|ช่าง|โค้ช|อี้|กู๋|เจ็ก|หยี|ผ่อผ่อ|p(?=[ก-๛]))(?=[^ะ-ฺ็-๎].)/, TITLE_DOT = /^\s*(?:(?:อ|p|n|aj|dr)[.'’]\s*|(?:p|phi|nong|kru|ajarn|khun|dr)\s+)/;
+  const nameKeys = (s) => { s = (s || '').normalize('NFC').toLowerCase(); const clean = (x) => x.replace(/[\s.\-_'’]+/g, ''), out = [clean(s)];
+    for (let t = clean(s.replace(TITLE_DOT, '')), u; t; t = u) { if (!out.includes(t)) out.push(t); u = t.replace(TITLE, ''); if (u === t) break; }
+    return out.filter(Boolean); };
+  async function look(k) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('bw26:' + k)));
     const r = await fetch(`${ROOT}n/${[...b].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 20)}.json`, { cache: 'no-cache' }); return r.ok ? r.json() : []; }
+  // as typed first, then with พี่, ครู, อาจารย์ … taken off; nobody twice
+  const find = async (nick) => (await Promise.all(nameKeys(nick).map(look))).flat().filter((h, i, all) => all.findIndex((x) => x.t === h.t) === i);
   async function load(token) { const r = await fetch(`${ROOT}${token}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error('not found'); const f = await r.json(); f.token = token; f.pics = []; f.cells = []; f.ready = pictures(f).catch((e) => console.warn('pictures not opened', e)); return f; }
   async function pictures(f) {
     if (f.demo_cells) return cells(f, Array.from({ length: f.demo_cells }, (_, i) => ({ ym: `${2023 + Math.floor(i * 4 / f.demo_cells)}-${String(i * 5 % 12 + 1).padStart(2, '0')}`, x: .5, y: .5, src: drawn(i) })));

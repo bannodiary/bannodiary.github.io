@@ -1,0 +1,29 @@
+{
+ "nickname": "อาปักกุง",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "squad": {
+  "name": "ญาติ",
+  "size": 15
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 124,
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 67
+ },
+ "achievements": [
+  "rare_cameo"
+ ],
+ "sealed": 2,
+ "k": "tDIRzHBe9FlRH3Ra8BNJm-BegiIqmsdxDBSDeGN5e_8"
+}

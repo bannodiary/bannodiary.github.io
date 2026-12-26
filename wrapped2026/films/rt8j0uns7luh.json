@@ -1,0 +1,24 @@
+{
+ "nickname": "เอิร์น",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "squad": {
+  "name": "YWC",
+  "size": 28
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 2,
+  "airtime": 0.6,
+  "rank": 78,
+  "total_people": 199
+ },
+ "achievements": [
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "Fd1WpnYigQ9cyFt3xUmtbwZv4ZcdxfXepkS_BoI3rsE"
+}

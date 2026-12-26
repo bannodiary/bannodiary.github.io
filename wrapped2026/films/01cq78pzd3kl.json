@@ -3,15 +3,17 @@
  "story_type": "long_time",
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 171
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 124,
+  "total_people": 199
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลชาเขียวมัทฉะ นัมเบอร์1 ชาเอ็นมัทฉะ ชาเอ็นมัทฉะ และ ชาเอ็นมัทฉะ",
    "kind": "gold"
-  }
+  },
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -24,6 +26,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "KM1qT3yvR3uPK6n2VmADWmEjMuVACDrJJM7e3ZvNeIc"
 }

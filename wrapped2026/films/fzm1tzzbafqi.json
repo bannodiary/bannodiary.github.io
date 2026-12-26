@@ -1,0 +1,23 @@
+{
+ "nickname": "ครูละออ",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Teacher"
+ },
+ "squad": {
+  "name": "Teacher",
+  "size": 12
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 124,
+  "total_people": 199
+ },
+ "achievements": [
+  "rare_cameo"
+ ],
+ "sealed": 2,
+ "k": "yJ_gFbWRfZTdUzxVpqEhMVoD-Eiz5dMVf0JrSdQLmBY"
+}

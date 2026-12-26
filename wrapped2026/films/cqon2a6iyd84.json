@@ -6,7 +6,7 @@
  },
  "squad": {
   "name": "PSU",
-  "size": 25
+  "size": 27
  },
  "universes": 3,
  "hall": [
@@ -17,15 +17,15 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 2,
-  "airtime": 0.6,
-  "rank": 61,
-  "total_people": 171
+  "slots": 3,
+  "airtime": 0.9,
+  "rank": 55,
+  "total_people": 199
  },
  "prev": {
   "slots": 6,
   "airtime": 1.67,
-  "rank": 17
+  "rank": 19
  },
  "achievements": [
   {

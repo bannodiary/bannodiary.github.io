@@ -146,8 +146,11 @@ $('#gateCamBtn').addEventListener('click', () => scanWithCamera('gate'));
 $('#gateSkip').addEventListener('click', () => start(film, params.get('at')));
 $('#nick').addEventListener('input', () => { store.set('bw26.nick', $('#nick').value.trim()); $('#nameHits').hidden = true; $('#landMsg').textContent = ''; });
 // type a nickname → open that friend's film. Lookups are hashed files, so the site never lists everyone.
-const nameKey = (s) => { s = (s || '').normalize('NFC').toLowerCase().replace(/[\s.\-_'’]+/g, '');
-  return s.replace(/^(พี่|น้อง|ครู|อาจารย์|อ\.|คุณ|p(?=[฀-๿]))/, '') || s; };
+// As typed, then with each title taken off (พี่, ครู, อาจารย์ …). Same rule as name_keys in tools/build_wrapped.py.
+const TITLE = /^(?:พี่|น้อง|คุณ|ครู|อาจารย์|อจ|ดร|หมอ|เฮีย|เจ๊|เจ้|ซ้อ|ลุง|ป้า|น้า|นางสาว|นาง|นาย|ช่าง|โค้ช|อี้|กู๋|เจ็ก|หยี|ผ่อผ่อ|p(?=[ก-๛]))(?=[^ะ-ฺ็-๎].)/, TITLE_DOT = /^\s*(?:(?:อ|p|n|aj|dr)[.'’]\s*|(?:p|phi|nong|kru|ajarn|khun|dr)\s+)/;
+const nameKeys = (s) => { s = (s || '').normalize('NFC').toLowerCase(); const clean = (x) => x.replace(/[\s.\-_'’]+/g, ''), out = [clean(s)];
+  for (let t = clean(s.replace(TITLE_DOT, '')), u; t; t = u) { if (!out.includes(t)) out.push(t); u = t.replace(TITLE, ''); if (u === t) break; }
+  return out.filter(Boolean); };
 async function nameHash(k) {
   const data = new TextEncoder().encode('bw26:' + k);
   const b = window.crypto?.subtle ? new Uint8Array(await crypto.subtle.digest('SHA-256', data)) : sha256(data); // subtle needs https; local Wi-Fi preview is http
@@ -173,10 +176,10 @@ function sha256(m) { // small fallback for http:// previews
 const openFilm = (t) => { location.href = `?c=${encodeURIComponent(t)}`; };
 $('#nameForm').addEventListener('submit', async (e) => {
   e.preventDefault(); Sound.unlock();
-  const k = nameKey($('#nick').value); if (!k) { $('#nick').focus(); return; }
+  const ks = nameKeys($('#nick').value); if (!ks.length) { $('#nick').focus(); return; }
   $('#nameGo').disabled = true;
-  let hits = [];
-  try { const r = await fetch(`films/n/${await nameHash(k)}.json`, { cache: 'no-cache' }); if (r.ok) hits = await r.json(); } catch {}
+  const found = await Promise.all(ks.map(async (k) => { try { const r = await fetch(`films/n/${await nameHash(k)}.json`, { cache: 'no-cache' }); return r.ok ? await r.json() : []; } catch { return []; } }));
+  const hits = found.flat().filter((h, i, all) => all.findIndex((x) => x.t === h.t) === i); // exactly as typed comes first
   $('#nameGo').disabled = false;
   if (hits.length === 1) return openFilm(hits[0].t);
   if (!hits.length) { $('#landMsg').textContent = 'ยังไม่เจอม้วนฟิล์มของชื่อนี้ ลองพิมพ์ชื่อเล่นที่ Banno เรียก หรือสแกนการ์ดเพื่อดูเวอร์ชันทั่วไปได้เลย'; return; }

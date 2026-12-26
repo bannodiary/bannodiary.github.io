@@ -16,11 +16,13 @@
   "total_slots": 336,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 171
+  "total_people": 199
  },
  "prev": {
   "slots": 2,
   "airtime": 0.56,
-  "rank": 33
- }
+  "rank": 44
+ },
+ "sealed": 2,
+ "k": "FO7OPZtotl1llPnj9UI7WZhfyAUPkQJVUqgriwcI3So"
 }

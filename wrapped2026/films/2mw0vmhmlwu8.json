@@ -1,11 +1,14 @@
 {
  "nickname": "คม",
  "story_type": "long_time",
+ "origin": {
+  "name": "โบสถ์พระสิริ"
+ },
  "dump": {
   "total_slots": 336,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 171
+  "total_people": 199
  },
  "achievements": [
   {

@@ -6,7 +6,7 @@
  },
  "squad": {
   "name": "Chula",
-  "size": 9
+  "size": 10
  },
  "universes": 3,
  "hall": [
@@ -17,10 +17,10 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 1,
-  "airtime": 0.3,
-  "rank": 95,
-  "total_people": 171
+  "slots": 2,
+  "airtime": 0.6,
+  "rank": 78,
+  "total_people": 199
  },
  "prev": {
   "slots": 8,
@@ -32,8 +32,7 @@
    "title": "Banno Award: รางวัลสาขา 3D ทองคำ และว่าที่ CEO ดาวรุ่งแห่งปี",
    "kind": "gold"
   },
-  "multiverse",
-  "rare_cameo"
+  "multiverse"
  ],
  "card": {
   "editions": [

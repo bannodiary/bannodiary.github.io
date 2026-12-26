@@ -6,7 +6,7 @@
  },
  "squad": {
   "name": "Chula",
-  "size": 9
+  "size": 10
  },
  "universes": 3,
  "hall": [
@@ -17,10 +17,10 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 5,
-  "airtime": 1.5,
-  "rank": 29,
-  "total_people": 171
+  "slots": 8,
+  "airtime": 2.4,
+  "rank": 22,
+  "total_people": 199
  },
  "prev": {
   "slots": 14,

@@ -15,15 +15,15 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 4,
-  "airtime": 1.2,
-  "rank": 38,
-  "total_people": 171
+  "slots": 5,
+  "airtime": 1.5,
+  "rank": 34,
+  "total_people": 199
  },
  "prev": {
   "slots": 4,
   "airtime": 1.11,
-  "rank": 22
+  "rank": 28
  },
  "achievements": [
   {
@@ -34,7 +34,7 @@
    "title": "Banno Award: รางวัลมกราทองคำ",
    "kind": "gold"
   },
-  "multiverse"
+  "record_breaker"
  ],
  "card": {
   "editions": [

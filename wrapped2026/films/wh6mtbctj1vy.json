@@ -1,0 +1,30 @@
+{
+ "nickname": "เคน",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Chula"
+ },
+ "squad": {
+  "name": "Chula",
+  "size": 10
+ },
+ "universes": 3,
+ "dump": {
+  "total_slots": 336,
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 124,
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 44
+ },
+ "achievements": [
+  "multiverse",
+  "rare_cameo"
+ ],
+ "sealed": 2,
+ "k": "d_-g2zABcu8Jnwz9A92v7AJ4W9ZVoYUjjhBs2oi_kD4"
+}

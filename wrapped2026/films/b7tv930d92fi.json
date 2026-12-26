@@ -1,0 +1,30 @@
+{
+ "nickname": "อี้ต้า",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "squad": {
+  "name": "ญาติ",
+  "size": 15
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 14,
+  "airtime": 4.2,
+  "rank": 12,
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 67
+ },
+ "achievements": [
+  "rising_star",
+  "record_breaker"
+ ],
+ "sealed": 2,
+ "k": "744jc1s1MR6fnqrIKEjdkUbszk_b3LzFlipA2WY4KD4"
+}

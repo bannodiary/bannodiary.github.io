@@ -6,21 +6,28 @@
  },
  "squad": {
   "name": "YWC",
-  "size": 23
+  "size": 28
  },
  "universes": 3,
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 171
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 124,
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 67
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลหัวใจไม่ปฎิเสธค่าย แต่ปฎิเสธบัญชี",
    "kind": "gold"
   },
-  "multiverse"
+  "multiverse",
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -33,6 +40,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "84zjA3VQo9D1E40bgIJaiMAnSKSXbYQoJYKDyVbRVlk"
 }

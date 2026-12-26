@@ -1,0 +1,24 @@
+{
+ "nickname": "กาย",
+ "story_type": "long_time",
+ "origin": {
+  "name": "PSU"
+ },
+ "squad": {
+  "name": "PSU",
+  "size": 27
+ },
+ "universes": 3,
+ "dump": {
+  "total_slots": 336,
+  "slots": 2,
+  "airtime": 0.6,
+  "rank": 78,
+  "total_people": 199
+ },
+ "achievements": [
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "YQZgkuw7p_A-RbiW8fqZg_OiHIx3WQyBfxEiTmBKx5I"
+}

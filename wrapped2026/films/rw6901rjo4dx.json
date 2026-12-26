@@ -1,0 +1,20 @@
+{
+ "nickname": "กานน",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "squad": {
+  "name": "YWC",
+  "size": 28
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 4,
+  "airtime": 1.2,
+  "rank": 40,
+  "total_people": 199
+ },
+ "sealed": 2,
+ "k": "tc8ZCSDC7i24H0c7Odh8gg_vnIzKZrvGfx5tah2k6e0"
+}

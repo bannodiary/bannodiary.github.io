@@ -1,0 +1,28 @@
+{
+ "nickname": "ปีย์",
+ "story_type": "long_time",
+ "origin": {
+  "name": "เพื่อนพี่มะมุก"
+ },
+ "squad": {
+  "name": "เพื่อนพี่มะมุก",
+  "size": 4
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 124,
+  "total_people": 199
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 67
+ },
+ "achievements": [
+  "rare_cameo"
+ ],
+ "sealed": 2,
+ "k": "ulkkUssZtyBE3VX2cFDYyo5cxFQze-xHP0lYdxxd1Y0"
+}

@@ -6,26 +6,27 @@
  },
  "squad": {
   "name": "YWC",
-  "size": 23
+  "size": 28
  },
  "universes": 2,
  "dump": {
   "total_slots": 336,
-  "slots": 2,
-  "airtime": 0.6,
-  "rank": 61,
-  "total_people": 171
+  "slots": 3,
+  "airtime": 0.9,
+  "rank": 55,
+  "total_people": 199
  },
  "prev": {
   "slots": 2,
   "airtime": 0.56,
-  "rank": 33
+  "rank": 44
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลผู้จัดการค่าย สาขาพี่หนึ่งสุดสวย",
    "kind": "gold"
   },
+  "record_breaker",
   "multiverse"
  ],
  "card": {

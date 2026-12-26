@@ -8,7 +8,7 @@
  },
  "squad": {
   "name": "Chula",
-  "size": 9
+  "size": 10
  },
  "universes": 3,
  "hall": [
@@ -19,15 +19,15 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 14,
-  "airtime": 4.2,
-  "rank": 10,
-  "total_people": 171
+  "slots": 15,
+  "airtime": 4.5,
+  "rank": 9,
+  "total_people": 199
  },
  "prev": {
   "slots": 1,
   "airtime": 0.28,
-  "rank": 46
+  "rank": 67
  },
  "achievements": [
   {
