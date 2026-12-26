@@ -266,7 +266,7 @@ function aura(y) {                                           // ชั้นห�
     pic(cycle(LAMB.walk[f.c], 0.09, clock + i * 0.05), COOKIE_X + late, GROUND + 4 - Math.max(0, p ? p.y : 0) - 70 * Math.sin(t * Math.PI), 1.3 - 0.25 * t);   // กระโดดจากที่เก็บไปต่อท้ายแถว
   });
   if (sim.cookie === 'ch530' && phase === 'storm' && t < 0.9) pic(art('ch530_effect01_', '54-61')[Math.min(7, Math.floor(t / 0.11))], COOKIE_X, GROUND + 40);
-  if (sim.magnet && !(sim.magnet < 0.6 && clock % 0.16 < 0.08)) mid(cycle(MAGNET, 0.08), COOKIE_X, cy, 1.5 * big);
+  if (sim.flying || sim.magnet && !(sim.magnet < 0.6 && clock % 0.16 < 0.08)) mid(cycle(MAGNET, 0.08), COOKIE_X, cy, 1.5 * big);
 }
 // เกล็ดหิมะโปรยทั่วจอ ใช้ผลึกหิมะของเกม  power 0-1 = หนาแค่ไหน
 let snow = 0, snowAt = 0, drop = 0, blow = 0;                // drop และ blow สะสมทางที่ตกมาแล้ว จึงเดินหน้าอย่างเดียว พายุอ่อนลงก็แค่ช้าลง ไม่ถอยกลับ
@@ -371,7 +371,7 @@ function draw(between = 1) {
     const k = sim.tileAt((i + 0.5) * TILE), tx = (i + 0.5) * TILE - cam, skin = THEMES[sceneAt(i * TILE)].key + '_';
     const up = Math.min(1, Math.max(0, (sim.time - (sim.fills.get(i) ?? -9)) / 0.28));                    // หลุมที่ถูกปิด พื้นเด้งขึ้นมาจากข้างล่าง
     if (k !== '0' && k !== '~') pic(skin + 'tb1', tx, GROUND - 6 + 120 + 200 * (1 - up) ** 2 - 14 * Math.sin(up * Math.PI));
-    else if (sim.holes.has(i)) { const t = sim.time - sim.holes.get(i) - Math.abs(i - sim.holes.keys().next().value - 2.5) * 0.04; if (t < 0.9) { const u = Math.max(0, t); g.save(); g.translate(tx, GROUND - 6 + 60 + 1500 * u * u); g.rotate(u * (i % 2 ? 1.1 : -1.1)); pic(skin + 'tb1', 0, 60); g.restore(); } }   // พื้นที่จรวดทุบแตกร่วงลงไป
+    else if (sim.holes.has(i)) { const t = sim.time - sim.holes.get(i); if (t < 0.9) { const u = Math.max(0, t); g.save(); g.translate(tx, GROUND - 6 + 60 + 1500 * u * u); g.rotate(u * (i % 2 ? 1.1 : -1.1)); pic(skin + 'tb1', 0, 60); g.restore(); } }   // พื้นที่จรวดทุบแตกร่วงลงไป
     else if (RAW[i] === 'c') {                                // พื้นยุบ: เข้าใกล้แล้วถล่มลงใน 0.5 วินาที
       const t = Math.max(0, (720 - (i + 0.5) * TILE + x) / speedAt(x) / 0.5); if (t < 1.3) pic(skin + 'tb1', tx + (t ? Math.sin(clock * 60 + i) * 2 : 0), GROUND - 6 + 120 + 260 * t * t);
     }

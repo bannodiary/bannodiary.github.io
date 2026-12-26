@@ -109,7 +109,7 @@ console.log('เก็บคุกกี้', JSON.stringify(ids), JSON.stringif
   assert.equal(s.state, 'run', 'ลงจากจรวดแล้วตกหลุม ' + at); assert(!s.hits); n++; }
   console.log('ขี่จรวด', n, 'รอบ บินไกลอย่างน้อย', Math.round(far), 'อยู่ในหลุม', Math.min(...sinks).toFixed(2), '-', Math.max(...sinks).toFixed(2)); assert(n > 30 && far >= 8000 - 1); }
 // เชอร์รี่: ช่วงปกติปาห่าง 2-3.5 วินาที ยิ่งไม่ชนรูปยิ่งใหญ่  เกจเต็มแล้วปาถี่ จบแล้วเยลลี่พลุกลับเป็นของเดิม
-{ const s = new Sim('ch28'); s.mateWait = Infinity; s.obstacles = []; const gaps = [], per = [[0, 0], [0, 0]], kinds = {}; let last = 0, most = 0, mad = 0, shot = 0, shapes = 0, back = 0, was = '', fast = 0;
+{ let r = 6153063; const s = new Sim('ch28', () => (r = r * 48271 % 2147483647) / 2147483647); s.mateWait = Infinity; s.obstacles = []; const gaps = [], per = [[0, 0], [0, 0]], kinds = {}; let last = 0, most = 0, mad = 0, shot = 0, shapes = 0, back = 0, was = '', fast = 0;
   const first = s.items.map(i => i.k), turns = {}, shots = {}; let turn = '';
   for (let n = 1; n <= 120 * 120; n++) { s.energy = 300; s.step(); if (s.y < -20) { s.y = s.vy = 0; s.grounded = true; s.state = 'run'; } if (s.phase === 'rocket' || s.phase === 'sunk') s.phase = ''; s.petAge = 0;
     for (const i of s.extra) if (i.born === s.time) { kinds[i.k] = (kinds[i.k] || 0) + 1; assert(i.ty >= 34 && i.ty < 470, 'พลุหลุดจอ ' + i.ty); }
@@ -144,12 +144,12 @@ console.log('เก็บคุกกี้', JSON.stringify(ids), JSON.stringif
     for (const e of s.events.splice(0)) { if (e === 'throw' && calm !== null) { waits.push(s.time - calm); calm = null; } if (e === 'throwMad' && mad !== null && s.phase === 'mad') { rapid.push(s.time - mad); mad = null; } } } }
   console.log('รอก่อนปาชุดแรก', waits.length, 'ครั้ง', Math.min(...waits).toFixed(2), '-', Math.max(...waits).toFixed(2), 'เกจเต็มแล้วปาภายใน', Math.max(...rapid).toFixed(2)); assert(Math.min(...waits) >= 1.98 && Math.max(...waits) < 3.4 && Math.max(...rapid) < 0.8 && waits.length > 15 && rapid.length > 8); }
 // ไม่ลงหลุมครบ 40 วินาที จรวดทุบพื้นเป็นหลุม: วิ่งเฉย ๆ หรือกระโดดก็ลงแล้วถูกช่วยขึ้นมา  เปลี่ยนตัวกลางคันพื้นกลับมา  คุกกี้อื่นไม่มีหลุมเพิ่ม
-{ let falls = 0, over = 0; for (let at = 30; at < LEVEL.length - 140; at += 23) for (const way of [0, 1, 2, 3]) {
+{ let falls = 0, over = 0, free = 0; for (let at = 30; at < LEVEL.length - 85; at += 23) for (const way of [0, 1, 2, 3]) {
   const s = new Sim('ch28'); s.mateWait = Infinity; s.x = at * TILE; if (s.pitAt(s.x) || s.pitAt(s.x + 100)) continue; s.petWait = 0; s.petAge = 39.5; let hole = 0, n = 0;
   while (s.phase !== 'rocket' && s.time < 14) { s.energy = 300; s.safe = 9; if (way && n++ % (30 * way + 20) === 0) s.jump(); s.step(); if (s.strike && s.strike.done) hole++; if (s.state !== 'run') break; }
   assert.equal(s.state, 'run', 'ตกหลุมแล้วไม่ได้ช่วย ' + at); if (hole) { s.holes.size && s.phase === 'rocket' ? falls++ : over++; assert(s.holes.size >= 6); }
-  while (s.phase === 'rocket') { s.energy = 300; s.step(); } while (!s.grounded && s.state === 'run') { s.energy = 300; s.step(); } assert.equal(s.state, 'run'); assert(s.petAge < 12 || !falls); }
-  console.log('จรวดทุบหลุม ลงแล้วช่วยขึ้น', falls, 'กระโดดพ้น', over); assert(falls > 60);
+  const rode = s.phase === 'rocket'; while (s.phase === 'rocket') { s.energy = 300; s.step(); } while (!s.grounded && s.state === 'run') { s.energy = 300; s.step(); } assert.notEqual(s.state, 'fell'); if (s.state === 'win') continue; assert(s.petAge < 12 || !rode); if (!rode) free++; }
+  console.log('จรวดทุบหลุม ลงแล้วช่วยขึ้น', falls, 'กระโดดพ้น', over, 'ยังไม่ได้ลงใน 14 วิ', free); assert(falls > 60 && free < falls * 0.1);
   const s = new Sim('ch28'); s.mateWait = Infinity; s.x = 2000; s.obstacles = []; s.petWait = 0; s.petAge = 121; while (!s.holes.size) { s.energy = 300; s.step(); if (s.phase === 'mad') s.phase = ''; } s.setCookie('ch37'); assert.equal(s.holes.size, 0); }
 // จรวดทุบหลุมตอนเพิ่งชนแล้วไม่ได้ลง: รอจนหมดอมตะแล้วโกรธซ้ำ จนกว่าจะได้ลง
 { let n = 0; const waits = []; for (let at = 40; at < LEVEL.length - 160; at += 31) { const s = new Sim('ch28'); s.mateWait = Infinity; s.obstacles = []; s.x = at * TILE; s.petWait = 0; s.petAge = 40; let clear = 0, again = 0, first = 0;
@@ -164,6 +164,17 @@ console.log('เก็บคุกกี้', JSON.stringify(ids), JSON.stringif
       for (let d = -325; d <= 325; d += 25) assert(!s.pitAt(it.x + d)); assert(!s.items.some(i => !i.got && Math.hypot(i.x - it.x, i.y - it.y) < 125 && '13I4Pab'.includes(i.k)), 'เยลลี่รอบลูกยักษ์ยังอยู่'); assert(!s.obstacles.some(o => !o.smash && Math.abs(o.x - it.x) < 325)); filled += s.fills.size; hit += s.obstacles.filter(o => o.hit === s.time).length; }
     if (it && s.x > it.x - 300 && s.x < it.x + 300) assert.equal(s.state, 'run', 'ตกตรงที่ปิดหลุม'); if (s.state !== 'run' || it && s.x > it.x + 300) break; } }
   console.log('เวทีเชอร์รี่ยักษ์', n, 'ครั้ง ปิดหลุม', filled, 'ช่อง ทำลาย', hit, 'ชิ้น ดาวต่อครั้ง', Math.round(stars / n)); assert(n > 25 && filled && hit); }
+const sceneOf = at => require('./level.js').PARTS[Math.floor(at / 12)][3];
+// ทุบซ้ำหลายครั้งในรอบเดียว พื้นทุกหลุมต้องแตกภายในเสี้ยววินาที (เคยพลาด: ตั้งแต่ครั้งที่สองภาพพื้นไม่แตก)  และทุบได้ทุกฉาก
+{ const scenes = {}; let twice = 0; for (let at = 20; at < LEVEL.length - 90; at += 9) { const s = new Sim('ch28'); s.mateWait = Infinity; s.x = at * TILE; if (s.pitAt(s.x)) continue; s.petWait = 0; s.petAge = 40; const seen = new Set();
+  while (s.time < 9 && seen.size < 12) { s.energy = 300; s.obstacles.length = 0; s.y = s.vy = 0; s.grounded = true; s.state = 'run'; s.safe = 0; s.blast = 0; s.bigNext = false; s.beat = 9; if (s.phase) s.phase = ''; s.step(); for (const [i, t] of s.holes) if (!seen.has(i)) { seen.add(i); assert(t >= s.time - DT && t < s.time + 0.2); assert(s.pitAt((i + 0.5) * TILE)); } }
+  const k = sceneOf(at); scenes[k] ??= [0, 0]; scenes[k][0]++; scenes[k][1] += seen.size > 0; twice += seen.size > 6; }
+  console.log('ทุบพื้นได้ทุกฉาก [ลอง, ได้]', JSON.stringify(scenes), 'ทุบซ้ำ', twice); assert(Object.keys(scenes).length === 7 && twice > 20 && Object.values(scenes).every(([a, b]) => b / a > 0.8)); }
+// ขี่จรวดมีแม่เหล็ก: เยลลี่ในระยะ 200 ถูกดูดมาเก็บหมด ลงแล้วหยุดดูด
+{ const s = new Sim('ch28'); s.mateWait = Infinity; s.obstacles = []; s.x = 1500; const grid = () => Array.from({ length: 60 }, (_, i) => ({ k: 'I', x: s.x + 900 + i * 70, y: [20, 110, 200, 290][i % 4], got: 0 })); s.items = grid(); s.beat = 99; s.flyTo = s.x + 9000; s.lift = s.time; s.go('rocket', 0);
+  while (s.x < s.items.at(-1).x + 300) { s.energy = 300; s.beat = 99; s.y = 150; s.vy = 0; s.step(); } const got = s.items.filter(i => i.got).length;
+  s.phase = ''; s.items = grid(); s.firstItem = 0; s.y = 0; while (s.x < s.items.at(-1).x + 300) { s.energy = 300; s.beat = 99; s.y = s.vy = 0; s.grounded = true; s.state = 'run'; s.petAge = 0; s.step(); }
+  const ran = s.items.filter(i => i.got).length; console.log('แม่เหล็กจรวด เก็บได้', got, 'จาก 60  วิ่งปกติ', ran); assert(got > 57 && ran < 32); }
 // ปาร์ตี้เยลลี่หมี: เยลลี่ฟ้าทยอยเป็นหมีเหลืองทีละตัวใน 3.4 วินาที ตัวใกล้ไม่ทัน หมีชมพูไม่เปลี่ยน หลังจากนั้นปกติ
 { const s = new Sim(); s.x = 1500; s.obstacles = []; s.mateWait = Infinity; s.items = Array.from({ length: 100 }, (_, i) => ({ k: i % 10 ? '1' : 'I', x: 1550 + i * 60, y: 300, got: 0 }));
   s.take({ k: 'H', x: s.x, y: 60, got: 0 }); const steps = []; let near = 0;
