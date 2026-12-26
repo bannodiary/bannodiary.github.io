@@ -1,5 +1,7 @@
 // ภาพ เสียง และการควบคุม ส่วนกติกาอยู่ใน sim.js
-const W = 1138, H = 640, GROUND = 526, COOKIE_X = 230;
+const H = 640, GROUND = 526, COOKIE_X = 230, BASE = 1138;     // พิกัดทั้งหมดยึดจอ 1138x640 ของเกม
+// จอยาวกว่านั้นเห็นด่านกว้างขึ้น: W = ความกว้างที่เห็น, L และ R = ระยะที่ปุ่มและตัวละครขยับเข้ามาจากขอบซ้ายและขวา
+let W = BASE, L = 0, R = 0;
 const $ = id => document.getElementById(id);
 const stage = $('stage'), view = $('view'), g = view.getContext('2d', { alpha: false });
 let cookie = 'ch01', sim = new Sim(), mode = 'load', last = 0, debt = 0, clock = 0, endAt = 0, pops = [];
@@ -13,7 +15,7 @@ const store = {   // บางเบราว์เซอร์ปิด localSt
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.ceil(w)), height: Math.max(1, Math.ceil(h)) });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let warm = [], sheets = [], ratio = 1;
+let warm = [], sheets = [], ratio = 1, turned = false;
 // วางภาพโดยให้กึ่งกลางล่างของกรอบภาพเดิมอยู่ที่ (x, y)
 function pic(name, x, y, k = 1) {
   const [sx, sy, w, h, ox, oy, fw, fh, page] = ATLAS[name];
@@ -24,6 +26,16 @@ const cycle = (list, sec, t = clock) => list[Math.floor(t / sec) % list.length];
 const seq = (name, n, from = 0) => Array.from({ length: n }, (_, i) => name + (i + from));
 
 function resize() {
+  const box = $('full'), css = getComputedStyle(box), safe = Object.fromEntries(['Top', 'Right', 'Bottom', 'Left'].map(k => [k, parseFloat(css['padding' + k]) || 0]));
+  const bw = box.offsetWidth, bh = box.offsetHeight, touch = matchMedia('(pointer: coarse)').matches; turned = touch && bh > bw;
+  const long = turned ? bh : bw, short = turned ? bw : bh, shape = Math.min(2.4, Math.max(BASE / H, long / short)), wide = Math.min(long, short * shape), px = shape * H / wide;
+  stage.style.width = wide + 'px'; stage.style.height = wide / shape + 'px'; stage.classList.toggle('turned', turned); W = H * shape;
+  // ตำแหน่งปุ่มอ้างจากขอบเครื่องจริง ตามภาพเกมบนจอ 2000x919 (ห่างขอบเพิ่ม 90)  ส่วนที่เบราว์เซอร์กินไปแล้วจึงหักออก ปุ่มจะอยู่ที่เดิมบนเครื่อง
+  const real = touch ? Math.max(screen.width, screen.height) : long, want = 90 * Math.min(1, Math.max(0, (H * (touch ? real / Math.min(screen.width, screen.height) : shape) - BASE) / 254));
+  const lost = Math.max(0, real - long), head = !turned ? lost / 2 : safe.Top ? 0 : safe.Bottom ? lost : Math.min(lost, 62), bar = (long - wide) / 2;
+  const [near0, near1] = turned ? [safe.Top, safe.Bottom] : [safe.Left, safe.Right];
+  L = Math.max(0, want - (head + bar) * px, (near0 - bar) * px - 14); R = Math.max(0, want - (lost - head + bar) * px, (near1 - bar) * px - 14);
+  const over = Math.max(0, BASE - (W - L - R)); if (over) { const k = Math.max(0, 1 - over / (L + R)); L *= k; R *= k; }
   const r = Math.min(2, devicePixelRatio || 1);
   view.width = Math.round(stage.clientWidth * r); view.height = Math.round(stage.clientHeight * r);
   ratio = view.width / W;
@@ -34,11 +46,11 @@ function prepare(b, img) { b.art = canvas(b.w, H); const c = b.art.getContext('2
 const FADE = 420;                                            // ฉากหลังค่อย ๆ เปลี่ยนในระยะนี้ หลังวิ่งข้ามเขตฉากใหม่
 function backdrop(x) {
   const now = sceneAt(x), old = sceneAt(x - FADE), edge = Math.floor(x / TILE / 12) * TILE * 12, t = (x - edge) / FADE;
-  const paint = (n, alpha) => { g.globalAlpha = alpha; g.fillStyle = THEMES[n].floor; g.fillRect(0, 0, W, H); for (const b of THEMES[n].layers) scroll(b, x); };
+  const paint = (n, alpha) => { g.globalAlpha = alpha; g.fillStyle = THEMES[n].floor; g.fillRect(-L, 0, W, H); for (const b of THEMES[n].layers) scroll(b, x); };
   if (now !== old) paint(old, 1);
   paint(now, now === old ? 1 : t); g.globalAlpha = 1;
 }
-function scroll(b, cam) { for (let x = -wrap(cam * b.rate, b.w); x < W; x += b.w) g.drawImage(b.art, x, 0, b.w + 1, H); }
+function scroll(b, cam) { for (let x = -L - wrap(cam * b.rate, b.w); x < W - L; x += b.w) g.drawImage(b.art, x, 0, b.w + 1, H); }
 
 // ---------- ท่าของคุกกี้: [เฟรม, วินาทีต่อเฟรม] ตามตารางท่า (aniinfo) ของเกม
 const nums = spec => spec.split(' ').flatMap(p => { const [a, b = a] = p.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
@@ -133,21 +145,21 @@ function text(s, x, y, font = 'n', k = 1, align = 0) {       // x = ขอบซ
 }
 
 // ---------- เอฟเฟกต์: เล่นเฟรมจบแล้วหายไป  at = พิกัดในด่าน ถ้าไม่ใส่จะติดตัวคุกกี้
-let fx = [], trail = [], flock = [], flames = [], hearts = [];
+let shards = [], fx = [], trail = [], flock = [], flames = [], hearts = [];
 function effect(list, sec, at, more) { if (fx.length < 90) fx.push({ list, sec, at, t: clock, k: 1, dx: 0, dy: 60, ...more }); }
 function drawEffects(cam, y, front) {
   fx = fx.filter(e => clock - e.t < (e.life || e.sec * e.list.length));
   for (const e of fx) if (e.rise !== undefined) { if (front) mid(cycle(e.list, e.sec), e.at.x - cam, H + 60 - (H + 60 - GROUND + e.rise) * (clock - e.t) / e.life); } else if (!!e.back !== front) mid(e.list[Math.max(0, Math.floor((clock - e.t) / e.sec))], e.at ? e.at.x - cam : COOKIE_X + e.dx, GROUND - (e.at ? e.at.y : y + e.dy * big), e.k);
 }
 // เวทีฟินาเล่: ทั้งฉากมืดลง เหลือเหรียญ พลุ และตัวละครเด่น
-function shade(k) { if (dusk < 0.01) return; g.globalAlpha = k * dusk; g.fillStyle = '#050507'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+function shade(k) { if (dusk < 0.01) return; g.globalAlpha = k * dusk; g.fillStyle = '#050507'; g.fillRect(-L, 0, W, H); g.globalAlpha = 1; }
 // ท้องฟ้าฟินาเล่: พลุของเกมขึ้นรัว ๆ อยู่หลังด่าน
 let sky = [], skyNext = 0, dusk = 0;
 function finaleSky() {
   const on = sim.grand && sim.phase === 'party' && mode === 'play'; shade(0.86);
   if (on && clock > skyNext) {
     skyNext = clock + 0.13; const n = Math.floor(Math.random() * 3);
-    sky.push({ n, x: 60 + Math.random() * (W - 60), y: 50 + Math.random() * 300, t: clock, k: (n === 2 ? 1.5 : 1) * (0.8 + Math.random() * 0.9) });
+    sky.push({ n, x: 60 - L + Math.random() * (W - 60), y: 50 + Math.random() * 300, t: clock, k: (n === 2 ? 1.5 : 1) * (0.8 + Math.random() * 0.9) });
   }
   sky = sky.filter(s => clock - s.t < 1.05);
   for (const s of sky) {
@@ -203,15 +215,26 @@ function aura(y) {                                           // ชั้นห�
   if (sim.cookie === 'ch530' && phase === 'storm' && t < 0.9) pic(art('ch530_effect01_', '54-61')[Math.min(7, Math.floor(t / 0.11))], COOKIE_X, GROUND + 40);
   if (sim.magnet && !(sim.magnet < 0.6 && clock % 0.16 < 0.08)) mid(cycle(MAGNET, 0.08), COOKIE_X, cy, 1.5 * big);
 }
+// เกล็ดหิมะโปรยทั่วจอ ใช้ผลึกหิมะของเกม  power 0-1 = หนาแค่ไหน
+let snow = 0, snowAt = 0, drop = 0, blow = 0;                // drop และ blow สะสมทางที่ตกมาแล้ว จึงเดินหน้าอย่างเดียว พายุอ่อนลงก็แค่ช้าลง ไม่ถอยกลับ
+function snowfall() {
+  const dt = Math.min(0.1, Math.max(0, clock - snowAt)), want = phase === 'storm' ? 1 : phase ? 0.24 : 0.1; snowAt = clock;
+  snow += (want - snow) * (1 - Math.exp(-dt * 2.5)); drop += dt * (0.7 + 1.3 * snow); blow += dt * (0.25 + 1.2 * snow);
+  for (let i = 0, n = 90 * snow; i < n; i++) {
+    const a = i * 0.618 % 1, b = i * 0.755 % 1, size = (0.05 + b * b * 0.16) * (0.6 + 0.4 * snow), x = wrap(a * 1300 - blow * (70 + 350 * b) - sim.x * (0.15 + 0.3 * b), W + 100) - 50 - L;
+    g.save(); g.globalAlpha = (0.45 + 0.5 * b) * (0.6 + 0.4 * snow) * Math.min(1, n - i); g.translate(x, wrap(a * 5237 + drop * (90 + 260 * b), 700) - 30); g.rotate(clock * (a - 0.5) * 2 + i); mid('ch530_effect01_050', 0, 0, size); g.restore();
+  }
+}
 function weather() {                                         // พายุน้ำแข็งเต็มจอ
-  if (sim.cookie !== 'ch530') return;
+  if (sim.cookie !== 'ch530') { snow = 0; return; }
+  snowfall();
   const t = sim.time - since, S = SKILL.ch530;
-  if (phase === 'fall') for (const cx of sim.comets) { const f = 1 - t / S.fall; mid('ch530_effect02_021', cx - sim.x + COOKIE_X - 100 - 420 * f, GROUND - 50 - 40 - 480 * f); }
+  if (phase === 'fall') for (const c of sim.comets) { const f = (c.at - sim.time) / S.fall; if (!c.done && f < 1) mid('ch530_effect02_021', c.x - sim.x + COOKIE_X - 100 - 420 * f, GROUND - c.y - 40 - 480 * f); }
   if (phase !== 'storm' || t < S.big) return;
-  const s = t - S.big, wind = art('ch530_effect01_', '36-44')[Math.floor(s / 0.08) % 9];
+  const s = t - S.big, winds = art('ch530_effect01_', '36-44');
   g.globalAlpha = Math.min(1, s * 5, (S.storm - s) * 4 + 0.05);
-  for (const x of [380, 1000]) pic(wind, x, H);
-  const rim = ATLAS['ch530_effect02_016'][6]; g.save(); g.scale(W / rim, H / 320); g.translate(0, 0);
+  [0.1, 0.5, 0.9].forEach((x, i) => pic(winds[(Math.floor(s / 0.08) + i * 4) % 9], x * W - L, H, 1.12));       // ลมหิมะสามชั้นคนละจังหวะ จอจึงไม่มีช่วงโล่ง
+  const rim = ATLAS['ch530_effect02_016'][6]; g.save(); g.translate(-L, 0); g.scale(W / rim, H / 320);
   pic('ch530_effect02_0' + (s < 0.16 ? 16 + Math.floor(s / 0.08) : 18 + Math.floor(s / 0.12) % 3), rim / 2, 320); g.restore(); g.globalAlpha = 1;
 }
 const CHARGE = art('ch530_effect01_', '25-33');
@@ -221,6 +244,8 @@ function skillGauge(y) {                                     // เกจเห�
     mid('ch529_effect_079', COOKIE_X, top); for (let i = 0; i < sim.count; i++) mid(cycle(['ch529_effect_081', 'ch529_effect_082'], 0.3), COOKIE_X - 68 + 34 * i, top);
   }
   if (sim.cookie === 'ch530' && (phase !== 'storm' || t < 0.8)) mid(phase === 'storm' ? CHARGE[Math.min(8, Math.floor(t / 0.09))] : 'ch530_effect01_' + String(sim.count * 3).padStart(3, '0'), COOKIE_X, top - 10, 0.5);
+  shards = shards.filter(q => clock - q.t < 0.5);              // ผลึกจากน้ำแข็งที่แตกลอยเข้าเกจ
+  if (sim.cookie === 'ch530' && phase !== 'storm') for (const q of shards) { const t = (clock - q.t) / 0.5, e = t * t; mid('ch530_effect01_050', q.x + (COOKIE_X - q.x) * e, q.y + (top - 10 - q.y) * e - 90 * Math.sin(t * Math.PI), 0.34 - 0.16 * t); }
   if (sim.cookie === 'ch37' && sim.special) { mid('ch37_jelly_0', COOKIE_X - 22, top + 40, 0.8); text(String(SKILL.ch37.rare - sim.count), COOKIE_X + 30, top + 42, 'y', 1, 0.5); }   // เหลืออีกกี่ใบ
   else if (sim.cookie === 'ch37' && phase !== 'party' && sim.count) text(String(sim.count), COOKIE_X - 34, top + 42, 'y', 1, 0.5);
   const left = phase === 'party' ? sim.timer / (sim.grand ? SKILL.ch37.grand : SKILL.ch37.party) : sim.cookie === 'ch39' && phase === 'ride' ? (sim.timer - sim.x) / SKILL.ch39.ride : 0;
@@ -242,7 +267,7 @@ function hud() {
   const red = Math.max(0, 1 - (clock - hitAt) / 0.45);
   if (red && mode === 'play') {                               // จอแดงวูบตอนชน
     const [sx, sy, sw, sh, , , , , page] = ATLAS.energy_warning_back; g.globalAlpha = red;
-    g.drawImage(sheets[page], sx + 1, sy, sw - 2, sh, 0, 0, W, H); g.globalAlpha = 1;
+    g.drawImage(sheets[page], sx + 1, sy, sw - 2, sh, -L, 0, W, H); g.globalAlpha = 1;
   }
   slice('energy_gage_back_0', GAUGE.x, GAUGE.y, full); pic('energy_gage_back_1', GAUGE.x + full + 5, GAUGE.y + 34);
   slice('energy_gage_0', GAUGE.x, GAUGE.y, now); if (now > 6) mid(cycle(['energy_gage_bar_0', 'energy_gage_bar_1'], 0.1), GAUGE.x + now - 4, GAUGE.y + 17);
@@ -251,25 +276,27 @@ function hud() {
   hearts = hearts.filter(h => clock - h.t < 0.45);
   for (const h of hearts) { const t = (clock - h.t) / 0.45; mid('energy_icon_3', h.x + (54 - h.x) * t, h.y + (78 - h.y) * t, 2.2); }
   mid('howfar_bg', 170, 110); mid('howfar_gb', 85 + 158 * Math.min(1, sim.x / LENGTH), 110);
-  mid('bullet_coin', 555, 26); text(sim.coins.toLocaleString('en'), 583, 26);
-  const wide = text(sim.score.toLocaleString('en'), 1062, 26, 'n', 1, 1); mid('bullet_jelly', 1062 - wide - 22, 26);
-  if (mode === 'play') mid('btn_pause', 1104, 30);
-  mid(input.jump ? 'btn_jump_p' : 'btn_jump', 112, 560); mid(input.slide ? 'btn_slide_p' : 'btn_slide', W - 112, 560);
+  const edge = W - L - R;                                      // ขอบขวาของแถบปุ่ม ตำแหน่งวัดจากภาพเกมจริง
+  mid('bullet_coin', 561, 27); text(sim.coins.toLocaleString('en'), 586, 27);
+  const wide = text(sim.score.toLocaleString('en'), edge - 79, 27, 'n', 1, 1); mid('bullet_jelly', edge - 101 - wide, 27);
+  if (mode === 'play') mid('btn_pause', edge - 35, 31);
+  mid(input.jump ? 'btn_jump_p' : 'btn_jump', 107, 556); mid(input.slide ? 'btn_slide_p' : 'btn_slide', edge - 108, 556);
 }
 
 // between = เศษของก้าวที่ยังไม่ถึง ใช้เฉลี่ยตำแหน่งก้าวก่อนกับก้าวนี้ ภาพจึงลื่นทั้งจอ 60 120 และ 144 Hz
 function draw(between = 1) {
   const x = sim.px + (sim.x - sim.px) * between, y = sim.py + (sim.y - sim.py) * between, cam = x - COOKIE_X;
-  g.setTransform(ratio, 0, 0, ratio, 0, 0); g.imageSmoothingQuality = 'medium';
+  g.setTransform(ratio, 0, 0, ratio, L * ratio, 0); g.imageSmoothingQuality = 'medium';
+  sim.view = W - L - COOKIE_X;
   if (sim.phase !== phase) { if (phase === 'ride' && sim.cookie === 'ch39') waveEnd = sim.time, waveX = sim.x; if (!(phase === 'fall' && sim.phase === 'frozen')) since = sim.time; phase = sim.phase; }
   if (!trail[0] || trail[0].x !== x) { trail.unshift({ x, y }); trail.length = Math.min(trail.length, 90); }
-  if (warm.length) g.drawImage(warm.pop(), 0, 0, 8, 8);   // ส่งภาพทุกแผ่นเข้าการ์ดจอตั้งแต่หน้าเมนู เฟรมละแผ่น ระหว่างเล่นจึงไม่สะดุด
+  if (warm.length) g.drawImage(warm.pop(), -L, 0, 8, 8);   // ส่งภาพทุกแผ่นเข้าการ์ดจอตั้งแต่หน้าเมนู เฟรมละแผ่น ระหว่างเล่นจึงไม่สะดุด
   backdrop(x); finaleSky(); wave();
   if (shake > 0.3 && !calm) g.translate(Math.sin(clock * 90) * shake, Math.cos(clock * 70) * shake * 0.6);
-  const obstacles = [], from = cam - 170, to = cam + W + 170;
+  const obstacles = [], from = cam - L - 170, to = cam + W + 170;
   for (let i = sim.firstObstacle; i < sim.obstacles.length && sim.obstacles[i].x < to; i++) if (sim.obstacles[i].x > from) obstacles.push(sim.obstacles[i]);
   for (const o of obstacles) if (o.hang) drawObstacle(o, o.x - cam, o.x - x);
-  for (let i = Math.floor(cam / TILE) - 1; i * TILE < cam + W; i++) {
+  for (let i = Math.floor((cam - L) / TILE) - 1; i * TILE < cam + W; i++) {
     const k = LEVEL[i] || '1', tx = (i + 0.5) * TILE - cam, skin = THEMES[sceneAt(i * TILE)].key + '_';
     if (k !== '0' && k !== '~') pic(skin + 'tb1', tx, GROUND - 6 + 120);
     else if (RAW[i] === 'c') {                                // พื้นยุบ: เข้าใกล้แล้วถล่มลงใน 0.5 วินาที
@@ -277,7 +304,7 @@ function draw(between = 1) {
     }
   }
   shade(0.35);
-  for (let i = Math.floor(cam / TILE) - 1; i * TILE < cam + W; i++) {   // แท่นลอยไม่มืดตามฉากฟินาเล่ จะได้เห็นชัด
+  for (let i = Math.floor((cam - L) / TILE) - 1; i * TILE < cam + W; i++) {   // แท่นลอยไม่มืดตามฉากฟินาเล่ จะได้เห็นชัด
     const k = LEVEL[i] || '1', tx = (i + 0.5) * TILE - cam, skin = THEMES[sceneAt(i * TILE)].key + '_';
     if (k === ':' || k === '~') pic(skin + 'fh', tx, GROUND - PLATFORM - 6 + ATLAS[skin + 'fh'][7]);
   }
@@ -291,7 +318,7 @@ function draw(between = 1) {
   const squash = sim.grounded && sim.landed < 0.12 && !sim.sliding ? 0.1 * Math.sin(sim.landed / 0.12 * Math.PI) : 0;
   g.save(); g.translate(COOKIE_X, GROUND - y); g.scale(1 + squash, 1 - squash); pic(p, 0, 0, big); g.restore(); g.globalAlpha = 1;
   drawEffects(cam, y, true); if (mode === 'play' && sim.state === 'run') skillGauge(y);
-  g.setTransform(ratio, 0, 0, ratio, 0, 0); weather(); drawPops(cam);
+  g.setTransform(ratio, 0, 0, ratio, L * ratio, 0); weather(); drawPops(cam);
   hud();
 }
 
@@ -323,7 +350,7 @@ function panel(title, button, rows) {
 }
 function start() {
   unlock(); input.clear();
-  if (mode !== 'pause') { sim = new Sim(cookie); pops = []; fx = []; trail = []; flock = []; flames = []; hearts = []; sky = []; dusk = 0; phase = ''; waveEnd = hitAt = -9; shown = 1; big = 1; shake = 0; bgm.currentTime = 0; sound('start'); }
+  if (mode !== 'pause') { sim = new Sim(cookie); pops = []; shards = []; fx = []; trail = []; flock = []; flames = []; hearts = []; sky = []; dusk = 0; phase = ''; waveEnd = hitAt = -9; shown = 1; big = 1; shake = 0; bgm.currentTime = 0; sound('start'); }
   mode = 'play'; debt = 0; $('panel').hidden = true; music(true);
 }
 function pause() {
@@ -339,7 +366,7 @@ function finish() {
 }
 function handle(ev) {
   if (ev.ev) {
-    if (ev.ev === 'smash') { shake = sim.grand ? 1.5 : 5; if (sim.cookie === 'ch39' && sim.riding) sound('blow'); else { effect(seq('effect11_obstacle_', 4), 0.07, ev); sound('smash'); } }
+    if (ev.ev === 'smash') { shake = sim.phase === 'party' ? 1.5 : 5; if (sim.cookie === 'ch39' && sim.riding) sound('blow'); else { effect(seq('effect11_obstacle_', 4), 0.07, ev); sound('smash'); } }
     if (ev.ev === 'rocket') fx.push({ list: seq(`ch37_effect${4 + ev.n}_`, 3, 1), sec: 0.1, at: ev, t: clock, k: 1, rise: ev.y, life: SKILL.ch37.fuse });
     if (ev.ev === 'boom') { effect(seq(`ch37_effect${1 + ev.n}_`, 6, 1), 0.1, ev, { k: (ev.n === 2 ? 2.2 : 1.3) * ev.size / 92 }); sound('smash');
       if (ev.rich) {                                            // ฟินาเล่: แตกซ้อนหลายสีรอบลูกใหญ่ จอสั่นเบา ๆ ไม่กะพริบ
@@ -353,7 +380,7 @@ function handle(ev) {
     }
     if (ev.ev === 'coin') effect(seq('effect06_coin_', 4), 0.07, ev, { k: 1.6 });
     if (ev.ev === 'ice') effect(art('ch530_effect01_', '50-53'), 0.07, ev);
-    if (ev.ev === 'shatter') { effect(art('ch530_effect01_', '45-48'), 0.07, { x: ev.x, y: 110 }); sound('smash'); }
+    if (ev.ev === 'shatter') { effect(art('ch530_effect01_', '50-53'), 0.075, ev, { k: 1.25 }); effect(art('ch530_effect01_', '45-48'), 0.1, { x: ev.x + 20, y: ev.y + 70 }, { k: 1.4 }); shards.push({ x: ev.x - sim.x + COOKIE_X, y: GROUND - ev.y, t: clock }); shake = Math.max(shake, 2); sound('smash'); }
     return;
   }
   if (typeof ev !== 'string') return collected(ev);
@@ -435,19 +462,34 @@ addEventListener('keydown', e => {
   if (KEYS[e.code] && mode === 'play') { e.preventDefault(); if (!e.repeat) input.press(KEYS[e.code]); }
 });
 addEventListener('keyup', e => { if (KEYS[e.code] && mode === 'play') { e.preventDefault(); input.release(KEYS[e.code]); } });
-view.addEventListener('pointerdown', e => {
+// ---------- จอสัมผัสและเมาส์: นิ้วอยู่ฝั่งไหนปุ่มนั้นทำงาน เลื่อนนิ้วข้ามฝั่งปุ่มเปลี่ยนตามทันที ใช้ได้หลายนิ้วพร้อมกัน
+function spot(p) {                                           // จุดบนจอ -> พิกัดเกม แม้จอถูกหมุนหรือแตะขอบดำนอกภาพ
+  const r = stage.getBoundingClientRect(), u = turned ? (p.clientY - r.top) / r.height : (p.clientX - r.left) / r.width, v = turned ? (r.right - p.clientX) / r.width : (p.clientY - r.top) / r.height;
+  return [u * W - L, v * H];
+}
+function finger(id, p, down) {
+  const [x, y] = spot(p), was = input.pointers.get(id), half = W / 2 - L; if (!down && !was) return;
+  if (down && Math.hypot(x - (W - L - R - 35), y - 31) < 62) return pause();
+  const k = !was ? (x < half ? 'jump' : 'slide') : x < half - 30 ? 'jump' : x > half + 30 ? 'slide' : was;   // กลางจอเผื่อไว้ ปุ่มจะได้ไม่สลับไปมา
+  if (k === was) return;
+  input.pointers.set(id, k); if (was) letGo(was); input.press(k);
+}
+function letGo(k) { if (![...input.pointers.values()].includes(k)) input.release(k); }
+function lift(id) { const k = input.pointers.get(id); if (k) { input.pointers.delete(id); letGo(k); } }
+const onTouch = e => {
   if (mode !== 'play') return;
-  const x = e.offsetX / view.clientWidth, y = e.offsetY / view.clientHeight;     // offset นับตามภาพเกม จึงถูกแม้จอถูกหมุน
-  if (x > 0.92 && y < 0.15) return pause();
-  const k = x < 0.5 ? 'jump' : 'slide'; input.pointers.set(e.pointerId, k); input.press(k);
-});
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
-  const k = input.pointers.get(e.pointerId); if (!k) return;
-  input.pointers.delete(e.pointerId); if (![...input.pointers.values()].includes(k)) input.release(k);
-});
+  e.preventDefault();                                        // ไม่ให้เบราว์เซอร์หน่วงรอดูว่าเป็นการแตะสองครั้งหรือปัดจอ
+  for (const id of [...input.pointers.keys()]) if (id !== 'mouse' && ![...e.touches].some(t => t.identifier === id)) lift(id);   // กันปุ่มค้าง
+  if (e.type === 'touchstart' || e.type === 'touchmove') for (const t of e.changedTouches) { finger(t.identifier, t, e.type === 'touchstart'); if (mode !== 'play') return; }
+};
+for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(n, onTouch, { passive: false });
+document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' && mode === 'play' && e.button === 0) finger('mouse', e, true); });
+document.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && mode === 'play') finger('mouse', e, false); });
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => { if (e.pointerType !== 'touch') lift('mouse'); });
 addEventListener('contextmenu', e => { if (stage.contains(e.target)) e.preventDefault(); });
 addEventListener('blur', pause); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-addEventListener('resize', resize);
+for (const [t, n] of [[window, 'resize'], [window, 'orientationchange'], [window.visualViewport, 'resize']]) t?.addEventListener(n, resize);
+new ResizeObserver(resize).observe($('full'));
 // ห้ามซูมหน้าเว็บ: ถ่างนิ้ว (iPhone ไม่สนค่าใน viewport), แตะสองครั้ง, Ctrl+ล้อเมาส์, Ctrl + - 0
 for (const n of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });

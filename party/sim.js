@@ -61,7 +61,7 @@ const SKILL = {
     rare: 10, fast: 0.4, luck: 0.33, sure: 3, grand: 9.6, wide: 0.62, big: 150, huge: 225, rain: 2.5  },    // เก็บบัตรเชิญครบ 18 ใบ จรวดพุ่งขึ้นแตกเป็นดอกเหรียญ
   ch39: { ride: 4000, rise: 560, sink: 520, top: 290 },                                                   // กินยาแล้วขี่คลื่น 2000 หน่วย
   ch529: { need: 5, every: 5.6, lit: 0.4, change: 0.65, ride: 9.5, back: 0.7, wool: 10, herd: 12, gift: 24 },
-  ch530: { need: 6, every: 3.5, fall: 0.5, frozen: 0.45, big: 1.1, storm: 5.5, far: 840, snow: 0.07, spike: 1.2 },
+  ch530: { need: 6, every: 3, fall: 0.5, comets: 4, gap: 0.12, frozen: 0.45, big: 1.1, storm: 5.5, far: 840, snow: 0.034, spike: 1.2 },
 };
 
 // รูปพลุเหรียญ [ขวา, ขึ้น, ชนิดเหรียญ] รัศมีเป็น 1  P = ทอง 4 = เงิน
@@ -105,7 +105,9 @@ const GRAND = [
 const HUGE = [[0, 0, 'b'], ...ring(12, 0.33, '4'), ...at(8, 0.6), ...ring(24, 0.86, 'P'), ...petals(48, 'P', 8).map(([a, b, k]) => [a * 1.06, b * 1.06, k])];
 
 // แม่เหล็ก: ไกลดูดเบา ใกล้ดูดแรงขึ้น
-const MAGNET_R = 340, pull = (far, late, speed) => Math.max(950 - 600 * far / MAGNET_R, late ? speed + 200 : 0);   // late = เลยตัวไปแล้ว ให้ตามทันเสมอ
+// คุกกี้ผลัด: รอกี่วินาทีจึงออกมา (ตอนเริ่ม, หลังผลัด, หลังข้ามไป), โอกาสที่ตัวเก่าวิ่งนำให้เก็บคืน, ตัวที่ไม่ออกมาเอง
+const RELAY = { first: 8, again: 16, missed: 9, lead: 0.25, never: ['ch01', 'ch39'] };
+const MAGNET_R = 300, pull = (far, late, speed) => Math.max(700 - 450 * far / MAGNET_R, late ? speed + 160 : 0);   // late = เลยตัวไปแล้ว ให้ตามทันเสมอ
 
 function buildLevel() {
   const obstacles = [], items = [];
@@ -126,13 +128,13 @@ class Sim {
     this.blast = 0; this.giant = 0; this.magnet = 0;
     this.safe = 0; this.hurt = 0; this.airTime = 0; this.landed = 9; this.state = 'run';   // run | tired | fell | win
     this.firstItem = 0; this.firstObstacle = 0; this.events = [];
-    this.rand = rand; this.mate = this.rest = null; this.mateWait = 4; this.parties = 0;             // parties = ปาร์ตี้ปกติที่ผ่านมาโดยยังไม่ได้ฟินาเล่, mate = คุกกี้ที่วิ่งอยู่ข้างหน้า, rest = ตัวเก่าที่หยุดพัก
+    this.view = 908; this.rand = rand; this.mate = this.rest = null; this.mateWait = RELAY.first; this.parties = 0;             // parties = ปาร์ตี้ปกติที่ผ่านมาโดยยังไม่ได้ฟินาเล่, mate = คุกกี้ที่วิ่งอยู่ข้างหน้า, rest = ตัวเก่าที่หยุดพัก
   }
   get maxEnergy() { return COOKIES[this.cookie].energy + BOOST; }
   get bridge() { return this.cookie === 'ch529' && (this.riding || this.phase === 'back'); }      // บนแกะยักษ์ไม่ตกหลุม
   get busy() { return !!(this.blast || this.riding || ['back', 'party', 'storm'].includes(this.phase)); }
   get riding() { return this.phase === 'change' || this.phase === 'ride'; }                       // ขี่แกะยักษ์หรือขี่คลื่น
-  get mighty() { return !!(this.blast || this.giant || this.riding || this.phase === 'storm' || this.grand && this.phase); }  // ชนอะไรก็พัง
+  get mighty() { return !!(this.blast || this.giant || this.riding || this.phase === 'storm' || this.phase === 'party'); }  // ชนอะไรก็พัง
   get speed() { return speedAt(this.x) * (this.blast ? 1.7 : this.riding ? 1.5 : this.hurt ? 0.5 : 1); }
   resetSkill() { this.phase = ''; this.timer = 0; this.clock = 0; this.count = 0; this.combo = 0; this.beat = 0; this.frozen = []; this.rockets = []; this.spikes = this.flakes = 0; this.herd = []; this.lambWait = 0.4; this.special = this.grand = false; }
   go(phase, timer) { if (phase === 'change') this.gather(); this.phase = phase; this.timer = timer; this.events.push(phase); }
@@ -164,11 +166,12 @@ class Sim {
     if (this.flying) this.fly();
     if (this.buffer > 0 && this.jumps < 2) {
       this.vy = Math.sqrt(2 * this.gravity * (this.jumps ? JUMP2_H : JUMP_H)); this.jumps++; this.buffer = 0; this.airTime = 0;
+      this.twice = !this.grounded && this.leapt; this.leapt = true;         // กดกระโดดสองครั้งจริง ๆ ไม่นับการวิ่งเลยขอบ
       this.grounded = this.sliding = false; this.intent(); this.events.push(this.jumps > 1 ? 'jump2' : 'jump');
     }
     this.x += this.speed * DT;
     if (this.bridge && this.y < 0) { this.y = this.vy = this.jumps = 0; this.grounded = true; }
-    if (!this.flying && this.grounded && !this.stand(this.y)) { this.grounded = false; this.jumps = 1; this.airTime = 9; }   // วิ่งเลยขอบ ยังกระโดดได้อีกครั้ง
+    if (!this.flying && this.grounded && !this.stand(this.y)) { this.grounded = this.leapt = false; this.jumps = 1; this.airTime = 9; }   // วิ่งเลยขอบ ยังกระโดดได้อีกครั้ง
     if (!this.flying && !this.grounded) {
       const before = this.y, g = this.gravity;
       this.airTime += DT; this.y += this.vy * DT - g * DT * DT / 2; this.vy -= g * DT;
@@ -190,7 +193,7 @@ class Sim {
     const { items, x, y } = this, ram = this.bridge, grow = ram ? 1 : this.giant ? 1.9 : 1;
     const top = y + (ram ? 230 : (this.sliding ? SLIDE_H : HEAD) * grow), wide = ram ? 100 : 24 * grow,   // แกะยักษ์เก็บได้เต็มตัว
       mx = x + 10, my = y + 60;
-    while (this.firstItem < items.length && items[this.firstItem].x < x - 300) this.firstItem++;
+    while (this.firstItem < items.length && items[this.firstItem].x < x - 400) this.firstItem++;
     for (let i = this.firstItem; i < items.length && items[i].x < x + 460; i++) {
       const it = items[i]; if (it.got) continue;
       if (this.magnet || this.busy && ITEM[it.k].energy) {                  // ระหว่างใช้ความสามารถ ยาพลังลอยเข้าหาตัวเอง
@@ -206,15 +209,16 @@ class Sim {
   collectExtra(x, y, top, wide) {
     if (!this.extra.length) return;
     for (const it of this.extra) {
-      it.px = it.x; if (it.k === 'V' || it.k === 'Z') this.glide(it); if (it.awake) this.trot(it); if (it.ball) this.bounce(it);
+      it.px = it.x; const card = it.k === 'V' || it.k === 'Z';
+      if (card) this.glide(it); if (it.awake) this.trot(it); if (it.ball && !it.held) this.bounce(it);
       if (it.from) { if (this.magnet) it.from = null; else this.drift(it); }
       const drawn = this.magnet ? MAGNET_R : this.grand && this.phase && !it.from ? 210 : 0;        // พลุฟินาเล่: เหรียญใกล้ตัวไหลเข้าหาเอง
-      if (drawn && !it.got && it.k !== 'L') { const dx = x + 10 - it.x, dy = y + 60 - it.y, far = Math.hypot(dx, dy); if (far < drawn && far > 1) { const go = Math.min(far, pull(far, dx > 0, this.speed) * DT) / far; it.x += dx * go; it.y += dy * go; } }
+      it.held = false; if (drawn && !it.got && !card && it.k !== 'L') { const dx = x + 10 - it.x, dy = y + 60 - it.y, far = Math.hypot(dx, dy); if (far < drawn && far > 1) { it.held = true; const go = Math.min(far, pull(far, dx > 0, this.speed) * DT) / far; it.x += dx * go; it.y += dy * go; } }
       const r = ITEM[it.k].r;
-      if (it.ball && this.time - it.born < 0.35) continue;                 // เพิ่งพุ่งออกมา ให้ลอยไปข้างหน้าก่อน
+      if ((it.ball || it.from && it.from.free) && this.time - it.born < 0.35) continue;                 // เพิ่งพุ่งออกมา ให้ลอยไปข้างหน้าก่อน
       if (!it.got && Math.abs(it.x - x) < r + wide && it.y > y - r && it.y < top + r) this.take(it);
     }
-    this.extra = this.extra.filter(it => !it.got && it.x > x - 400);
+    this.extra = this.extra.filter(it => !it.got && it.x > x - 400 && it.y > -260);
   }
   take(it) {
     const d = ITEM[it.k]; it.got = this.time;
@@ -234,7 +238,7 @@ class Sim {
   }
   collide() {
     const { obstacles, x } = this, power = this.mighty;
-    while (this.firstObstacle < obstacles.length && obstacles[this.firstObstacle].x < x - 200) this.firstObstacle++;
+    while (this.firstObstacle < obstacles.length && obstacles[this.firstObstacle].x < x - 420) this.firstObstacle++;
     if (this.safe && !power) return;
     const half = this.sliding ? 40 : 16, top = this.y + (this.sliding ? SLIDE_H : HEAD), feet = this.y + (this.sliding ? 0 : FEET);
     for (let i = this.firstObstacle; i < obstacles.length && obstacles[i].x < x + 200; i++) {
@@ -242,11 +246,17 @@ class Sim {
       if (o.smash || Math.abs(d) >= o.half + half || (o.pop && !popped(d))) continue;
       const low = o.hang ? hangY(o, d) : 0;
       if (o.hang ? top <= low || feet > low + 900 : feet >= o.top) continue;
+      if (o.freeze && !power) { this.shatter(o); if (this.cookie === 'ch530') this.count = Math.min(SKILL.ch530.need, this.count + 1); continue; }   // ชนตัวที่แช่แข็งแล้ว = เก็บ ไม่เจ็บ
       o.hit = this.time;
       if (power) { this.smash(o); continue; }
       this.hits++; this.energy -= HIT_COST; this.safe = SAFE_TIME; this.hurt = HURT_TIME; this.events.push('hit');
       return;
     }
+  }
+  // น้ำแข็งแตก: ผลึกกระเด็นออกมาเป็นเยลลี่ 3 ชิ้น
+  shatter(o) {
+    const y = o.hang ? 250 : 75; o.smash = o.ice = true; o.hit = this.time; this.events.push({ ev: 'shatter', x: o.x, y });
+    for (let i = 0; i < 3; i++) this.spawn(i % 2 ? 'X' : 'Y', o.x + 300 + i * 80, 60 + i * 55, { x: o.x, y, t: 0.4 + i * 0.05, arc: 90, free: true });
   }
   smash(o) {
     o.smash = true; o.hit = this.time; this.score += 500; this.events.push({ ev: 'smash', x: o.x, y: 80 });
@@ -260,20 +270,26 @@ class Sim {
   toss(x, y, push, high) { this.spawn('u', x, y); Object.assign(this.extra.at(-1), { ball: true, push, high, vy: Math.sqrt(2 * this.gravity * 0.5 * high), hit: -9 }); }
   bounce(it) {
     const g = this.gravity * 0.5; it.push *= Math.exp(-1.7 * DT); it.x += (0.42 * speedAt(this.x) + it.push * this.speed) * DT;
-    it.y += it.vy * DT; it.vy -= g * DT;
-    if (it.y < 30 && it.vy < 0) { it.y = 30; it.high = Math.max(70, it.high * 0.78); it.vy = Math.sqrt(2 * g * it.high); it.hit = this.time; }
+    const before = it.y, k = tileAt(it.x); it.y += it.vy * DT; it.vy -= g * DT;
+    const h = it.vy < 0 && [k === ':' || k === '~' ? PLATFORM + 30 : 0, this.pitAt(it.x) ? 0 : 30].find(h => h && before >= h && it.y < h);
+    if (it.y < 0) it.push = -0.42 * speedAt(this.x) / this.speed;                  // เจอหลุม: ร่วงลงไปตรง ๆ
+    if (h) { it.y = h; it.high = Math.max(70, it.high * 0.78); it.vy = Math.sqrt(2 * g * it.high); it.hit = this.time; }
   }
   drift(it) {
     const f = it.from, t = Math.min(1, (this.time - it.born) / f.t), e = f.arc ? 1 - (1 - t) ** 2 : t;
     it.x = f.x + (it.tx - f.x) * e; it.y = f.y + (it.ty - f.y) * e + (f.arc || 0) * Math.sin(t * Math.PI) + (f.sway || 0) * Math.sin(t * 9) * (1 - t);
     if (t === 1) it.from = null;
   }
-  // บัตรเชิญบินไปทางเดียวกับเราช้า ๆ โบกขึ้นลง พอเข้าใกล้ตัวจะลอยเข้าหาเบา ๆ
+  // บัตรเชิญบินไปทางเดียวกับเราช้า ๆ โบกขึ้นลง พอเข้าใกล้ตัว (หรือในระยะแม่เหล็ก) จะหยุดลอยหนีแล้วพุ่งเข้าหาเราเลย
   glide(it) {
     const t = this.time - it.born, dx = this.x + 10 - it.x, dy = this.y + 60 - it.ty;
-    it.x += speedAt(this.x) * 0.5 * DT;
-    if (dx > -170 && dx < 50 && Math.abs(dy) < 130) { it.x += this.speed * 0.5 * DT + Math.sign(dx) * Math.min(Math.abs(dx), 330 * DT); it.ty += Math.sign(dy) * Math.min(Math.abs(dy), 330 * DT); }
-    if (!this.magnet) it.y = it.ty + 24 * Math.sin(t * 2.4 + it.born * 5);
+    const far = Math.hypot(dx, this.y + 60 - it.y);
+    if (it.caught || this.magnet && far < MAGNET_R) {
+      it.caught = true; if (far < 1) return;
+      const go = Math.min(far, Math.max(dx > 0 ? this.speed + 420 : 330, this.magnet ? pull(far, false, this.speed) : 0) * DT) / far; it.x += dx * go; it.y += (this.y + 60 - it.y) * go; return;
+    }
+    it.x += speedAt(this.x) * 0.5 * DT; it.y = it.ty + 24 * Math.sin(t * 2.4 + it.born * 5);
+    if (dx > -170 && dx < 50 && Math.abs(dy) < 130) it.caught = true;
   }
   // ---------- ฝูงแกะ: เจอสิ่งกีดขวางหรือหลุมก็กระโดด นอกนั้นกระโดดเล่นเอง
   pitAt(x) { return '0~'.includes(tileAt(x)); }
@@ -306,9 +322,9 @@ class Sim {
   near(from, to) { return this.obstacles.slice(this.firstObstacle, this.firstObstacle + 24).filter(o => !o.smash && !o.hit && o.x > this.x + from && o.x < this.x + to); }
 
   // ---------- คุกกี้ที่วิ่งอยู่ข้างหน้า: ชนแล้วเปลี่ยนเป็นตัวนั้นพร้อมใช้ความสามารถทันที
-  // ตอนกดกระโดด: ตั้งใจหลบคุกกี้ข้างหน้าไหม  ใกล้พอที่จะข้ามได้ = ตั้งใจ  ถ้ามีหลุมหรือสิ่งกีดขวางให้ข้ามอยู่แล้ว ต้องใกล้มากจริง ๆ จึงนับ
+  // ตอนกดกระโดด: ตั้งใจหลบคุกกี้ข้างหน้าไหม  ต้องกระโดดสองชั้น (ชั้นเดียว = เก็บเสมอ) และใกล้พอที่จะข้ามได้ = ตั้งใจ  ถ้ามีหลุมหรือสิ่งกีดขวางให้ข้ามอยู่แล้ว ต้องใกล้มากจริง ๆ จึงนับ
   intent() {
-    const m = this.mate; if (!m || m.lead || this.busy) return;
+    const m = this.mate; if (!m || m.lead || this.busy || !this.twice) return;
     const gap = m.x - this.x, must = this.near(-10, 230).some(o => !o.hang) || [60, 120, 180].some(d => this.pitAt(this.x + d));
     if (gap > -20 && gap < (must ? 120 : 215)) m.under = true;
   }
@@ -318,28 +334,28 @@ class Sim {
     const m = this.mate;
     if (!m) {
       if ((this.mateWait -= DT) > 0 || this.busy || x > LENGTH - 9000) return;
-      const ids = Object.keys(COOKIES).filter(id => id !== 'ch01' && id !== this.cookie);
-      this.mate = { id: ids[Math.floor(this.rand() * ids.length)], x: x + 1000, y: 0, vy: 0, grounded: true, lead: false, slide: false }; return;
+      const ids = Object.keys(COOKIES).filter(id => !RELAY.never.includes(id) && id !== this.cookie);
+      this.mate = { id: ids[Math.floor(this.rand() * ids.length)], x: x + this.view + 92, y: 0, vy: 0, grounded: true, lead: false, slide: false }; return;
     }
     m.px = m.x; m.py = m.y;
     const gap = m.x - x, busy = this.busy;
     if (m.lead && gap > 760) m.lead = false;
-    // ตั้งใจข้าม: ตัวข้างหน้าผ่อนฝีเท้าพอดีให้เราข้ามพ้นก่อนเท้าแตะพื้น  ไม่ได้ตั้งใจแล้วลงมาโดน = เก็บและเปลี่ยนตัว
+    // ตั้งใจข้าม: ตัวข้างหน้าผ่อนฝีเท้าพอดีให้เราข้ามพ้นก่อนเท้าแตะพื้น  โดนตัวกันเมื่อไรก็เปลี่ยนตัวเสมอ แม้กระโดดสองชั้น
     if (this.grounded && gap > 60) m.under = false;
-    const air = this.grounded ? 0 : (this.vy + Math.sqrt(Math.max(0, this.vy ** 2 + 2 * g * this.y))) / g, dodge = Math.max(0, Math.min(base * 0.78, this.speed - (gap + 80) / Math.max(air, 0.05)));
+    const air = this.grounded ? 0 : (this.vy + Math.sqrt(Math.max(0, this.vy ** 2 + 2 * g * this.y))) / g, dodge = Math.max(0, Math.min(base * 0.78, this.speed - (gap + 130) / Math.max(air, 0.05)));
     m.x += DT * (m.lead ? this.speed + 700 : m.under ? (gap > -80 && air ? dodge : base * 0.3) : busy ? this.speed * (gap < 700 ? 1.3 : 1) : base * (gap > 420 ? 0.6 : 0.78));
     const pit = '0~'.includes(tileAt(m.x + 30)), close = this.obstacles.slice(this.firstObstacle, this.firstObstacle + 30).filter(o => !o.smash && Math.abs(o.x - m.x) < 130);
     m.slide = m.grounded && close.some(o => o.hang);
     if (m.grounded && !m.under && (pit || close.some(o => !o.hang && o.x > m.x))) { m.vy = hop; m.grounded = false; }
     if (!m.grounded) { m.y += m.vy * DT; m.vy -= g * DT; if (m.y <= 0) { m.y = 0; if (pit && !m.under) m.vy = hop; else m.grounded = true; } }
-    if (gap < -300) { this.mate = null; this.mateWait = 2; }
-    else if (!m.lead && !busy && !m.under && Math.abs(gap) < 46 && this.y < m.y + 110 && m.y < this.y + (this.sliding ? SLIDE_H : HEAD)) this.swap(m.id);
+    if (gap < -420) { this.mate = null; this.mateWait = RELAY.missed; }
+    else if (!m.lead && !busy && Math.abs(gap) < 46 && this.y < m.y + 110 && m.y < this.y + (this.sliding ? SLIDE_H : HEAD)) this.swap(m.id);
   }
   swap(id) {
     const old = { id: this.cookie, x: this.x, px: this.x, y: Math.max(0, this.y), py: Math.max(0, this.y), vy: 0, grounded: false, slide: false, t: this.time };
     this.setCookie(id); this.energy = Math.min(this.maxEnergy, this.energy + ITEM.M.energy / 100 * this.maxEnergy);   // ผลัดตัวได้พลังเท่ายาขวดเล็ก
-    this.mate = this.rest = null; this.mateWait = 6; this.safe = Math.max(this.safe, 1); this.hurt = 0;
-    if (this.rand() < 0.5) this.rest = old; else this.mate = { ...old, lead: true };        // ตัวเก่าหยุดพัก หรือวิ่งนำไปให้เก็บต่อ
+    this.mate = this.rest = null; this.mateWait = RELAY.again; this.safe = Math.max(this.safe, 1); this.hurt = 0;
+    if (old.id === 'ch39' || this.rand() >= RELAY.lead) this.rest = old; else this.mate = { ...old, lead: true };        // ตัวเก่าหยุดพัก หรือวิ่งนำไปให้เก็บต่อ
     this.events.push({ ev: 'swap', x: this.x, y: this.y + 60, id });
     if (id === 'ch37') { this.go('party', SKILL.ch37.party); this.fired = 0; this.first = Math.floor(this.rand() * 10); }
     if (id === 'ch39') this.surf();
@@ -359,8 +375,8 @@ class Sim {
 
     if (this.cookie === 'ch37') {
       if (this.phase) {
+        for (const o of this.near(-60, 420)) this.smash(o);                    // พลุกวาดสิ่งกีดขวางข้างหน้าให้หมด ทั้งรอบปกติและฟินาเล่
         if (this.grand) {
-          for (const o of this.near(-60, 420)) this.smash(o);                  // พลุฟินาเล่กวาดสิ่งกีดขวางข้างหน้าให้หมด
           // พลุฟินาเล่: ลูกใหญ่เรียงต่อกัน เหรียญเล็กผสมเหรียญใหญ่
           if ((this.beat -= DT) <= 0 && this.timer > s.rain + 1) { this.beat += s.wide; const i = this.fired++; this.shoot({ n: i % 3, rich: true, dots: GRAND[(i + this.first) % GRAND.length], size: s.big, x: x + 820, y: i % 2 ? 275 : 200 }); }
           if (this.timer <= s.rain + s.fuse && this.fired >= 0) { this.fired = -1; this.flakes = 0; this.shoot({ n: 2, rich: true, dots: HUGE, size: s.huge, x: x + 1060, y: 250 }); }
@@ -382,9 +398,9 @@ class Sim {
           this.special = !this.grand && (this.parties >= s.sure || this.rand() < s.luck); this.grand = false; if (this.special) { this.extra = this.extra.filter(i => i.k !== 'V'); this.events.push('special'); }
         }
       } else if (this.count >= (this.special ? s.rare : s.need)) { this.grand = this.special; this.special = false; if (this.grand) this.extra = this.extra.filter(i => i.k !== 'Z'); go('party', this.grand ? s.grand : s.party); this.beat = this.fired = 0; this.first = Math.floor(this.rand() * 10); }
-      else if (this.special) { if (this.clock >= s.fast) { this.clock = 0; const n = ++this.combo; this.spawn('Z', x + 980, 50 + n * 0.414 % 1 * 350); } }
+      else if (this.special) { if (this.clock >= s.fast) { this.clock = 0; const n = ++this.combo; this.spawn('Z', x + this.view + 72, 50 + n * 0.414 % 1 * 350); } }
       else if (this.clock >= s.every) {                                    // บัตรเชิญลอยอยู่ทั่วทาง สูงต่ำไม่เท่ากัน
-        this.clock = 0; const n = ++this.combo; this.spawn('V', x + 960, 45 + n * 0.414 % 1 * 385);
+        this.clock = 0; const n = ++this.combo; this.spawn('V', x + this.view + 52, 45 + n * 0.414 % 1 * 385);
       }
       return;
     }
@@ -393,8 +409,8 @@ class Sim {
       if (!this.phase || this.phase === 'lit') {
         if (this.phase && this.timer <= 0) this.phase = '';
         if (this.count >= s.need) { this.extra = this.extra.filter(i => i.k !== 'L'); go('change', s.change); }
-        else if (this.clock >= s.every) { this.clock = 0; go('lit', s.lit); for (let i = 0; i < 2; i++) this.lamb(x + 960 + 260 * i); }
-        else if ((this.lambWait -= DT) <= 0) { this.lambWait = 2.2 + this.rand() * 1.6; this.lamb(x + 960); }   // แกะสุ่มโผล่ตามทาง
+        else if (this.clock >= s.every) { this.clock = 0; go('lit', s.lit); for (let i = 0; i < 2; i++) this.lamb(x + this.view + 52 + 260 * i); }
+        else if ((this.lambWait -= DT) <= 0) { this.lambWait = 2.2 + this.rand() * 1.6; this.lamb(x + this.view + 52); }   // แกะสุ่มโผล่ตามทาง
         return;
       }
       if (this.riding) for (const o of this.near(-60, 190)) this.smash(o);
@@ -405,16 +421,19 @@ class Sim {
       return;
     }
     // ch530
-    const shatter = o => { o.smash = o.ice = true; o.hit = this.time; this.events.push({ ev: 'shatter', x: o.x, y: 60 }); };
     if (!this.phase) {
       if (this.count >= s.need) { go('storm', s.big + s.storm); this.combo = this.beat = this.spikes = this.flakes = 0; }
-      else if (this.clock >= s.every) { this.clock = 0; this.comets = [x + 680, x + 860]; go('fall', s.fall); }
-    } else if (this.phase === 'fall' && this.timer <= 0) {
-      this.comets.forEach((cx, i) => { this.events.push({ ev: 'ice', x: cx, y: 50 }); this.spawn(i ? 'Y' : 'X', cx, 50); });
+      else if (this.clock >= s.every) { this.clock = 0; this.comets = Array.from({ length: s.comets }, (_, i) => ({ x: x + 700 + i * 190, y: i % 2 ? 215 : 95, at: this.time + s.fall + i * s.gap })); go('fall', s.fall + (s.comets - 1) * s.gap + 0.02); }
+    } else if (this.phase === 'fall') {
+      for (const c of this.comets) if (!c.done && this.time >= c.at) {        // ดาวหิมะแตกกลางอากาศ เป็นเยลลี่ผลึกรูปเกล็ดหิมะหกแฉก
+        c.done = true; this.events.push({ ev: 'ice', x: c.x, y: c.y }); this.spawn('X', c.x, c.y);
+        for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.52; this.spawn(i % 2 ? 'X' : 'Y', c.x + Math.cos(a) * 66, c.y + Math.sin(a) * 66, { x: c.x, y: c.y, t: 0.28, arc: 0.01 }); }
+      }
+      if (this.timer > 0) return;
       this.frozen = this.near(120, s.far).slice(0, 8); for (const o of this.frozen) o.freeze = true;
       this.phase = 'frozen'; this.timer = s.frozen;
     } else if (this.phase === 'frozen' && this.timer <= 0) {
-      const list = this.frozen.filter(o => !o.smash); list.forEach(shatter); this.frozen = [];
+      const list = this.frozen.filter(o => !o.smash); list.forEach(o => this.shatter(o)); this.frozen = [];
       this.count = Math.min(s.need, this.count + list.length); this.phase = ''; if (list.length) this.events.push('petal');
     } else if (this.phase === 'storm') {
       if (this.timer > s.storm) return;
@@ -423,9 +442,9 @@ class Sim {
         this.spikes = rows + 1; this.events.push('spikes');
         for (let i = 0; i < 14; i++) this.spawn(i % 2 ? 'X' : 'Y', x + 520 + i * 52, 60 + i * 0.618 % 1 * 230, { x: x + 700 + i * 24, y: 0, t: 0.4 + i * 0.02, arc: 150 });
       }
-      for (const o of this.near(40, s.far)) { shatter(o); this.score += 65000 + (this.combo ? 30000 : 0); this.combo++; }
-      if ((this.beat += DT) >= s.snow && this.timer > 0.5) {                // หิมะโปรยเป็นเยลลี่ผลึกจากฟ้า
-        this.beat = 0; const n = ++this.flakes, to = x + 480 + n * 0.618 % 1 * 900; this.spawn(n % 2 ? 'X' : 'Y', to, 40 + n * 0.755 % 1 * 250, { x: to + 160, y: 600, t: 0.8, sway: 30 });
+      for (const o of this.near(40, s.far)) { this.shatter(o); this.score += 65000 + (this.combo ? 30000 : 0); this.combo++; }
+      for (this.beat += DT / s.snow; this.beat >= 1 && this.timer > 0.5; this.beat--) {           // หิมะโปรยเป็นเยลลี่ผลึกจากฟ้า เต็มความสูงจอ
+        const n = ++this.flakes, to = x + 560 + n * 0.618 % 1 * 1000, up = n * 0.755 % 1; this.spawn(n % 2 ? 'X' : 'Y', to, n % 3 ? 40 + up * 210 : 250 + up * 230, { x: to + 160, y: 600, t: 0.8, sway: 30 });
       }
       if (this.timer <= 0) { this.phase = ''; this.clock = 0; this.count = 0; }
     }

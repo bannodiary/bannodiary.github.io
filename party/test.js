@@ -97,7 +97,8 @@ for (let seed = 1; seed < 17; seed++) {
   }
   assert.equal(s.state, 'win'); assert(swaps, 'ไม่ได้สลับเลย');   // ปุ่มชุดนี้กระโดดบ่อย จึงข้ามคุกกี้ไปหลายตัว
 }
-console.log('เก็บคุกกี้', JSON.stringify(ids), JSON.stringify(count)); assert(count.rest && count.lead && Object.keys(START).every(id => ids[id]));
+console.log('เก็บคุกกี้', JSON.stringify(ids), JSON.stringify(count)); assert(count.rest && count.lead && !ids.ch39 && ['ch37', 'ch529', 'ch530'].every(id => ids[id]));
+{ const s = new Sim('ch39', () => 0); s.swap('ch37'); assert(s.rest && !s.mate, 'โซดาตัวเก่าต้องไม่วิ่งนำ'); }
 // โซดาขี่คลื่น: กดค้างขึ้นจนสุด ปล่อยลงถึงพื้น ผ่านหลุมได้ และจบแล้วไม่ตกหลุมทันที
 for (let at = 2; at < LEVEL.length - 60; at += 7) for (const held of [false, true]) {
   const s = new Sim('ch39'); s.mateWait = Infinity; s.obstacles = []; s.items = []; s.x = at * TILE; if ('0~'.includes(LEVEL[at])) continue;
@@ -111,14 +112,25 @@ for (const id of ['ch37', 'ch39', 'ch529', 'ch530']) for (const y of [20, 96, 16
   const it = { k, x: s.x + 1000, y, got: 0 }; s.items = [it]; while (s.x < it.x + 200 && !it.got) s.step();
   assert(it.got, `${id} ${k} ${y}`); const had = s.energy = 20; s.take(it); assert.equal(s.energy, had + ITEM[k].energy / 100 * s.maxEnergy);
 }
-// เจตนา: กระโดดตั้งแต่ไกล หรือกระโดดข้ามสิ่งกีดขวางแล้วลงมาเจอ = เก็บ  กระโดดตอนใกล้ = ข้ามพ้น
-for (const [name, gap, wall, want] of [['ไกล', 300, 0, 'ch37'], ['ข้ามหนาม', 190, 1, 'ch37'], ['ใกล้', 150, 0, 'ch01'], ['ใกล้มากมีหนาม', 90, 1, 'ch01'], ['ลงมาทับ', 60, 2, 'ch37']]) {
+// เจตนา: กระโดดชั้นเดียว กระโดดตั้งแต่ไกล หรือลงมาโดนตัว = เก็บเสมอ  กระโดดสองชั้นตอนใกล้ = ข้ามพ้น
+for (const [name, gap, wall, want] of [['ไกล', 300, 0, 'ch37'], ['ข้ามหนาม', 190, 1, 'ch37'], ['ชั้นเดียวใกล้', 150, 0, 'ch37'], ['สองชั้นใกล้', 150, 3, 'ch01'], ['สองชั้นไกล', 330, 3, 'ch37'], ['ลงมาทับ', 60, 2, 'ch37']]) {
   const s = new Sim(); s.x = 1500; s.items = []; s.obstacles = wall === 1 ? [{ k: '2', half: 18, top: 80, x: 1620, hit: 0, smash: false }] : [];
   if (wall === 2) { s.y = 150; s.vy = -100; s.grounded = false; s.jumps = 2; } else s.jump();
-  s.mate = { id: 'ch37', x: s.x + gap, y: 0, vy: 0, grounded: true }; for (let n = 0; n < 900 && s.mate && s.cookie === 'ch01'; n++) s.step(); assert.equal(s.cookie, want, name); assert.equal(s.hits, 0);
+  s.mate = { id: 'ch37', x: s.x + gap, y: 0, vy: 0, grounded: true }; for (let n = 0; n < 900 && s.mate && s.cookie === 'ch01'; n++) { if (wall === 3 && n === 28) s.jump(); s.step(); } assert.equal(s.cookie, want, name); assert.equal(s.hits, 0);
 }
-// ฟินาเล่ทำลายสิ่งกีดขวาง ไม่โดนชน
-{ const s = new Sim('ch37'); s.x = 20 * TILE; s.mateWait = Infinity; s.items = []; s.special = true; s.count = 10; s.step(); let n = 0; while (s.phase) { s.energy = 99; s.step(); if (s.y < -20) { s.y = s.vy = 0; s.state = 'run'; s.grounded = true; } } n = s.obstacles.filter(o => o.smash).length; console.log('ฟินาเล่ทำลาย', n, 'ชิ้น ชน', s.hits); assert(n > 5 && !s.hits); }
+// พลุปกติและฟินาเล่ทำลายสิ่งกีดขวาง ไม่โดนชน
+for (const big of [false, true]) { const s = new Sim('ch37'); s.x = 20 * TILE; s.mateWait = Infinity; s.items = []; s.special = big; s.count = 18; s.step(); assert.equal(s.grand, big); let n = 0; while (s.phase) { s.energy = 99; s.step(); if (s.y < -20) { s.y = s.vy = 0; s.state = 'run'; s.grounded = true; } } n = s.obstacles.filter(o => o.smash).length; console.log(big ? 'ฟินาเล่ทำลาย' : 'พลุปกติทำลาย', n, 'ชิ้น ชน', s.hits); assert(n > 5 && !s.hits); }
+{ const s = new Sim(); s.x = 1500; s.y = 60; s.grounded = false; s.leapt = false; s.jumps = 1; s.airTime = 9; s.items = []; s.obstacles = []; s.jump(); s.mate = { id: 'ch37', x: s.x + 150, y: 0, vy: 0, grounded: true };   // ตกขอบแล้วกดครั้งเดียว = ชั้นเดียว
+  for (let n = 0; n < 900 && s.mate && s.cookie === 'ch01'; n++) s.step(); assert.equal(s.cookie, 'ch37'); }
+// ชนตัวที่แช่แข็งแล้ว = แตกและนับ ไม่เจ็บ
+{ const s = new Sim('ch530'); s.x = 1500; s.items = []; s.mateWait = Infinity; s.obstacles = [{ k: '2', half: 18, top: 80, x: 1700, hit: 0, smash: false, freeze: true }]; for (let n = 0; n < 80; n++) s.step(); assert.equal(s.hits, 0); assert.equal(s.count, 1); assert(s.obstacles[0].smash); assert(s.extra.length >= 3); }
+// เยลลี่เด้งเหนือหลุมต้องร่วงลงไป ไม่ลอยค้าง
+{ const s = new Sim('ch529'), pit = LEVEL.search(/000/); assert(pit > 0); s.x = (pit - 3) * TILE; s.items = []; s.obstacles = []; s.mateWait = Infinity; s.toss((pit + 1.5) * TILE, 200, 0, 40); const it = s.extra[0]; it.push = -0.42;
+  let low = 200; for (let n = 0; n < 200 && s.extra.includes(it); n++) { s.bounce(it); low = Math.min(low, it.y); } console.log('เยลลี่ร่วงหลุม ต่ำสุด', low | 0); assert(low < -200); }
+// จดหมาย: พอถูกดูดแล้วต้องไม่เลื่อนหนีไปข้างหน้า และถึงตัวเร็ว ทั้งมีและไม่มีแม่เหล็ก
+for (const magnet of [0, 9]) { const s = new Sim('ch37'); s.x = 1500; s.items = []; s.obstacles = []; s.mateWait = Infinity; s.clock = -99; s.spawn('V', 2000, 120); const it = s.extra[0]; let from = 0, last = 0, back = 0;
+  for (let n = 0; n < 900 && !it.got; n++) { s.magnet = magnet; last = it.x; s.step(); if (from && it.x > last && last > s.x + 40) back++; if (it.caught) from ||= s.time; }
+  console.log('จดหมาย แม่เหล็ก', magnet, 'ดูดนาน', (it.got - from).toFixed(2), 'วิ เลื่อนหนี', back); assert(it.got && !back && it.got - from < 0.5); }
 // กระโดดข้ามคุกกี้ข้างหน้าได้ ถ้าไม่กระโดดต้องเก็บได้
 for (const two of [false, true]) {
   const pass = [];
@@ -127,7 +139,7 @@ for (const two of [false, true]) {
     while (n++ < 900 && s.mate && s.cookie === 'ch01') { const gap = s.mate.x - s.x; if (!up && gap <= from) { s.jump(); up = n; } if (two && n === up + 28) s.jump(); s.step(); }
     if (s.cookie === 'ch01') pass.push(from);
   }
-  console.log(two ? 'กระโดดสองชั้น' : 'กระโดดชั้นเดียว', 'ข้ามได้เมื่อห่าง', pass[0] + '-' + pass.at(-1), pass.length); assert(pass.length >= 10);
+  console.log(two ? 'กระโดดสองชั้น' : 'กระโดดชั้นเดียว', 'ข้ามได้เมื่อห่าง', pass[0] + '-' + pass.at(-1), pass.length); assert(two ? pass.length >= 10 : pass.length === 0);
 }
 { const s = new Sim(); s.x = 1500; s.items = []; s.obstacles = []; s.mate = { id: 'ch37', x: s.x + 420, y: 0, vy: 0, grounded: true }; for (let n = 0; n < 900 && s.cookie === 'ch01'; n++) s.step(); assert.equal(s.cookie, 'ch37'); }
 // จำนวนเยลลี่ที่เสก และเลือดตอนผลัดตัว
