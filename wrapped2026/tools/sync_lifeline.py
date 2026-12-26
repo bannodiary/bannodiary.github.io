@@ -71,10 +71,31 @@ class Dumps:
                 if pic and pic['kind'] == 'dump':
                     s.faces[rel.removeprefix('MonthDump/')] = [(f['x'], f['sy'], f['w'], name.get(f['id'], '')) for f in pic['faces']]
         except (OSError, KeyError, ValueError) as e: print('no face data, cells are taken in order:', e)
-        s.story = {}
+        s.story, s.frame = {}, {}
 
     def grid(s, r):
-        m = re.fullmatch(r'(\d+)x(\d+)', r['grid'] or '4x6'); return (int(m[1]), int(m[2])) if m else (4, 6)
+        m = re.match(r'(\d+)x(\d+)(?= |$)', r['grid'] or '4x6'); return (int(m[1]), int(m[2])) if m else (4, 6)
+
+    def whole(s, r, i, o):
+        """The picture a cell belongs to, and where the face is in the whole of it."""
+        x, y, w, h = fr = s.frames(r)[i]; c = s.grid(r)[0]; at = o.get('at')
+        if at: o['at'] = (round((i % c - x + at[0]) / w, 3), round((i // c - y + at[1]) / h, 3))
+        return {**o, 'r': r, 'i': i, 'fr': fr, 'ym': r['month']}
+
+    def sticker(s, r, i):
+        """Is a good part of this cell hidden by the 'add yours' card?"""
+        a = np.asarray(s.cut(r, i).resize((54, 64), Image.BOX)).astype(int); full = (a.min(axis=2) > 247)
+        wide = [m.max() - m.min() + 1 if len(m := np.flatnonzero(row)) and row.sum() > 14 and row[m.min():m.max() + 1].mean() > .55 else 0 for row in full]
+        return sum(v > 14 for v in wide) >= 9
+
+    def frames(s, r):
+        """{cell: (x, y, w, h) in cells}: a picture can fill several cells. Written in Lifeline as "4x6 2:2x1 8:2x2"."""
+        if r['id'] not in s.frame:
+            c, n = s.grid(r); out = {i: (i % c, i // c, 1, 1) for i in range(c * n)}
+            for i, w, h in re.findall(r' (\d+):(\d+)x(\d+)', r['grid'] or ''):
+                i, w, h = int(i), int(w), int(h); out.update({i + y * c + x: (i % c, i // c, w, h) for y in range(h) for x in range(w)})
+            s.frame[r['id']] = out
+        return s.frame[r['id']]
 
     def score(s, r, i, pid):
         """0..1: a clear face, whole inside the cell, among few others. Also where it is in the cell."""
@@ -100,7 +121,12 @@ class Dumps:
                 pin = '+' + k in mine
                 if not pin and avoid & set(who): continue
                 sc, at = s.score(r, i, p['id'])
-                L.append({'r': r, 'i': i, 'ym': r['month'], 's': sc, 'at': at, 'pin': pin})
+                L.append(s.whole(r, i, {'s': sc * (.5 if s.sticker(r, i) else 1), 'at': at, 'pin': pin}))
+        best = {}                                   # a big picture can carry the same friend in two cells: once is enough
+        for o in L:
+            k = (o['r']['id'], o['fr'])
+            if k not in best or (o['pin'], o['s']) > (best[k]['pin'], best[k]['s']): best[k] = o
+        L = list(best.values())
         goal = 48 if len(L) >= 48 else 24
         fill = goal if len(L) >= FULL else KEEP     # a full page beats a page with holes
         out, used = [], Counter()
@@ -131,11 +157,15 @@ class Dumps:
         co = Counter(q for _, _, who in L for q in who if q in names and q != p['id'])
         top = [(q, n) for q, n in co.most_common(3) if n > 1]
         if top:
-            q = top[0][0]
-            r, i, _ = max((c for c in L if q in c[2]), key=lambda c: min(s.score(c[0], c[1], p['id'])[0], s.score(c[0], c[1], q)[0]) - .03 * len(c[2]))
-            o = next((o for o in picked if o['r'] is r and o['i'] == i), None)
-            if not o: o = {'r': r, 'i': i, 'ym': r['month'], 'at': s.score(r, i, p['id'])[1], 'more': 1}; picked.append(o)
-            f['partner'] = {'photo': picked.index(o), 'who': [{'name': names[k], 'n': n} for k, n in top]}
+            who, used = [], set()
+            for q, n in top:                        # each of them with their own picture of the two together
+                both = [c for c in L if q in c[2]]
+                r, i, _ = max([c for c in both if (c[0]['id'], s.frames(c[0])[c[1]]) not in used] or both, key=lambda c: min(s.score(c[0], c[1], p['id'])[0], s.score(c[0], c[1], q)[0]) - .03 * len(c[2]))
+                used.add((r['id'], s.frames(r)[i]))
+                o = next((o for o in picked if o['r'] is r and o['fr'] == s.frames(r)[i]), None)
+                if not o: o = s.whole(r, i, {'at': s.score(r, i, p['id'])[1], 'more': 1}); picked.append(o)
+                who.append({'name': names[q], 'n': n, 'photo': picked.index(o)})
+            f['partner'] = {'photo': who[0]['photo'], 'who': who}
         # for the charts: every tagged frame, by month of this year and by year
         every = [r['month'] for r in s.rows for who in s.cells[r['id']].values() if p['id'] in who]
         f['m26'] = [every.count(f'{YEAR}-{m:02d}') for m in range(1, 13)]
@@ -153,11 +183,18 @@ class Dumps:
         if crew > 4: f['crew'] = crew
         return f
 
-    def cut(s, r, i):
+    def page(s, r):
         if r['file'] not in s.story:
             im = Image.open(s.dir / r['file']).convert('RGB'); t, h = story_box(im)
             s.story[r['file']] = im.crop((0, round(t * im.height), im.width, round((t + h) * im.height)))
-        im = s.story[r['file']]; c, n = s.grid(r); w, h = im.width / c, im.height / n; x, y = i % c, i // c
+        return s.story[r['file']]
+
+    def cut_whole(s, o):
+        im = s.page(o['r']); c, n = s.grid(o['r']); W, H = im.width / c, im.height / n; x, y, w, h = o['fr']
+        return im.crop((round(x * W) + 1, round(y * H) + 1, round((x + w) * W) - 1, round((y + h) * H) - 1))
+
+    def cut(s, r, i):
+        im = s.page(r); c, n = s.grid(r); w, h = im.width / c, im.height / n; x, y = i % c, i // c
         return im.crop((round(x * w) + 1, round(y * h) + 1, round((x + 1) * w) - 1, round((y + 1) * h) - 1))
 
 
@@ -253,10 +290,20 @@ def main(base):
         hist[f'{n} cells' if n in (24, 48) else '0' if not L else '1-5' if n < 6 else '6-23'] += 1
         if not L: continue
         W, H, C = 216, 256, 6
-        sheet = Image.new('RGB', (W * C, H * -(-len(L) // C)))
-        for k, o in enumerate(L): sheet.paste(D.cut(o['r'], o['i']).resize((W, H), Image.LANCZOS), (k % C * W, k // C * H))
+        # every picture has one upright place; a wide one also has its whole self after them, on two places side by side
+        put_, end = [], len(L)
+        for k, o in enumerate(L):
+            im, at, o['wide'] = D.cut_whole(o), o['at'] or (.5, .4), 0
+            if o['fr'][2] > o['fr'][3]:
+                end += end % C == C - 1; o['wide'] = end; end += 2
+                put_.append((im.resize((W * 2, H), Image.LANCZOS), o['wide']))
+                left = clamp(at[0] * 2 - .5, 0, 1); o['at'] = (round(at[0] * 2 - left, 3), at[1])
+                im = im.resize((W * 2, H), Image.LANCZOS).crop((round(left * W), 0, round(left * W) + W, H))
+            put_.append((im.resize((W, H), Image.LANCZOS), k))
+        sheet = Image.new('RGB', (W * C, H * -(-end // C)))
+        for im, k in put_: sheet.paste(im, (k % C * W, k // C * H))
         sheet.save(out / f"{p['id']}.webp", quality=80, method=4)
-        info = {'cols': C, 'w': W, 'h': H, 'seen': seen, 'facts': facts, 'cells': [[o['ym'], *(o['at'] or (.5, .4)), o.get('more', 0)] for o in L]}
+        info = {'cols': C, 'w': W, 'h': H, 'seen': seen, 'facts': facts, 'cells': [[o['ym'], *(o['at'] or (.5, .4)), o.get('more', 0), o['wide']] for o in L]}
         (out / f"{p['id']}.json").write_text(json.dumps(info), encoding='utf-8')
     print(f'{len(P)} people, {len(year_rows(YEAR))} Dumps in {YEAR}; own Dump cells per film: {dict(hist)}')
 

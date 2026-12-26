@@ -19,16 +19,16 @@
   "total_slots": 336,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 83
+  "total_people": 86
  },
  "prev": {
   "slots": 1,
   "airtime": 0.28,
-  "rank": 45
+  "rank": 46
  },
  "achievements": [
   "multiverse"
  ],
- "sealed": 1,
+ "sealed": 2,
  "k": "NCCvYBvt6sDN5dC_hXTpVxTZTWLdXtE7lWtvorJTVds"
 }

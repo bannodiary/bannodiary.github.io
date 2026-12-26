@@ -1,11 +1,16 @@
 // Starts everything: one clock for the whole page, the name screen, the stops one after another, and the last page.
 (() => {
   const S = Stage, { esc, store } = Data, q = new URLSearchParams(location.search), hud = $('#hud'); let film = null, list = [], got = 0;
-  S.size(); Rig.at(...S.spots().land); Rig.show(true); S.onsize = () => { if (!Rig.tw) { const n = S.at || 'land'; Rig.at(...S.spots()[n]); } };
+  S.size(); Rig.at(...S.spots().hero); Rig.show(false); S.onsize = () => { if (!Rig.tw) { const n = S.at || 'hero'; Rig.at(...S.spots()[n]); } };
 
   // ── the clock ──
   let last = performance.now(); const loop = (now) => { requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; if (document.hidden) return; const dt = Math.min(.05, Math.max(.001, raw)); for (const f of [...S.tasks]) f(dt); S.tick(dt); Rig.frame(dt); S.place(); Sky.frame(dt); }; requestAnimationFrame(loop);
   Sky.onOpen = () => Sound.boom();
+
+  // ── the page never zooms, however it is tapped ──
+  for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  let tapT = 0; document.addEventListener('touchend', (e) => { const n = Date.now(); if (n - tapT < 320 && !e.target.closest('button,input,a,.run')) e.preventDefault(); tapT = n; }, { passive: false });
 
   // ── tap = next line, hold = stop and look ──
   let down = 0, hold = 0; addEventListener('pointerdown', (e) => { if (e.target.closest('button,input,a,[data-own]')) return; down = performance.now(); clearTimeout(hold); if (!hud.hidden) hold = setTimeout(() => { S.held = true; document.body.classList.add('held'); }, 380); });
@@ -17,31 +22,52 @@
 
   // ── the first page ──
   function land(msg = '') {
-    const c = S.put(`<div class="gap"></div><h1>ขึ้นเมฆไปดูปี 2026<br>กับ Banno</h1><form data-own><input id="nick" maxlength="24" placeholder="พิมพ์ชื่อเล่นของคุณ" aria-label="ชื่อเล่นของคุณ" autocomplete="nickname" enterkeyhint="go"><button class="btn">ออกบิน</button></form><p class="msg" role="status">${msg}</p><div class="hits"></div><a class="demo" href="?c=demo-regular">ดูเที่ยวบินตัวอย่าง</a>`, 'land'), i = $('input', c), say = $('.msg', c), hits = $('.hits', c); i.value = store.get('bw26-2.nick') || '';
-    i.addEventListener('focus', () => Rig.feel('think')); i.addEventListener('blur', () => Rig.feel('idle')); i.addEventListener('input', () => { Rig.squash(2); Rig.feel('joy', 350); say.textContent = ''; hits.innerHTML = ''; });
+    Rig.show(false); const c = S.put(`${Story.moon()}<p class="eye">Banno's Diary</p><h1>2026<br>Wrapped</h1><form data-own><input id="nick" maxlength="24" placeholder="พิมพ์ชื่อเล่นของคุณ" aria-label="ชื่อเล่นของคุณ" autocomplete="nickname" enterkeyhint="go"><button class="btn">เปิดเรื่องราวของฉัน</button></form><p class="msg" role="status">${msg}</p><div class="hits"></div><a class="link" href="?c=demo-regular">ดูตัวอย่าง</a>`, 'land'), i = $('input', c), say = $('.msg', c), hits = $('.hits', c); i.value = store.get('bw26-2.nick') || '';
+    i.addEventListener('input', () => { say.textContent = ''; hits.innerHTML = ''; });
     $('form', c).addEventListener('submit', async (e) => { e.preventDefault(); Sound.start(); const nick = i.value.trim(); if (!nick) return i.focus(); store.set('bw26-2.nick', nick); let L = []; try { L = await Data.find(nick); } catch { say.textContent = 'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้งนะ'; return; }
-      if (!L.length) { Rig.feel('shy', 2000); Sound.soft(); say.textContent = 'ยังไม่เจอชื่อนี้ ลองชื่อเล่นที่ Banno เรียกดูนะ'; return; } i.blur(); if (L.length === 1) return open(L[0].t);
+      if (!L.length) { Sound.soft(); say.textContent = 'ยังไม่เจอชื่อนี้ ลองชื่อเล่นที่ Banno เรียกดูนะ'; return; } i.blur(); if (L.length === 1) return open(L[0].t);
       say.textContent = `มีคนชื่อนี้ ${L.length} คน คุณคือคนไหน`; hits.innerHTML = L.map((h) => `<button class="btn alt" data-t="${esc(h.t)}">${esc(h.n)}<small>${esc(h.o || '')}</small></button>`).join(''); });
     hits.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) open(b.dataset.t); });
   }
-  async function open(t) { try { film = await Data.load(t.replace(/[^\w-]/g, '')); } catch { return land('ไม่เจอเที่ยวบินนี้ ลองพิมพ์ชื่อเล่นแทนนะ'); }
+  async function open(t) { try { film = await Data.load(t.replace(/[^\w-]/g, '')); } catch { return land('ไม่เจอเรื่องราวนี้ ลองพิมพ์ชื่อเล่นแทนนะ'); }
     if (film.mode === 'memorial') { location.href = `../wrapped2026/?c=${encodeURIComponent(film.token)}`; return; } // a quiet film stays in the quiet version
-    film.name = film.nickname.replace(/\s*\(.*?\)\s*/g, ' ').trim() || film.nickname; history.replaceState(null, '', `?c=${encodeURIComponent(film.token)}${q.get('at') ? '&at=' + q.get('at') : ''}`); gate(); }
+    film.name = film.nickname.replace(/\s*\(.*?\)\s*/g, ' ').trim() || film.nickname; history.replaceState(null, '', `?c=${encodeURIComponent(film.token)}${q.get('at') ? '&at=' + q.get('at') : ''}`); if (q.get('at')) gate(); else scan(); }
+
+  // ── the postcard: scanning it lets Banno out, whichever card it is ──
+  function scan(msg = '') {
+    Rig.show(false); Scan.ready().catch(() => {}); const c = S.put(`<div class="fan" aria-hidden="true"><img src="assets/cards/gold-gentle.webp" alt=""><img src="assets/cards/ywc-wink.webp" alt=""><img src="assets/cards/blue-smile.webp" alt=""><i></i></div><h2>สแกนโปสการ์ดของคุณ ${esc(film.name)}</h2><p class="lead" role="status">${msg || 'มีใครบางคนรออยู่ในการ์ดใบนั้น'}</p><div class="col"><button class="btn shoot">สแกนโปสการ์ด</button><button class="btn alt album">เลือกรูปจากอัลบั้ม</button></div><button class="link pass">ไม่มีการ์ดอยู่ใกล้ตัว ไปต่อเลย</button>`, 'land scanp'); let busy = false;
+    const go = async (how) => { if (busy) return; busy = true; Sound.start(); const p = await how(); if (!p) { busy = false; return; } const at = await Scan.look(p); if (!at) { Sound.soft(); return scan('ยังไม่เห็นการ์ดชัด ๆ ลองให้เห็นทั้งใบ หรือไปต่อได้เลย'); } out(at); };
+    $('.shoot', c).addEventListener('click', () => go(Scan.shoot)); $('.album', c).addEventListener('click', () => go(Scan.album)); $('.pass', c).addEventListener('click', () => { if (busy) return; busy = true; Sound.start(); Rig.at(S.W / 2, S.H * 1.25, S.spots().hero[2] * .7); Rig.show(true); gate(); });
+  }
+  // Banno rises out of the card on the photo
+  async function out(at) { const w = Math.max(90, Math.min(S.W * .8, at.w * .86)); S.at = 'hero'; S.clear(); Rig.at(at.x - S.left, at.y, w * .6); Rig.show(true); Rig.feel('wow'); Sound.charge(.9); S.flash('#fff1c9', 1500); Rig.fly(at.x - S.left, at.y - w * .1, w, 1000, { ease: 'back' }); await S.beat(850); Scan.dive(at); Sound.win(); buzz([20, 40, 60]); Sky.burst(at.x, at.y, { n: 60, power: 1.6, stars: 16, paper: 30 }); await S.beat(650); gate(); }
+
+  // ── ready to go, under the arch of light ──
+  const arch = () => `<svg class="arch" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ar" x2="0" y2="1"><stop stop-color="#fff4cf"/><stop offset=".55" stop-color="#ffd873" stop-opacity=".7"/><stop offset="1" stop-color="#cdbbff" stop-opacity="0"/></linearGradient><radialGradient id="ag" cy=".42"><stop stop-color="#fff1c9" stop-opacity=".6"/><stop offset=".5" stop-color="#b9b4ff" stop-opacity=".22"/><stop offset="1" stop-color="#b9b4ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="195" cy="420" rx="230" ry="340" fill="url(#ag)"/>${[[170, 1.4, .5], [146, 2.4, .85], [124, 1, .5], [104, .8, .35]].map(([r, w, o]) => `<path class="a" d="M${195 - r} 760V${206 + r}A${r} ${r} 0 0 1 ${195 + r} ${206 + r}V760" fill="none" stroke="url(#ar)" stroke-width="${w}" opacity="${o}"/>`).join('')}${Array.from({ length: 13 }, (_, i) => { const x = (i - 6) * 62; return `<path d="M${195 + x * .22} 610L${195 + x} 900" stroke="#ffe9b0" stroke-width=".8" opacity="${.42 - Math.abs(i - 6) * .05}"/>`; }).join('')}</svg>`;
   function gate() {
-    S.at = 'hero'; Rig.feel('wave'); Rig.fly(...S.spots().hero, 900, { ease: 'back' }); const c = S.put(`<h1 class="who">${esc(film.name)}</h1><p class="lead">เมฆก้อนนี้รอคุณอยู่</p><div class="sp"></div><button class="btn go">ขึ้นเมฆเลย</button>`, 'gate');
+    S.at = 'hero'; Rig.show(true); Rig.feel('wave'); if (q.get('at')) Rig.at(...S.spots().hero); Rig.fly(...S.spots().hero, 1300, { ease: 'back' }); const c = S.put(`${arch()}<h1>พร้อมไหม ${esc(film.name)}</h1><p class="lead">เมฆก้อนนี้รอพาคุณไปดูปี 2026</p><div class="sp"></div><button class="btn go">ขึ้นเมฆเลย</button>`, 'gate');
     $('.go', c).addEventListener('click', async (e) => { e.currentTarget.disabled = true; Sound.start(); Sound.note(4); document.body.classList.add('busy'); await Promise.all([Promise.race([film.ready, new Promise((r) => setTimeout(r, 9000))]), document.fonts.ready]); document.body.classList.remove('busy'); play(q.get('at')); }, { once: true });
   }
 
   // ── the flight ──
   async function play(at) {
-    S.stop(); const run = S.run; Sky.clear(); S.at = 'home'; list = Story.STOPS.filter((s) => { try { return s.when(film); } catch { return false; } }); got = 0; hud.hidden = false; $('#stars').innerHTML = list.map(() => '<li><img src="assets/mascot/sparkR.webp" alt=""></li>').join('');
+    S.stop(); const run = S.run; Sky.clear(); S.at = 'home'; list = Story.STOPS.filter((s) => { try { return s.when(film); } catch { return false; } }); got = 0; hud.hidden = false; $('#stars').innerHTML = list.map(() => `<li>${Story.spark('#fff')}</li>`).join('');
     let i = at ? Math.max(0, at === 'end' ? list.length : list.findIndex((s) => s.id === at)) : 0; for (let k = 0; k < i; k++) star(k, true);
-    if (!i) { S.clear(); if (Sky.alt > .05) Sky.rise(0, 900); Rig.feel('stars'); Sound.charge(1); Sky.boost(260, 1); await S.guard(Rig.fly(S.W / 2, S.H * .58, S.spots().hero[2] * .92, 900)); if (run !== S.run) return; S.flash('#eafcf6', 600); Sound.launch(); buzz([20, 30, 80]); Sky.shake = Sky.RM ? 0 : 1; Sky.boost(1900, 1.5); Sky.burst(innerWidth / 2, S.H * .7, { n: 70, power: 1.9, stars: 18 }); Rig.squash(-9); await S.guard(Rig.fly(...S.spots().home, 1000, { ease: 'back' })); await S.say(`เกาะแน่น ๆ นะ ${film.name}! เราจะไปเก็บดาวของปีนี้กัน`, { mood: 'joy' }); }
+    if (!i) await S.guard(launch(run)); if (run !== S.run) return;
     for (; i < list.length; i++) { S.at = 'home'; await list[i].run(film); if (run !== S.run) return; star(i); }
     end();
   }
-  function star(i, quiet) { const li = $$('#stars li')[i]; if (!li) return; got = i + 1; if (quiet) return li.classList.add('on'); const a = S.mid(Rig.el), b = S.mid(li), n = document.createElement('img'); n.src = 'assets/mascot/sparkL.webp'; n.className = 'gift'; document.body.append(n);
-    n.animate([{ transform: `translate(${a[0]}px,${a[1]}px) translate(-50%,-50%) scale(.2)` }, { transform: `translate(${a[0]}px,${a[1] - S.H * .22}px) translate(-50%,-50%) scale(1.25) rotate(140deg)`, offset: .4, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: `translate(${b[0]}px,${b[1]}px) translate(-50%,-50%) scale(.24) rotate(360deg)` }], { duration: Sky.RM ? 200 : 900, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => { n.remove(); li.classList.add('on'); Sound.note(Math.min(9, i)); Sky.burst(b[0], b[1], { n: 12, stars: 3, power: .5 }); }; }
+  // the take-off: gather light, hold one breath, shoot up, and break through the clouds into an open sky
+  async function launch(run) {
+    const [hx, hy, hw] = S.spots().home, big = S.spots().hero[2]; S.clear(); if (Sky.alt > .05) Sky.rise(0, 900); Rig.feel('stars'); Sky.dimTo = .34; Sky.swirl(1, innerWidth / 2, S.H * .62); Sound.charge(1.5);
+    Rig.fly(hx, S.H * .66, big * .84, 1300, { ease: 'io' }); for (let k = 0; k < 5; k++) { Rig.squash(2 + k * 1.5); Sound.note(k); buzz(8 + k * 5); if (!Sky.RM) Sky.shake = .12 + k * .1; await S.beat(260); }
+    Rig.squash(11); await S.beat(300); if (run !== S.run) return S.dead();
+    Sky.dimTo = 0; Sky.swirl(0); S.flash('#fff1c9', 1300); Sound.launch(); Sound.whoosh(2.4); buzz([30, 30, 120]); Sky.shake = Sky.RM ? 0 : 1; Sky.boost(3600, 3.3); Sky.rise(.05, 3600); Sky.burst(innerWidth / 2, S.H * .74, { n: 90, power: 2.2, stars: 22 }); Rig.feel('wow'); Rig.squash(-14);
+    await S.guard(Rig.fly(hx, S.H * .36, big * .8, 750, { ease: 'back' })); Rig.squash(-7); Rig.fly(hx, S.H * .42, big * .86, 1500, { ease: 'io' }); await S.beat(850); Rig.feel('joy'); Sky.burst(innerWidth / 2, S.H * .5, { n: 40, power: 1.6, stars: 12 }); Sound.whoosh(1.4); await S.beat(900);
+    S.flash('#dfe8ff', 1500); Sound.win(); Sky.constel(1); await S.guard(Rig.fly(hx, hy, hw, 1300, { ease: 'back' })); await S.say(`เกาะแน่น ๆ นะ ${film.name} ไปเก็บดาวของปีนี้กัน`, { mood: 'joy' });
+  }
+  function star(i, quiet) { const li = $$('#stars li')[i]; if (!li) return; got = i + 1; if (quiet || document.body.classList.contains('bare')) return li.classList.add('on'); const a = Rig.vis ? S.mid(Rig.el) : [innerWidth / 2, S.H * .5], b = S.mid(li), n = document.createElement('div'); n.innerHTML = Story.spark('#ffd98a'); n.className = 'gift'; document.body.append(n);
+    n.animate([{ transform: `translate(${a[0]}px,${a[1]}px) translate(-50%,-50%) scale(.2)` }, { transform: `translate(${a[0]}px,${a[1] - S.H * .22}px) translate(-50%,-50%) scale(1.25) rotate(140deg)`, offset: .4, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: `translate(${b[0]}px,${b[1]}px) translate(-50%,-50%) scale(.24) rotate(360deg)` }], { duration: Sky.RM ? 200 : 1200, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => { n.remove(); li.classList.add('on'); Sound.note(Math.min(9, i)); Sky.burst(b[0], b[1], { n: 12, stars: 3, power: .5 }); }; }
 
   // ── the last page: pictures to keep, sliding by themselves ──
   async function end() {
@@ -52,8 +78,9 @@
     let st = 0; box.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => show(near(box.scrollLeft)), 130); }, { passive: true }); for (const ev of ['pointerdown', 'touchstart', 'wheel']) c.addEventListener(ev, () => { mine = true; }, { passive: true });
     let x0 = null, s0 = 0; box.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; x0 = e.clientX; s0 = box.scrollLeft; box.style.scrollSnapType = 'none'; box.setPointerCapture(e.pointerId); e.preventDefault(); }); box.addEventListener('pointermove', (e) => { if (x0 != null) box.scrollLeft = s0 - e.clientX + x0; }); box.addEventListener('pointerup', (e) => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; glide(Math.max(0, Math.min(n - 1, near(s0) + (d < -40 ? 1 : d > 40 ? -1 : 0)))); setTimeout(() => { box.style.scrollSnapType = ''; }, 1000); });
     $('.save', c).addEventListener('click', async () => { const i = cur, url = await get(i), name = i ? `banno-dump-2026-${i}.jpg` : 'banno-wrapped-2026.jpg'; try { const file = new File([await (await fetch(url)).blob()], name, { type: 'image/jpeg' }); if (/Android|iPhone|iPad|Mobile/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); Sound.win(); });
-    $('.again', c).addEventListener('click', () => { hud.classList.remove('done'); Rig.show(true); Rig.at(...S.spots().off); S.clear(); play(); });
+    $('.again', c).addEventListener('click', () => { hud.classList.remove('done'); Rig.at(...S.spots().off); Rig.show(true); S.clear(); play(); });
     for (let i = 0; i < n; i++) { const u = await get(i); if (run !== S.run) return; const im = figs[i].firstElementChild; im.src = u; await im.decode().catch(() => {}); figs[i].classList.add('in'); if (!i) { Sound.win(); const [x, y] = S.mid(box); Sky.burst(x, y, { n: 50, power: 1.8, stars: 14, paper: 60 }); } }
+    let ft = 0, fk = 0, sp = 0; for (let i = 0; i < 3; i++) Sky.sprinkle(); if (!Sky.RM) S.tasks.add(function f(dt) { if (run !== S.run || !c.isConnected) return S.tasks.delete(f); sp -= dt; if (sp < 0) { sp = .2; Sky.sprinkle(); } ft -= dt; if (ft < 0) { ft = 1.1 + Math.random() * 1.2; Sky.firework(innerWidth / 2 + (fk++ % 2 ? 1 : -1) * Math.min(innerWidth, 760) * (.2 + Math.random() * .24), S.H * (.1 + Math.random() * .3), fk, .8 + Math.random() * .35); } });
     let t = 0; if (n > 1) S.tasks.add(function f(dt) { if (mine || run !== S.run) return S.tasks.delete(f); t += dt; if (t > (cur ? 5 : 7)) { t = 0; glide((cur + 1) % n); } });
   }
 

@@ -22,6 +22,9 @@ const Sound = (() => {
   def('crack', (t, i) => { hiss(t, .1, 1800, 900, .4, 2); tone(N(60 + i * 5), t, .2, 'square', .05); });
   def('slam', (t) => { tone(120, t, .4, 'sine', .5, out, 36); hiss(t, .3, 3000, 300, .3); });
   def('scratch', (t) => hiss(t, .06, 3000, 3600, .06, 1.5));
+  def('shutter', (t) => { hiss(t, .05, 5000, 2500, .4, 2); hiss(t + .09, .06, 3500, 1800, .3, 2); });
+  def('clock', (t) => { tone(1900, t, .03, 'square', .03); tone(950, t + .01, .04, 'triangle', .05); });
+  def('reel', (t, d = 2) => { for (let i = 0; i < d * 14; i++) hiss(t + i / 14, .035, 2400, 1700, .07 * (1 - i / d / 16), 3); });
   def('boom', (t) => { tone(95, t, .5, 'sine', .3, out, 34); hiss(t, .9, 1400, 240, .16); [0, 1, 2, 3].forEach((i) => hiss(t + .35 + i * .11, .05, 4000, 5200, .05, 3)); });
   return S;
 })();

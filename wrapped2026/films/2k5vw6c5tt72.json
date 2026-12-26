@@ -11,16 +11,18 @@
  "universes": 2,
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 83
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 50,
+  "total_people": 86
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลพิเศษ สาขาเสรีบูลลี่พี่สาวยอดเยี่ยม",
    "kind": "gold"
   },
-  "multiverse"
+  "multiverse",
+  "rare_cameo"
  ],
  "card": {
   "editions": [

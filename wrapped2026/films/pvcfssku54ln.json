@@ -10,15 +10,17 @@
  },
  "dump": {
   "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 83
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 50,
+  "total_people": 86
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลบันโน่อะวอร์ดสาขาคุณครู",
    "kind": "gold"
-  }
+  },
+  "rare_cameo"
  ],
  "card": {
   "editions": [
@@ -31,6 +33,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "Yuh9V6tXDOb3ox_-QCDqQAxRH-jJFNcFsW8bGc5e5sY"
 }
