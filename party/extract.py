@@ -24,8 +24,9 @@ PAGES = dict(atlas=[
 ], ch37=[
     ('kakao_SD/ch37x2', pick('1-7 10 11 32-39 64-68 73-77 81 82'), 'x2'),
     ('kakao_HD/effect_pet41', r'^ch37_effect\d_\d\.', ''), ('kakao_HD/playing_jelly', r'^ch37_jelly_\d\.', ''),
-], ch39=[
-    ('kakao_SD/ch39x2', pick('1-7 10 11 32-39 64-68 73-77 79-89 92-95 99-106'), 'x2'), ('kakao_HD/ch39_effect', r'.', ''),
+], ch28=[
+    ('kakao_SD/ch28x2', pick('1-7 10 11 32-39 63-70 73-79 83-96'), 'x2'), ('kakao_HD/pet36', pick('1-8 27-35 39-46'), ''),
+    ('kakao_HD/effect_ch25', r'^(ch28|pet36)_effect', ''), ('kakao_HD/effect_3_pet24', r'^pet36_effect', ''), ('kakao_HD/playing_jelly', r'^(ch28_jelly_\d|jellybean_25|pet26_jelly[1-7]_\d)\.', ''),
 ], ch529=[
     ('kakao_SD/ch529x2', pick('5-42 43-60 61-69 73-84 107-111 119-128 129-133 139'), 'x2'),
     ('kakao_HD/ch529_effect', pick('6-82'), ''), ('kakao_HD/playing_jelly', r'^ch529_jelly', ''),
@@ -35,7 +36,7 @@ PAGES = dict(atlas=[
     ('kakao_HD/ch530_effect01', pick('0-18 25-66'), ''), ('kakao_HD/ch530_effect02', pick('5-21'), ''),
 ])
 FONTS = dict(n='number_mid', y='number_mid_y')          # ตัวเลขขาวและเหลืองของเกม
-SOUNDS = dict(**{c + a: c + a for c in ('ch01', 'ch37', 'ch39', 'ch530') for a in ('jump', 'slide')}, ch529slide='ch529slide', lamb='ch529jelly', surf='Soda_TransformStart', surfEnd='Soda_TransformEnd', blow='Soda_Wave_ObstacleBlowBack', jelly='g_jelly', bear='g_ijelly', coin='g_coin', hit='g_obs1',
+SOUNDS = dict(**{c + a: c + a for c in ('ch01', 'ch28', 'ch37', 'ch530') for a in ('jump', 'slide')}, ch529slide='ch529slide', lamb='ch529jelly', throw='Cherry_Throwing_Normal', mad='Cherry_Throwing_Mad', cherry='Cherry_Bomb', jelly='g_jelly', bear='g_ijelly', coin='g_coin', hit='g_obs1',
               energy='i_small_energy', bigenergy='i_large_energy', big='g_BigBearJelly', bigcoin='g_BigCoinJelly',
               blast='i_invincible', giant='i_giant', magnet='i_magnet', item='i_jelly', smash='g_obs2', start='g_start', end='g_end', win='ut_result_success')
 
