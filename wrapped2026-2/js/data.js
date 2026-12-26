@@ -31,6 +31,12 @@ const Data = (() => {
   function fill(f, pg, W, H, most) { const L = page(f, pg), n = L.reduce((a, q) => a + (q.wide ? 2 : 1), 0), h = (c) => W / c * 256 / 216; let c = 2; while (c < 7 && Math.ceil(n / c) * h(c) > H * most) c++;
     const more = [...page(f, 1 - pg), ...L], left = [...L], list = [], rows = Math.ceil(H / h(c) - .02); let k = 0, r = 0;
     while (left.length || r < rows) { let room = c; while (room) { const i = left.findIndex((q) => (q.wide ? 2 : 1) <= room); let q = i < 0 ? more[k++ % more.length] : left.splice(i, 1)[0], s = q.wide ? 2 : 1; if (s > room) { s = 1; q = { ...q, src: q.crop, wide: false }; } list.push({ q, s, c: c - room, r }); room -= s; } r++; } return { cols: c, list }; }
+  // the year as a clock: every month at its hour, with a picture of that month when there is one. → { months: [{ n, pic }], top, mixed }
+  // nothing from this year: older pictures stand round the clock instead, and the months are not named
+  function clock(f) { const m = f.facts?.m26 || [], has = m.some(Boolean), months = Array.from({ length: 12 }, (_, i) => ({ n: m[i] || 0, pic: null }));
+    if (f.old) { const L = f.pics.slice(0, 12), k = L.length; L.forEach((p, i) => { months[Math.round(i * 12 / k) % 12].pic = p; }); return { months, top: 0, mixed: true }; }
+    for (const p of [...f.pics, ...f.cells]) { if (!p.ym.startsWith('2026')) continue; const q = months[+p.ym.slice(5) - 1]; if (q && !q.pic && (!has || q.n)) q.pic = p; }
+    return { months, top: Math.max(...months.map((q) => q.n)), mixed: false }; }
   const focus = (v) => Math.round(Math.max(0, Math.min(1, ((v ?? .5) - .5) * 1.8 + .5)) * 100);
 
   const STORY = { new: 'ใครจะไปคิดว่าปีนี้จะได้รู้จักกัน', reunion: 'ไม่ได้เจอกันตั้งนาน ปีนี้ได้กลับมาอยู่ในเฟรมเดียวกันสักที', regular: 'ปีนี้เรามีเรื่องราวร่วมกันหลายตอนเลยนะ', long_time: 'ผ่านมาหลายปี เรื่องของเราก็ยังมีตอนใหม่', unexpected: 'เจอกันแบบไม่ได้นัด แต่จำได้แม่นเลย', no_encounter: 'ปีนี้ไม่ได้เจอกัน แต่เรื่องเก่า ๆ ยังจำได้หมดนะ', new_close: 'เพิ่งรู้จักกันปีนี้ แต่สนิทกันเร็วเหมือนรู้จักมานาน', family: 'ไม่ว่าจะกี่ปี ครอบครัวก็อยู่ในทุกตอนของเรื่องนี้', closer: 'รู้จักกันมาตั้งนาน ปีนี้เพิ่งได้คุยกันจริงจังสักที' };
@@ -39,5 +45,5 @@ const Data = (() => {
   const awards = (f) => (f.achievements || []).map((a) => (typeof a === 'string' ? ACH[a] && { t: ACH[a][0], d: ACH[a][1], gold: !!ACH[a][2] } : { t: (a.title || '').replace(/^Banno Award:\s*/, ''), d: a.desc || '', gold: true, by: true })).filter((a) => a && a.t).sort((a, b) => !!b.by - !!a.by);
   // before the new year it is an early greeting, from 1 January 2027 on it is the real one
   const greet = () => (new Date().getFullYear() >= 2027 ? 'สวัสดีปีใหม่' : 'สวัสดีปีใหม่ล่วงหน้า');
-  return { greet, esc, MON, day, ym, store, find, load, page, span, focus, fill, drawn, STORY, awards };
+  return { greet, esc, MON, day, ym, store, find, load, page, span, focus, fill, clock, drawn, STORY, awards };
 })();
