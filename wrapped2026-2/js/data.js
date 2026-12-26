@@ -1,0 +1,34 @@
+// Whose flight it is. The people's data is the first version's: ../wrapped2026/films, so one build feeds both.
+const Data = (() => {
+  const ROOT = '../wrapped2026/films/', esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MON = 'ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' '), EN = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const day = (s) => { const [, m, d] = String(s).split('-').map(Number); return `${d || ''} ${MON[m - 1] || ''}`.trim(); }, ym = (s) => `${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+  // a nickname → the films with that name. Lookups are hashed files, so the site never lists everyone
+  const nameKey = (s) => { s = (s || '').normalize('NFC').toLowerCase().replace(/[\s.\-_'’]+/g, ''); return s.replace(/^(พี่|น้อง|ครู|อาจารย์|อ\.|คุณ|p(?=[฀-๿]))/, '') || s; };
+  async function find(nick) { const k = nameKey(nick); if (!k) return []; const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('bw26:' + k)));
+    const r = await fetch(`${ROOT}n/${[...b].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 20)}.json`, { cache: 'no-cache' }); return r.ok ? r.json() : []; }
+  async function load(token) { const r = await fetch(`${ROOT}${token}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error('not found'); const f = await r.json(); f.token = token; f.pics = []; f.cells = []; f.ready = pictures(f).catch((e) => console.warn('pictures not opened', e)); return f; }
+  async function pictures(f) {
+    if (f.demo_cells) return cells(f, Array.from({ length: f.demo_cells }, (_, i) => ({ ym: `${2023 + Math.floor(i * 4 / f.demo_cells)}-${String(i * 5 % 12 + 1).padStart(2, '0')}`, x: .5, y: .5, src: drawn(i) })));
+    if (!f.sealed || !f.k) return;
+    const r = await fetch(`${ROOT}${f.token}.bin`, { cache: 'no-cache' }); if (!r.ok) return; const b = await r.arrayBuffer(), raw = Uint8Array.from(atob(f.k.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)), n = new DataView(p).getUint32(0);
+    const { cells: sheet, ...rest } = JSON.parse(new TextDecoder().decode(p.slice(4, 4 + n))); Object.assign(f, rest); if (!sheet) return;
+    const im = new Image(), u = URL.createObjectURL(new Blob([p.slice(4 + n)], { type: 'image/webp' })); im.src = u; await im.decode();
+    const all = await Promise.all(sheet.cells.map(([m, x, y, more], i) => new Promise((ok) => { const c = document.createElement('canvas'); c.width = sheet.w; c.height = sheet.h; c.getContext('2d').drawImage(im, -(i % sheet.cols) * sheet.w, -Math.floor(i / sheet.cols) * sheet.h); c.toBlob((bl) => ok({ ym: m, x, y, more, src: URL.createObjectURL(bl) }), 'image/jpeg', .9); })));
+    URL.revokeObjectURL(u); cells(f, all);
+  }
+  // the Dump page mixes the years; everywhere else this year comes first, older pictures only when there are none
+  function cells(f, all) { f.cells = all.filter((c) => !c.more); const now = all.filter((c) => c.ym.startsWith('2026')), from = now.length ? now : all.slice(-12), n = Math.min(12, from.length); f.old = !now.length; f.pics = Array.from({ length: n }, (_, i) => from[Math.floor((i + .5) * from.length / n)]); if (f.facts?.partner) f.partnerPic = all[f.facts.partner.photo]; }
+  function drawn(i) { const C = [['#143a5c', '#63bdb4'], ['#1e6b55', '#ffd564'], ['#1b4f7c', '#ff9e7a'], ['#2f7fae', '#fff3cf']][i % 4]; return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="216" height="256" viewBox="0 0 216 256"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="${C[0]}"/><stop offset="1" stop-color="${C[1]}"/></linearGradient></defs><path d="M0 0h216v256H0z" fill="url(#a)"/><circle cx="${50 + i * 37 % 120}" cy="${70 + i * 23 % 60}" r="26" fill="#fff3cf"/><path d="M-10 226q40-50 80-20 40-60 90-10 40-30 70 20v50H-10z" fill="#fff" opacity=".85"/></svg>`); }
+  const page = (f, p) => (f.cells.length >= 48 ? f.cells.slice(p * 24, p * 24 + 24) : p ? [] : f.cells.slice(0, 24)), span = (l) => { const t = (q) => `${EN[+q.slice(5) - 1]} ${q.slice(0, 4)}`, a = t(l[0].ym), b = t(l[l.length - 1].ym); return a === b ? a : `${a} – ${b}`; };
+  const focus = (v) => Math.round(Math.max(0, Math.min(1, ((v ?? .5) - .5) * 1.8 + .5)) * 100);
+  function rows(n, W, H) { if (n === 24) return [4, 4, 4, 4, 4, 4]; let best = [n], bv = 1e9; for (let r = 1; r <= 8 && r <= n; r++) { const lo = Math.floor(n / r), big = n % r, R = Array.from({ length: r }, (_, i) => lo + (Math.floor((i + 1) * big / r) - Math.floor(i * big / r))); if (Math.max(...R) > 5) continue; const v = R.reduce((a, m) => a + Math.abs(Math.log((W / m) / (H / r) / (216 / 256))), 0) / r; if (v < bv) { bv = v; best = R; } } return best; }
+
+  const STORY = { new: 'ใครจะไปคิดว่าปีนี้เราจะได้รู้จักกัน', reunion: 'ไม่ได้เจอกันตั้งนาน ปีนี้ได้กลับมาอยู่ในเฟรมเดียวกันสักที', regular: 'ปีนี้เรามีเรื่องราวร่วมกันหลายตอนเลยนะ', long_time: 'ผ่านมาหลายปี เรื่องของเราก็ยังมีตอนใหม่', unexpected: 'เจอกันแบบไม่ได้นัด แต่จำได้แม่นเลย', no_encounter: 'ปีนี้ไม่ได้เจอกัน แต่เรื่องเก่า ๆ ยังจำได้หมดนะ', new_close: 'เพิ่งรู้จักกันปีนี้ แต่สนิทกันเร็วเหมือนรู้จักมานาน', family: 'ไม่ว่าจะกี่ปี ก็มีกันอยู่ในทุกตอน', closer: 'รู้จักกันมาตั้งนาน ปีนี้เพิ่งได้คุยกันจริงจังสักที' };
+  const ACH = { reigning_champion: ['Reigning Champion', 'อันดับ 1 สองปีติด', 1], new_champion: ['New Champion', 'ขึ้นอันดับ 1 เป็นครั้งแรก', 1], rising_star: ['Rising Star', 'อันดับดีขึ้นอย่างน้อย 5 อันดับ', 1], the_og: ['The OG', 'รู้จักกันมาตั้งแต่ 5 ปีขึ้นไป', 0], rookie: ['Rookie of the Year', 'เพื่อนใหม่ที่มีเฟรมมากที่สุด', 1], comeback: ['The Comeback', 'กลับมาเจอกันหลังห่างกันอย่างน้อย 1 ปี', 0], rare_cameo: ['Rare Cameo', 'โผล่มาเฟรมเดียว แต่หายากที่สุด', 0], consistent: ['The Consistent', 'ติด Top 10 สองปีติด', 1], record_breaker: ['Record Breaker', 'เฟรมมากกว่าปีก่อน', 1], multiverse: ['Multiverse Traveler', 'เจอกันในอย่างน้อย 2 จักรวาล', 0], anniversary: ['Anniversary Edition', 'ครบรอบปีสำคัญของเรา', 1], unexpected: ['Unexpected Adventure', 'พบกันโดยไม่คาดคิด', 0] };
+  // the awards, Banno Award first: { t, d, gold, by }
+  const awards = (f) => (f.achievements || []).map((a) => (typeof a === 'string' ? ACH[a] && { t: ACH[a][0], d: ACH[a][1], gold: !!ACH[a][2] } : { t: (a.title || '').replace(/^Banno Award:\s*/, ''), d: a.desc || '', gold: true, by: true })).filter((a) => a && a.t).sort((a, b) => !!b.by - !!a.by);
+  return { esc, MON, day, ym, store, find, load, page, span, focus, rows, STORY, awards };
+})();
