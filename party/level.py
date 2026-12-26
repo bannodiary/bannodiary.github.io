@@ -1,0 +1,59 @@
+"""อ่านแพทเทิร์นด่านจริงจาก ../CookieRun484.apk แล้วเขียน level.js:  python level.py
+รูปแบบไฟล์ .dxb ตาม ../source/files484.py: ขนาดจริง, crc32, แล้วข้อมูลบีบอัดแบบ fastlz ที่เข้ารหัสไว้"""
+import json, os, struct, zipfile, zlib
+HERE = os.path.dirname(os.path.abspath(__file__))
+KEY = [192, 1, 193, 225, 38, 17, 16, 218, 144, 144, 53, 129, 254, 186, 169, 127, 153]
+# ท่อนของ Episode 1 เรียงตามตาราง StageScenarioList: (ความเร็ว, หมายเลขท่อน) ท่อนละ 12 ช่อง  บรรทัดที่ n ใช้ฉากที่ n ใน THEMES ของ extract.py
+STAGE = [
+    (1.00, range(20034, 20042)),
+    (1.03, [20034, *range(20042, 20050), 20040, 20041]),
+    (1.05, [20034, *range(20050, 20060), 20040, 20041]),
+    (1.10, [20034, *range(20060, 20074), 20040, 20041]),
+    (1.15, [20034, *range(20074, 20089), 20040, 20041]),
+    (1.20, [20034, *range(20089, 20107), 20040, 20041]),
+    (1.25, [20034, *range(20107, 20124), 20040, 20041]),
+]
+# สิ่งที่ต้องใช้ระบบที่เว็บยังไม่มี (โบนัสไทม์ ลูกบอลหิมะ ยาลอยหนี) แทนด้วยของใกล้เคียง
+# i j s = ของที่โผล่จากพื้นหลังเราวิ่งผ่านไปแล้ว ไม่มีผลกับการเล่น จึงเป็นพื้นธรรมดา
+FLOOR = str.maketrans('ijs', '111')
+SWAP = {'W': 'a', 'V': '3', 'O': 'M'}
+
+def fastlz(b):
+    o = bytearray(); c = b[0] & 31; i = 1
+    while True:
+        if c < 32: o += b[i:i + c + 1]; i += c + 1
+        else:
+            n = (c >> 5) + 2
+            if n == 9: n += b[i]; i += 1
+            d = ((c & 31) << 8) + b[i] + 1; i += 1
+            for _ in range(n): o.append(o[-d])
+        if i >= len(b): return bytes(o)
+        c = b[i]; i += 1
+
+def binary(name):
+    d = Z.read(f'assets/kakao_BalanceData/{name}.dxb'); size, crc = struct.unpack_from('<II', d)
+    p = bytes(x ^ (KEY[i % 17] + i & 255) for i, x in enumerate(d[8:])); out = fastlz(p)
+    assert zlib.crc32(p) == crc and len(out) == size, name
+    return out
+
+def text(b, o): n, = struct.unpack_from('<H', b, o); return b[o + 2:o + 2 + n].decode('latin1'), o + 2 + n
+
+Z = zipfile.ZipFile(os.path.join(HERE, '..', 'CookieRun484.apk'))
+b = binary('PlatformData'); o = 0; tiles = {}
+while o < len(b):
+    i, = struct.unpack_from('<H', b, o); t, o = text(b, o + 3); _, o = text(b, o); n, = struct.unpack_from('<H', b, o)
+    tiles[i] = t, struct.unpack_from(f'<{n}H', b, o + 2); o += 2 + 2 * n
+b = binary('JellyData'); o = 0; cells = {}
+while o < len(b): i, = struct.unpack_from('<H', b, o); cells[i], o = text(b, o + 2); _, o = text(b, o); _, o = text(b, o)
+
+parts, used = [], {}
+for scene, (speed, ids) in enumerate(STAGE):
+    for i in ids:
+        t, js = tiles[i]; c = cells[js[used.get(i, 0) % len(js)]]; used[i] = used.get(i, 0) + 1     # ท่อนที่มีหลายแบบ ใช้แบบถัดไปทุกครั้งที่วน
+        # 24x16 ช่อง: ครึ่งแรกคือคอลัมน์คู่ ครึ่งหลังคือคอลัมน์คี่
+        jelly = sorted([n % 24 * 2 + n // 384, n // 24 % 16, SWAP.get(k, k)] for n, k in enumerate(c) if k != 'x')
+        parts.append([speed, t.translate(FLOOR), ' '.join(f'{x},{y},{k}' for x, y, k in jelly), scene])
+with open(os.path.join(HERE, 'level.js'), 'w', encoding='utf8') as f:
+    f.write('// สร้างจาก level.py อย่าแก้ด้วยมือ\n// [ความเร็ว, พื้นและสิ่งกีดขวาง 12 ช่อง, เยลลี่: คอลัมน์ (4 ต่อช่อง),แถว,ชนิด, ฉาก]\nconst PARTS = [\n')
+    f.writelines('  ' + json.dumps(p) + ',\n' for p in parts); f.write("];\nif (typeof module !== 'undefined') module.exports = { PARTS };\n")
+print(len(parts), 'ท่อน', len(parts) * 12, 'ช่อง')
