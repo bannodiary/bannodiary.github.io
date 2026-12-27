@@ -6,14 +6,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 Z = zipfile.ZipFile(os.path.join(HERE, '..', 'CookieRun484.apk'))
 OUT = os.path.join(HERE, 'assets')
 # ฉากเรียงตามด่าน: (ชื่อ, ความเร็วเลื่อนของฉากหลังแต่ละชั้น) ตามตาราง StageThemeData
-THEMES = [('tm21', [.1, .3]), ('tm22', [.1, .3]), ('tm23', [.1, .2, .4]), ('tm24', [.1, .3]), ('tm25', [.1, .4, .8]), ('tm32', [.1, .4, .8]), ('tm26', [.1, .2, .5])]
+THEMES = [('tm21', [.1, .3]), ('tm22', [.1, .3]), ('tm23', [.1, .2, .4]), ('tm24', [.1, .3]), ('tm25', [.1, .4, .8]), ('tm32', [.1, .4, .8]), ('tm26', [.1, .2, .5]),
+          ('tm27', [.006, .05, .2, .15]), ('tm28', [.1, .3]), ('tm33', [.1, .2, .5]), ('tm29', [.03, .06, .1, 1]), ('tm30', [.3, .6]), ('tm31', [.1, .3])]
+field = lambda ts: [(f'kakao_HD/{t}', r'_(tb1|fh|jp[1-4]|jp[56]_0\d|jpnoti_0\d|sd[12])\.', '') for t, _ in ts]
 def pick(spec):   # '1-7 10' -> ตัวกรองชื่อเฟรม _0001 ถึง _0007 และ _0010
     ns = [n for p in spec.split() for n in range(int(p.split('-')[0]), int(p.split('-')[-1]) + 1)]
     return r'_0*(%s)\.' % '|'.join(map(str, ns))
 # ชุดภาพของแต่ละแผ่น: (ไฟล์, เฟรมที่ใช้, คำที่ตัดออกจากชื่อ)  แผ่น atlas ใช้ร่วมกัน แผ่น chNN เป็นของคุกกี้แต่ละตัว
 PAGES = dict(atlas=[
     ('kakao_SD/ch01x2', pick('1-7 10 11 32-39 64-68 73-77 81 82'), 'x2'),
-    *((f'kakao_HD/{t}', r'_(tb1|fh|jp[1-4]|jp[56]_0\d|jpnoti_0\d|sd[12])\.', '') for t, _ in THEMES),
+    *field(THEMES[:7]),
     ('kakao_HD/playing_jelly', r'^(jelly_(10|30|40|big_[12]|coin_[1-4]|coin2_[1-6])|coin_big_[1-4]|item(03_invincible|04_biggest|05_magnet|06_coin|07_sjelly|08_energy|09_bigenergy|12_full)_[0-3])\.', ''),
     ('kakao_HD/tme', r'^tme_(mn|mnbk)_0\d\.', 'tme_'),
     ('kakao_HD/playing', r'^play_(btn_(jump|slide)(_p)?|btn_pause|bullet_(coin|jelly)|energy_(icon_[13]|gage_[01]|gage_back_[01]|gage_bar_[01]|warning_back)|gage_back|howfar_(bg|gb))\.', 'play_'),
@@ -34,7 +36,7 @@ PAGES = dict(atlas=[
     ('kakao_SD/ch530x2', pick('5-17 18 19 20-52 75-80 88-120 121-126 133'), 'x2'), ('kakao_HD/playing_jelly', r'^ch530_jelly', ''),
 ], ch530fx=[
     ('kakao_HD/ch530_effect01', pick('0-18 25-66'), ''), ('kakao_HD/ch530_effect02', pick('5-21'), ''),
-])
+], field=field(THEMES[7:]))
 FONTS = dict(n='number_mid', y='number_mid_y')          # ตัวเลขขาวและเหลืองของเกม
 SOUNDS = dict(**{c + a: c + a for c in ('ch01', 'ch28', 'ch37', 'ch530') for a in ('jump', 'slide')}, ch529slide='ch529slide', lamb='ch529jelly', throw='Cherry_Throwing_Normal', mad='Cherry_Throwing_Mad', cherry='Cherry_Bomb', jelly='g_jelly', bear='g_ijelly', coin='g_coin', hit='g_obs1',
               energy='i_small_energy', bigenergy='i_large_energy', big='g_BigBearJelly', bigcoin='g_BigCoinJelly',

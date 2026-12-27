@@ -113,8 +113,9 @@ function ice(o, x, paint) {
 }
 function still(o, x, d, y, skin) {
   const kind = Math.floor(o.x / TILE) % 2;
-  if (o.hang) return pic(skin + PIC.hang[kind], x, GROUND - hangY(o, d) - 6);
-  if (!o.pop) return pic(skin + PIC[o.k][kind], x, y);
+  const [, from, far] = o.grow || [0, 1, 1], size = o.grow ? mix(from, 1, (far - d) / speedAt(o.x) / 0.6) : 1;      // โตหรือหดเสร็จใน 0.6 วินาที
+  if (o.hang) return pic(skin + PIC.hang[kind], x, GROUND - hangY(o, d) - 6, size);
+  if (!o.pop) return pic(skin + PIC[o.k][kind], x, y, size);
   if (popped(d)) pic(skin + POP[o.k][Math.min(POP[o.k].length - 1, Math.floor((510 - d) / 24))], x, y);
   else if (d < 750) pic(skin + cycle(['jpnoti_01', 'jpnoti_02'], 0.07), x, y);
 }
@@ -430,6 +431,7 @@ function home() {                                            // เลิกร�
   mode = 'ready'; reset(); panel('คุกกี้รัน ตัวอย่างบนเว็บ', 'เริ่มวิ่ง');
 }
 function start() {
+  if (locked) return;
   unlock(); input.clear();
   if (mode !== 'pause') { reset(); bgm.currentTime = 0; sound('start'); }
   mode = 'play'; debt = 0; $('panel').hidden = true; music(true);
@@ -545,6 +547,32 @@ const input = {
   release(k) { this[k] = false; if (k === 'slide') sim.slide(false); else sim.hold(false); },
   clear() { this.pointers.clear(); this.release('jump'); this.release('slide'); },
 };
+// ---------- PIN: ถามทุกครั้งที่เปิดเกม  เปลี่ยนรหัสได้ตรงนี้ (ตัวเลขล้วน กี่หลักก็ได้)
+const PIN = '990555';
+let locked = true, typed = '';
+function showPin(text = `PIN ${PIN.length} หลัก`, bad = false) {
+  $('dots').replaceChildren(...[...PIN].map((_, i) => { const d = document.createElement('i'); d.className = i < typed.length ? 'on' : ''; return d; }));
+  $('hint').textContent = text; $('hint').className = bad ? 'bad' : '';
+}
+function pinKey(k) {
+  if (!locked) return;
+  typed = k === 'ล้าง' ? '' : k === 'ลบ' ? typed.slice(0, -1) : typed + k;
+  if (typed.length < PIN.length) return showPin();
+  const ok = typed === PIN; typed = '';
+  if (!ok) return showPin('PIN ไม่ถูกต้อง ลองใหม่', true);
+  locked = false; $('lock').hidden = true; $('panel').inert = false;
+}
+for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'ล้าง', '0', 'ลบ']) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = k; if (k.length > 1) b.className = 'word'; b.onclick = () => pinKey(k); $('pad').append(b);
+}
+showPin();
+addEventListener('keydown', e => {                          // ระหว่างล็อก ปุ่มของเกมใช้ไม่ได้
+  if (!locked || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = /^\d$/.test(e.key) ? e.key : (e.code.match(/^(?:Digit|Numpad)(\d)$/) || [])[1];   // แป้นภาษาไทยก็พิมพ์เลขได้
+  if (k || e.key === 'Backspace') { e.preventDefault(); if (!e.repeat) pinKey(k || 'ลบ'); }
+  if (!['Tab', 'Enter', 'Space'].includes(e.code)) e.preventDefault();
+  e.stopImmediatePropagation();
+});
 const KEYS = { Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', ArrowDown: 'slide', KeyS: 'slide' };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;

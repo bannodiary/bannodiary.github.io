@@ -1,9 +1,10 @@
 """อ่านแพทเทิร์นด่านจริงจาก ../CookieRun484.apk แล้วเขียน level.js:  python level.py
 รูปแบบไฟล์ .dxb ตาม ../source/files484.py: ขนาดจริง, crc32, แล้วข้อมูลบีบอัดแบบ fastlz ที่เข้ารหัสไว้"""
-import json, os, struct, zipfile, zlib
+import json, os, re, struct, zipfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEY = [192, 1, 193, 225, 38, 17, 16, 218, 144, 144, 53, 129, 254, 186, 169, 127, 153]
 # ท่อนของ Episode 1 เรียงตามตาราง StageScenarioList: (ความเร็ว, หมายเลขท่อน) ท่อนละ 12 ช่อง  บรรทัดที่ n ใช้ฉากที่ n ใน THEMES ของ extract.py
+REST = [20040, 20041]                                                       # ช่วงพักท้ายฉาก มียาขวดใหญ่  ฉากยาวแทรกไว้กลางฉากด้วย พลังจะได้พอถึงเส้นชัย
 STAGE = [
     (1.00, range(20034, 20042)),
     (1.03, [20034, *range(20042, 20050), 20040, 20041]),
@@ -12,11 +13,18 @@ STAGE = [
     (1.15, [20034, *range(20074, 20089), 20040, 20041]),
     (1.20, [20034, *range(20089, 20107), 20040, 20041]),
     (1.25, [20034, *range(20107, 20124), 20040, 20041]),
+    (1.30, [20034, *range(20124, 20141), 20040, 20041]),
+    (1.35, [20034, *range(20141, 20160), 20040, 20041]),
+    (1.40, [20034, *range(20160, 20181), *REST, *range(20181, 20201), *REST]),
+    (1.40, [20034, *range(20201, 20223), *REST, *range(20223, 20243), *REST]),                    # ของเกมมีช่วงวิ่งช้า 3 ท่อนกลางฉาก เว็บใช้ความเร็วเดียวกันทั้งฉาก
+    (1.45, [20034, *range(20243, 20264), *REST, *range(20264, 20285), *REST, *range(20285, 20306), *REST]),
+    (1.50, [*range(20306, 20318), 20040, 20041]),                           # ฉากสุดท้ายของเกมวนไม่จบ (261 ท่อน) เว็บใช้แค่ช่วงต้น
 ]
 # สิ่งที่ต้องใช้ระบบที่เว็บยังไม่มี (โบนัสไทม์ ลูกบอลหิมะ ยาลอยหนี) แทนด้วยของใกล้เคียง
 # i j s = ของที่โผล่จากพื้นหลังเราวิ่งผ่านไปแล้ว ไม่มีผลกับการเล่น จึงเป็นพื้นธรรมดา
-FLOOR = str.maketrans('ijs', '111')
-SWAP = {'W': 'a', 'V': '3', 'O': 'M'}
+# h = พื้นที่ถล่มหลังวิ่งผ่าน  t u = แท่นที่ค่อย ๆ ขึ้นลงเหนือหลุม ใช้แท่นนิ่งความสูงปกติแทน
+FLOOR = str.maketrans('ijshtu', '1111~~')
+SWAP = {'W': 'a', 'V': '3', 'O': 'M', **dict.fromkeys('56789RSTU', 'a')}   # ตัวอักษรโบนัสไทม์เป็นหมียักษ์
 
 def fastlz(b):
     o = bytearray(); c = b[0] & 31; i = 1
@@ -52,7 +60,12 @@ for scene, (speed, ids) in enumerate(STAGE):
         t, js = tiles[i]; c = cells[js[used.get(i, 0) % len(js)]]; used[i] = used.get(i, 0) + 1     # ท่อนที่มีหลายแบบ ใช้แบบถัดไปทุกครั้งที่วน
         # 24x16 ช่อง: ครึ่งแรกคือคอลัมน์คู่ ครึ่งหลังคือคอลัมน์คี่
         jelly = sorted([n % 24 * 2 + n // 384, n // 24 % 16, SWAP.get(k, k)] for n, k in enumerate(c) if k != 'x')
-        parts.append([speed, t.translate(FLOOR), ' '.join(f'{x},{y},{k}' for x, y, k in jelly), scene])
+        t = t.translate(FLOOR)
+        parts.append([speed, t, ' '.join(f'{x},{y},{k}' for x, y, k in jelly), scene])
+# ฉาก 8 ขึ้นไป: จุดที่ลองทุกวิธีแล้วหลบไม่ได้จริง ลดลงจุดละชิ้น  (ของติดกันเกิน 3 ชิ้น, ของห้อยที่แทรกกลางของสูง, ของสูงที่ติดหลังของห้อยที่ค่อย ๆ ขึ้น)
+new = [p for p in parts if p[3] > 6]; t = ''.join(p[1] for p in new)
+t = re.sub(r'([23abxy@#]{3})[23abxy@#]+', lambda m: m[1] + '1' * (len(m[0]) - 3), t); t = re.sub(r'(?<=[3by#])[!4](?=[3by#])', '1', t); t = re.sub(r'(?<=p)[3by]', '1', t)
+for n, p in enumerate(new): p[1] = t[n * 12:n * 12 + 12]
 with open(os.path.join(HERE, 'level.js'), 'w', encoding='utf8') as f:
     f.write('// สร้างจาก level.py อย่าแก้ด้วยมือ\n// [ความเร็ว, พื้นและสิ่งกีดขวาง 12 ช่อง, เยลลี่: คอลัมน์ (4 ต่อช่อง),แถว,ชนิด, ฉาก]\nconst PARTS = [\n')
     f.writelines('  ' + json.dumps(p) + ',\n' for p in parts); f.write("];\nif (typeof module !== 'undefined') module.exports = { PARTS };\n")

@@ -50,14 +50,19 @@ function search() {
 }
 function play(keys) {
   const s = new Sim(); let n = 0; s.mateWait = Infinity;
-  while (s.state === 'run' && s.time < 500) {
+  while (s.state === 'run' && s.time < 1200) {
     if (keys && n % EVERY === 0) { const k = keys[n / EVERY]; s.slide(k === 'slide'); if (k === 'jump') s.jump(); }
     s.step(); s.events.length = 0; n++;
   }
   return s;
 }
 
-const keys = search(), s = play(keys), got = s.items.filter(i => i.got).length;
+// ปุ่มที่หาได้เก็บไว้ใน test-keys.json  ถ้าด่านและกติกาเหมือนเดิมใช้ซ้ำได้เลย ถ้าเล่นตามแล้วไม่ผ่านจึงหาใหม่ (ราว 2 นาที)
+const fs = require('fs'), CACHE = __dirname + '/test-keys.json', NAME = ['', 'slide', 'jump'];
+let keys = fs.existsSync(CACHE) ? [...JSON.parse(fs.readFileSync(CACHE, 'utf8'))].map(n => NAME[n]) : null;
+if (keys) { const t = play(keys); if (t.state !== 'win' || t.hits) keys = null; }
+if (!keys) { keys = search(); fs.writeFileSync(CACHE, JSON.stringify(keys.map(k => NAME.indexOf(k)).join(''))); }
+const s = play(keys), got = s.items.filter(i => i.got).length;
 console.log({ state: s.state, time: +s.time.toFixed(1), energy: +s.energy.toFixed(1), hits: s.hits, score: s.score, coins: s.coins, items: `${got}/${s.items.length}`, parts: LEVEL.length / 12 });
 console.log('ชน', s.obstacles.filter(o => o.hit && !o.smash).map(o => { const t = Math.floor(o.x / TILE); return Math.floor(t / 12) + ' ' + LEVEL.slice(t - t % 12, t - t % 12 + 12) + ' ช่อง ' + t % 12; }));
 assert.equal(s.state, 'win'); assert.equal(s.hits, 0);
@@ -67,13 +72,13 @@ console.log('ไม่กดเลย', idle.state, Math.round(idle.x / LENGTH *
 assert.notEqual(idle.state, 'win'); assert(idle.x < LENGTH / 2);
 const one = new Sim(); one.jump(); one.step(); let peak = 0; while (!one.grounded) { one.step(); peak = Math.max(peak, one.y); }
 assert(Math.abs(peak - 160) < 3 && Math.abs(one.x - 300) < 12); // สูง 80 ยาว 150 หน่วย ตามตารางของเกม
-if (process.argv[2]) require('fs').writeFileSync(process.argv[2], JSON.stringify(keys));   // เก็บปุ่มไว้เล่นซ้ำในเบราว์เซอร์
+if (process.argv[2] === 'solve') process.exit();
 
 // ความสามารถ: วิ่งทั้งด่านด้วยปุ่มเดิมแบบพลังไม่หมดและไม่ตกหลุม ทุกช่วงต้องเกิดและจบเองได้
 const PHASES = { ch37: ['party'], ch28: ['mad'], ch529: ['lit', 'change', 'ride', 'back'], ch530: ['fall', 'frozen', 'storm'] };
 for (const id of Object.keys(COOKIES)) {
   const s = new Sim(id), seen = {}; let n = 0, old = ''; s.mateWait = Infinity;
-  while (s.state === 'run' && s.time < 500) {
+  while (s.state === 'run' && s.time < 1200) {
     if (n++ % EVERY === 0) { const k = keys[Math.floor(s.time / DT / EVERY)]; s.slide(k === 'slide'); if (k === 'jump') s.jump(); }
     s.energy = s.maxEnergy; s.step(); s.events.length = 0;
     assert(s.y > -30 || !s.bridge, 'ตกหลุมตอนขี่แกะ');
@@ -88,7 +93,7 @@ for (const id of Object.keys(COOKIES)) {
 const START = { ch37: 'party', ch28: 'mad', ch529: 'change', ch530: 'storm' }, count = { rest: 0, lead: 0 }, ids = {};
 for (let seed = 1; seed < 17; seed++) {
   let r = seed * 7919; const s = new Sim('ch01', () => (r = r * 48271 % 2147483647) / 2147483647); let n = 0, swaps = 0;
-  while (s.state === 'run' && s.time < 500) {
+  while (s.state === 'run' && s.time < 1200) {
     if (n++ % EVERY === 0) { const k = keys[Math.floor(s.time / DT / EVERY)]; s.slide(k === 'slide'); if (k === 'jump') s.jump(); }
     s.energy = s.maxEnergy; const phase = s.phase; s.step();
     for (const e of s.events.splice(0)) if (e.ev === 'swap') { swaps++; ids[e.id] = (ids[e.id] || 0) + 1; count[s.rest ? 'rest' : 'lead']++; assert(!s.busy === false && (e.id === 'ch01' ? s.blast : s.phase === START[e.id]), e.id); }
@@ -169,7 +174,7 @@ const sceneOf = at => require('./level.js').PARTS[Math.floor(at / 12)][3];
 { const scenes = {}; let twice = 0; for (let at = 20; at < LEVEL.length - 90; at += 9) { const s = new Sim('ch28'); s.mateWait = Infinity; s.x = at * TILE; if (s.pitAt(s.x)) continue; s.petWait = 0; s.petAge = 40; const seen = new Set();
   while (s.time < 9 && seen.size < 12) { s.energy = 300; s.obstacles.length = 0; s.y = s.vy = 0; s.grounded = true; s.state = 'run'; s.safe = 0; s.blast = 0; s.bigNext = false; s.beat = 9; if (s.phase) s.phase = ''; s.step(); for (const [i, t] of s.holes) if (!seen.has(i)) { seen.add(i); assert(t >= s.time - DT && t < s.time + 0.2); assert(s.pitAt((i + 0.5) * TILE)); } }
   const k = sceneOf(at); scenes[k] ??= [0, 0]; scenes[k][0]++; scenes[k][1] += seen.size > 0; twice += seen.size > 6; }
-  console.log('ทุบพื้นได้ทุกฉาก [ลอง, ได้]', JSON.stringify(scenes), 'ทุบซ้ำ', twice); assert(Object.keys(scenes).length === 7 && twice > 20 && Object.values(scenes).every(([a, b]) => b / a > 0.8)); }
+  console.log('ทุบพื้นได้ทุกฉาก [ลอง, ได้]', JSON.stringify(scenes), 'ทุบซ้ำ', twice); assert(Object.keys(scenes).length === 13 && twice > 20 && Object.values(scenes).every(([a, b]) => b / a > 0.8)); }
 // ขี่จรวดมีแม่เหล็ก: เยลลี่ในระยะ 200 ถูกดูดมาเก็บหมด ลงแล้วหยุดดูด
 { const s = new Sim('ch28'); s.mateWait = Infinity; s.obstacles = []; s.x = 1500; const grid = () => Array.from({ length: 60 }, (_, i) => ({ k: 'I', x: s.x + 900 + i * 70, y: [20, 110, 200, 290][i % 4], got: 0 })); s.items = grid(); s.beat = 99; s.flyTo = s.x + 9000; s.lift = s.time; s.go('rocket', 0);
   while (s.x < s.items.at(-1).x + 300) { s.energy = 300; s.beat = 99; s.y = 150; s.vy = 0; s.step(); } const got = s.items.filter(i => i.got).length;

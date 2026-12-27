@@ -11,7 +11,7 @@ const SAFE_TIME = 2, HURT_TIME = 0.5;
 const POWER = { blast: 2.2, giant: 3.4, magnet: 2.8, bears: 3.4 };                  // วินาที ตามเกม
 
 // พื้น: 0 หลุม  : พื้นที่มีแท่นลอย  ~ หลุมที่มีแท่นลอย  ตัวอื่นคือพื้นธรรมดา (อาจมีสิ่งกีดขวาง)
-const RAW = PARTS.map(p => p[1]).join(''), LEVEL = RAW.replace(/c/g, '0');   // c = พื้นยุบ ถล่มเป็นหลุมก่อนเราไปถึง
+const RAW = PARTS.map(p => p[1]).join(''), LEVEL = RAW.replace(/[cq]/g, '0');   // q = หลุมที่มีของห้อยอยู่ข้างบน  c = พื้นยุบ ถล่มเป็นหลุมก่อนเราไปถึง
 const LENGTH = LEVEL.length * TILE;
 const tileAt = x => LEVEL[Math.floor(x / TILE)] || '1';
 const partAt = x => PARTS[Math.min(PARTS.length - 1, Math.max(0, Math.floor(x / TILE / 12)))];
@@ -20,8 +20,10 @@ const speedAt = x => RUN_SPEED * partAt(x)[0], sceneAt = x => partAt(x)[3];
 // สิ่งกีดขวาง: ครึ่งกว้าง, สูง หรือ hang = ห้อยลงมา
 const OBSTACLE = {
   2: { half: 18, top: 80 }, 3: { half: 26, top: 160 }, a: { half: 18, top: 80, pop: true }, b: { half: 26, top: 160, pop: true },
-  v: { half: 20, top: 40 }, 4: { half: 44, hang: true }, g: { half: 44, hang: true }, o: { half: 44, hang: true }, p: { half: 44, hang: true }, r: { half: 44, hang: true },
+  v: { half: 20, top: 40 }, 4: { half: 44, hang: true }, g: { half: 44, hang: true }, o: { half: 44, hang: true }, p: { half: 44, hang: true }, r: { half: 44, hang: true }, q: { half: 44, hang: true }, z: { half: 44, hang: true },
 };
+// ของที่ค่อย ๆ โตหรือหดตอนเราเข้าใกล้: [ใช้รูปแบบไหน, ขนาดตอนแรก, เริ่มเปลี่ยนที่ระยะเท่าไร]
+const GROW = { x: ['2', 0.5, 600], y: ['3', 0.5, 600], '!': ['4', 0.5, 600], '@': ['2', 1.3, 1000], '#': ['3', 1.3, 1000] };
 const mix = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
 // ขอบล่างของสิ่งที่ห้อยอยู่ เมื่อคุกกี้อยู่ห่าง d พิกเซล
 function hangY(o, d) {
@@ -29,7 +31,7 @@ function hangY(o, d) {
   if (o.k === 'g') return mix(600, 70, (720 - d) / speed / 0.2);        // หล่นลงมา
   if (o.k === 'o') return mix(400, 0, (800 - d) / speed / 2);           // ค่อย ๆ ลง
   if (o.k === 'p') return mix(0, 140, (800 - d) / speed / 2);           // ค่อย ๆ ขึ้น
-  return o.k === 'r' ? 300 : 70;
+  return o.k === 'r' || o.k === 'q' ? 300 : o.k === 'z' ? 180 : 70;
 }
 const popped = d => d < 510;                                            // หนามโผล่ เตือนที่ 750 แล้วขึ้นที่ 510
 
@@ -153,7 +155,7 @@ const MAGNET_R = 300, pull = (far, late, speed) => Math.max(700 - 450 * far / MA
 
 function buildLevel() {
   const obstacles = [], items = [];
-  [...LEVEL].forEach((k, i) => { if (OBSTACLE[k]) obstacles.push({ k, ...OBSTACLE[k], x: (i + 0.5) * TILE, hit: 0, smash: false }); });
+  [...RAW].forEach((c, i) => { const grow = GROW[c], k = grow ? grow[0] : c; if (OBSTACLE[k]) obstacles.push({ k, grow, ...OBSTACLE[k], x: (i + 0.5) * TILE, hit: 0, smash: false }); });
   PARTS.forEach((p, i) => {
     if (p[2]) for (const s of p[2].split(' ')) { const [c, r, k] = s.split(','); items.push({ k, x: i * 12 * TILE + (+c + 1) * 30, y: 24 + 24 * r, got: 0 }); }
   });

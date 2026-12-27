@@ -45,6 +45,19 @@
   #relay[aria-checked=true] i { background: #4c8a0c; }
   #relay[aria-checked=true] i::after { transform: translateX(calc(2.3 * var(--u))); }
   button:focus-visible { outline: calc(.4 * var(--u)) solid #1769c2; outline-offset: calc(.3 * var(--u)); }
+  /* หน้าใส่ PIN บังทึบทั้งจอ หน้าแรกจะไม่แสดงจนกว่าจะกรอกถูก */
+  #lock { position: absolute; inset: -3px; display: grid; place-items: center; background: #1a0605; }
+  #lock[hidden] { display: none; }
+  #lock .card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(3 * var(--u)); padding: calc(3 * var(--u)); }
+  #dots { display: flex; justify-content: center; gap: calc(1.2 * var(--u)); margin: calc(2.4 * var(--u)) 0 calc(1.6 * var(--u)); }
+  #dots i { width: calc(2.2 * var(--u)); height: calc(2.2 * var(--u)); border: calc(.4 * var(--u)) solid #6b3717; border-radius: 50%; }
+  #dots i.on { background: #6b3717; }
+  #hint.bad { color: #b3261e; font-weight: 700; }
+  #pad { display: grid; grid-template-columns: repeat(3, calc(9.5 * var(--u))); gap: calc(1 * var(--u)); }
+  #pad button { height: calc(8.4 * var(--u)); font-size: calc(3.4 * var(--u)); color: inherit; background: #f6e3bf; border: calc(.4 * var(--u)) solid #c89a63; border-radius: calc(1.4 * var(--u)); }
+  #pad button:hover { background: #ffeec9; }
+  #pad button:active { background: #e8cc98; }
+  #pad .word { font-size: calc(2.1 * var(--u)); }
   /* มือถือถือแนวตั้ง: หมุนทั้งเกมเป็นแนวนอนให้เอง */
   #stage.turned { transform: translate(-50%, -50%) rotate(90deg); }
 </style>
@@ -53,7 +66,7 @@
 <div id="full"></div>
 <main id="stage">
   <canvas id="view" aria-label="เกมคุกกี้รัน"></canvas>
-  <section id="panel" aria-live="polite">
+  <section id="panel" aria-live="polite" inert>
     <div class="card">
       <h1 id="title">กำลังโหลด…</h1>
       <dl id="result" hidden></dl>
@@ -66,6 +79,12 @@
         <button id="relay" type="button" class="mini" role="switch" aria-checked="true"><i></i>คุกกี้ผลัดอัตโนมัติ: <b></b></button>
         <button id="sound" type="button" class="mini"></button>
       </div>
+    </div>
+  </section>
+  <section id="lock" aria-label="ใส่ PIN">
+    <div class="card">
+      <div><h1>ใส่ PIN</h1><div id="dots" aria-hidden="true"></div><p id="hint" role="status">PIN 6 หลัก</p></div>
+      <div id="pad"></div>
     </div>
   </section>
 </main>
