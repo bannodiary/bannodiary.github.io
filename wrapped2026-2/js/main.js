@@ -60,13 +60,20 @@
     for (; i < list.length; i++) { S.at = 'home'; await list[i].run(film); if (run !== S.run) return; star(i); }
     end();
   }
-  // the stars of this year stand in an arch over Banno, then dash off up the sky to be caught
+  // the stars of this year burst out of Banno and fill the whole sky, big ones near and small ones far, then dash off up to be caught
   function flock(n) {
-    const cx = innerWidth / 2, rx = Math.min(S.W * .41, 300), at = (x, y, s, r) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`, z = Math.min(S.W, 460) / 640, side = n > 6 ? 2 : 1, top = n - side * 2;
-    const low = [-.06, .09].slice(0, side), way = [...low.map((q) => 1 - q), ...Array.from({ length: top }, (_, i) => .73 - i / Math.max(1, top - 1) * .46), ...low.slice().reverse()]; // none behind the speech bubble
-    const L = Array.from({ length: n }, (_, i) => { const a = Math.PI * way[i], x = cx + Math.cos(a) * rx, y = S.H * .53 - Math.sin(a) * S.H * .37, el = document.createElement('div'); el.className = 'gift flock'; el.style.setProperty('--i', i); el.innerHTML = Story.spark(); document.body.append(el);
-      el.animate([{ transform: at(cx, S.H * .5, .1, -200), opacity: 0 }, { transform: at(x, y, z, 0), opacity: 1 }], { duration: 900, delay: 250 + i * 80, easing: 'cubic-bezier(.3,1.35,.5,1)', fill: 'both' }); setTimeout(() => { Sound.note(Math.min(9, i)); Sky.burst(x, y, { n: 6, stars: 0, power: .4 }); }, 800 + i * 80); return { el, x, y }; });
-    return () => L.forEach(({ el, x, y }, i) => { el.animate([{ transform: at(x, y, z, 0), opacity: 1 }, { transform: at(cx + (x - cx) * .55, -70, z * .5, 260), opacity: 1 }], { duration: 620, delay: Math.abs(i - (n - 1) / 2) * 45, easing: 'cubic-bezier(.6,-.3,.8,.5)', fill: 'both' }).onfinish = () => el.remove(); });
+    const w = innerWidth, cx = w / 2, [, by, bw] = S.spots().talk, k = Math.min(1.15, Math.max(.8, S.W / 400)), rnd = (a, b) => a + Math.random() * (b - a), L = [], more = Math.round((w > 700 ? 46 : 30) * Math.max(.6, Sky.q));
+    // never over Banno, the speech bubble or the buttons
+    const free = (x, y, r) => y > 60 + r && y < S.H - r && ((x - cx) / (bw * .56 + r)) ** 2 + ((y - by) / (bw * .6 + r)) ** 2 > 1 && !(Math.abs(y - (by - bw * .5 - 34)) < 32 + r && Math.abs(x - cx) < Math.min(S.W / 2, 190) + r);
+    for (let i = 0; i < n + more; i++) { const d = i < n ? rnd(46, 66) * k : i % 3 ? rnd(9, 17) * k : rnd(22, 34) * k; let best = null, far = -1e9; // of many places, the one with most room
+      for (let j = 0; j < 40; j++) { const x = rnd(d * .4, w - d * .4), y = rnd(60, S.H * .97); if (!free(x, y, d * .42)) continue; const g = L.reduce((m, o) => Math.min(m, Math.hypot(x - o.x, y - o.y) - (o.d + d) * .5), 1e4); if (g > far) { far = g; best = { x, y, d }; } if (i >= n && g > 26) break; }
+      if (best && far > 0) L.push({ ...best, big: i < n, i }); }
+    const at = (x, y, s, r) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${s.toFixed(3)}) rotate(${r}deg)`;
+    L.forEach((o) => { const { x, y, d, big, i } = o, el = o.el = document.createElement('div'), z = d / 64, a = Math.atan2(y - by, x - cx) - .9, r = Math.hypot(x - cx, y - by) * .62, wait = big ? 200 + i * 60 : rnd(120, 900); el.className = 'gift flock' + (big ? '' : ' far'); el.style.setProperty('--i', i); el.style.setProperty('--t', `${rnd(1.4, 3).toFixed(2)}s`); el.innerHTML = Story.spark(); document.body.append(el); // they swing out in a curve
+      el.animate([{ transform: at(cx, by, .05, -260), opacity: 0 }, { transform: at(cx + Math.cos(a) * r, by + Math.sin(a) * r, z * 1.35, -80), opacity: 1, offset: .55 }, { transform: at(x, y, z, 0), opacity: 1 }], { duration: Sky.RM ? 1 : big ? 1000 : 1200, delay: wait, easing: 'cubic-bezier(.2,.75,.3,1)', fill: 'both' });
+      if (big) setTimeout(() => { Sound.note(Math.min(9, i)); Sky.burst(x, y, { n: 7, stars: 1, power: .45 }); }, wait + 850); });
+    Sky.liveTo = 1; Sky.swirl(.75, cx, by);
+    return () => { Sky.liveTo = .4; Sky.swirl(0); L.forEach(({ el, x, y, d, big }) => { const z = d / 64; el.animate([{ transform: at(x, y, z, 0), opacity: 1 }, { transform: at(cx + (x - cx) * .5, -80, z * .6, 300), opacity: 1 }], { duration: big ? 640 : 820, delay: y / S.H * 260, easing: 'cubic-bezier(.6,-.3,.8,.5)', fill: 'both' }).onfinish = () => el.remove(); }); };
   }
   // the take-off: gather light, hold one breath, shoot up, and break through the clouds into an open sky
   async function launch(run) {
@@ -75,7 +82,7 @@
     Rig.squash(11); await S.beat(300); if (run !== S.run) return S.dead();
     Sky.dimTo = 0; Sky.swirl(0); S.flash('#fff1c9', 1300); Sound.launch(); Sound.whoosh(2.4); buzz([30, 30, 120]); Sky.shake = Sky.RM ? 0 : 1; Sky.boost(3600, 3.3); Sky.rise(.05, 3600); Sky.burst(innerWidth / 2, S.H * .74, { n: 90, power: 2.2, stars: 22 }); Rig.feel('wow'); Rig.squash(-14);
     await S.guard(Rig.fly(hx, S.H * .36, big * .8, 750, { ease: 'back' })); Rig.squash(-7); Rig.fly(hx, S.H * .42, big * .86, 1500, { ease: 'io' }); await S.beat(850); Rig.feel('joy'); Sky.burst(innerWidth / 2, S.H * .5, { n: 40, power: 1.6, stars: 12 }); Sound.whoosh(1.4); await S.beat(900);
-    S.flash('#dfe8ff', 1500); Sound.win(); const off = flock(list.length); await S.guard(Rig.fly(...S.spots().talk, 1100, { ease: 'back' })); await S.say(`เกาะแน่น ๆ นะ ${film.name} ไปเก็บดาวของปีนี้กัน`, { mood: 'stars' }); off(); Rig.feel('wow'); Sound.whoosh(1); await S.beat(620);
+    S.flash('#dfe8ff', 1500); Sound.win(); const off = flock(list.length); await S.guard(Rig.fly(...S.spots().talk, 1100, { ease: 'back' })); await S.say(`เกาะแน่น ๆ นะ ${film.name} ไปเก็บดาวของปีนี้กัน`, { mood: 'stars' }); off(); Rig.feel('wow'); Sound.whoosh(1); await S.beat(760);
   }
   function star(i, quiet) { const li = $$('#stars li')[i]; if (!li) return; got = i + 1; if (quiet || document.body.classList.contains('bare')) return li.classList.add('on'); const a = Rig.vis ? S.mid(Rig.el) : [innerWidth / 2, S.H * .5], b = S.mid(li), n = document.createElement('div'); n.innerHTML = Story.spark('#ffd98a'); n.className = 'gift'; document.body.append(n);
     n.animate([{ transform: `translate(${a[0]}px,${a[1]}px) translate(-50%,-50%) scale(.2)` }, { transform: `translate(${a[0]}px,${a[1] - S.H * .22}px) translate(-50%,-50%) scale(1.25) rotate(140deg)`, offset: .4, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: `translate(${b[0]}px,${b[1]}px) translate(-50%,-50%) scale(.24) rotate(360deg)` }], { duration: Sky.RM ? 200 : 1200, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => { n.remove(); li.classList.add('on'); Sound.note(Math.min(9, i)); Sky.burst(b[0], b[1], { n: 12, stars: 3, power: .5 }); }; }
