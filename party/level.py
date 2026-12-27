@@ -18,13 +18,13 @@ STAGE = [
     (1.40, [20034, *range(20160, 20181), *REST, *range(20181, 20201), *REST]),
     (1.40, [20034, *range(20201, 20223), *REST, *range(20223, 20243), *REST]),                    # ของเกมมีช่วงวิ่งช้า 3 ท่อนกลางฉาก เว็บใช้ความเร็วเดียวกันทั้งฉาก
     (1.45, [20034, *range(20243, 20264), *REST, *range(20264, 20285), *REST, *range(20285, 20306), *REST]),
-    (1.50, [*range(20306, 20318), 20040, 20041]),                           # ฉากสุดท้ายของเกมวนไม่จบ (261 ท่อน) เว็บใช้แค่ช่วงต้น
+    (1.50, [*range(20306, 20328), *REST, *range(20328, 20350), *REST, *range(20350, 20372), *REST, *range(20372, 20394), *REST]),   # ฉากสุดท้ายของเกมวนไม่จบ (261 ท่อน) เว็บใช้ช่วงต้น แล้ววนกลับไปฉากแรก
 ]
 # สิ่งที่ต้องใช้ระบบที่เว็บยังไม่มี (โบนัสไทม์ ลูกบอลหิมะ ยาลอยหนี) แทนด้วยของใกล้เคียง
 # i j s = ของที่โผล่จากพื้นหลังเราวิ่งผ่านไปแล้ว ไม่มีผลกับการเล่น จึงเป็นพื้นธรรมดา
 # h = พื้นที่ถล่มหลังวิ่งผ่าน  t u = แท่นที่ค่อย ๆ ขึ้นลงเหนือหลุม ใช้แท่นนิ่งความสูงปกติแทน
 FLOOR = str.maketrans('ijshtu', '1111~~')
-SWAP = {'W': 'a', 'V': '3', 'O': 'M', **dict.fromkeys('56789RSTU', 'a')}   # ตัวอักษรโบนัสไทม์เป็นหมียักษ์
+SWAP = {'W': 'a', 'V': '3', 'O': 'M', **{c: f'A{n}' for n, c in enumerate('56789RSTU')}}   # A0-A8 = ตัวอักษร BONUSTIME ตามที่เกมวางไว้
 
 def fastlz(b):
     o = bytearray(); c = b[0] & 31; i = 1
@@ -66,7 +66,17 @@ for scene, (speed, ids) in enumerate(STAGE):
 new = [p for p in parts if p[3] > 6]; t = ''.join(p[1] for p in new)
 t = re.sub(r'([23abxy@#]{3})[23abxy@#]+', lambda m: m[1] + '1' * (len(m[0]) - 3), t); t = re.sub(r'(?<=[3by#])[!4](?=[3by#])', '1', t); t = re.sub(r'(?<=p)[3by]', '1', t)
 for n, p in enumerate(new): p[1] = t[n * 12:n * 12 + 12]
+# ของที่มีเฉพาะระบบอื่นของเกมใช้เยลลี่หมีแทน  D E ไม่มีผลตอนบิน เป็นหมียักษ์
+SKY = {**SWAP, **dict.fromkeys('ZY', 'I'), **dict.fromkeys(':J~^', '3'), 'D': 'a', 'E': 'a', **dict.fromkeys('56789RSTU', 'a')}
+# โบนัสไทม์ (ตาราง Bt_9101 Bt_9202 Bt_10001): (ความเร็ว, ท่อนที่ใช้)
+bonus = []
+for speed, ids in ((1.2, (9991, 9992)), (1.2, (9994, 9995)), (1.3, (9997, 9998, 9999))):
+    sets = []
+    for q in dict.fromkeys(q for i in ids for q in tiles[i][1]):
+        c = cells[q]; row = sorted([n % 24 * 2 + n // 384, n // 24 % 16, SKY.get(k, k)] for n, k in enumerate(c) if k != 'x')
+        if len(row) > 20: sets.append(' '.join(f'{x},{y},{k}' for x, y, k in row))
+    bonus.append([speed, sets])
 with open(os.path.join(HERE, 'level.js'), 'w', encoding='utf8') as f:
     f.write('// สร้างจาก level.py อย่าแก้ด้วยมือ\n// [ความเร็ว, พื้นและสิ่งกีดขวาง 12 ช่อง, เยลลี่: คอลัมน์ (4 ต่อช่อง),แถว,ชนิด, ฉาก]\nconst PARTS = [\n')
-    f.writelines('  ' + json.dumps(p) + ',\n' for p in parts); f.write("];\nif (typeof module !== 'undefined') module.exports = { PARTS };\n")
+    f.writelines('  ' + json.dumps(p) + ',\n' for p in parts); f.write("];\n// ท่าเยลลี่ของโบนัสไทม์สามฉาก: ท่อนแรกเปิดก่อนเสมอ ที่เหลือสุ่ม\nconst BONUS = " + json.dumps(bonus) + ";\nif (typeof module !== 'undefined') module.exports = { PARTS, BONUS };\n")
 print(len(parts), 'ท่อน', len(parts) * 12, 'ช่อง')

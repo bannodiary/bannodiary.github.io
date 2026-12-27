@@ -8,21 +8,25 @@ OUT = os.path.join(HERE, 'assets')
 # ฉากเรียงตามด่าน: (ชื่อ, ความเร็วเลื่อนของฉากหลังแต่ละชั้น) ตามตาราง StageThemeData
 THEMES = [('tm21', [.1, .3]), ('tm22', [.1, .3]), ('tm23', [.1, .2, .4]), ('tm24', [.1, .3]), ('tm25', [.1, .4, .8]), ('tm32', [.1, .4, .8]), ('tm26', [.1, .2, .5]),
           ('tm27', [.006, .05, .2, .15]), ('tm28', [.1, .3]), ('tm33', [.1, .2, .5]), ('tm29', [.03, .06, .1, 1]), ('tm30', [.3, .6]), ('tm31', [.1, .3])]
+SKIES = [('tm81', [.1, .6]), ('tm82', [.1, .3, .5]), ('tm83', [.1, .3, .5])]          # ฉากโบนัสไทม์สามแบบ วนกันไป
 field = lambda ts: [(f'kakao_HD/{t}', r'_(tb1|fh|jp[1-4]|jp[56]_0\d|jpnoti_0\d|sd[12])\.', '') for t, _ in ts]
 def pick(spec):   # '1-7 10' -> ตัวกรองชื่อเฟรม _0001 ถึง _0007 และ _0010
     ns = [n for p in spec.split() for n in range(int(p.split('-')[0]), int(p.split('-')[-1]) + 1)]
     return r'_0*(%s)\.' % '|'.join(map(str, ns))
 # ชุดภาพของแต่ละแผ่น: (ไฟล์, เฟรมที่ใช้, คำที่ตัดออกจากชื่อ)  แผ่น atlas ใช้ร่วมกัน แผ่น chNN เป็นของคุกกี้แต่ละตัว
 PAGES = dict(atlas=[
-    ('kakao_SD/ch01x2', pick('1-7 10 11 32-39 64-68 73-77 81 82'), 'x2'),
     *field(THEMES[:7]),
-    ('kakao_HD/playing_jelly', r'^(jelly_(10|30|40|big_[12]|coin_[1-4]|coin2_[1-6])|coin_big_[1-4]|item(03_invincible|04_biggest|05_magnet|06_coin|07_sjelly|08_energy|09_bigenergy|12_full)_[0-3])\.', ''),
+    ('kakao_HD/playing_jelly', r'^(jelly_(10|30|40|alphabet_\w|big_[12]|coin_[1-4]|coin2_[1-6])|coin_big_[1-4]|item(03_invincible|04_biggest|05_magnet|06_coin|07_sjelly|08_energy|09_bigenergy|12_full|01_shield)_[0-3])\.', ''),
     ('kakao_HD/tme', r'^tme_(mn|mnbk)_0\d\.', 'tme_'),
-    ('kakao_HD/playing', r'^play_(btn_(jump|slide)(_p)?|btn_pause|bullet_(coin|jelly)|energy_(icon_[13]|gage_[01]|gage_back_[01]|gage_bar_[01]|warning_back)|gage_back|howfar_(bg|gb))\.', 'play_'),
+    ('kakao_HD/playing', r'^play_(btn_(jump|slide)(_p)?|btn_pause|bullet_(coin|jelly)|energy_(icon_[13]|gage_[01]|gage_back_[01]|gage_bar_[01]|warning_back)|gage_back|howfar_(bg|gb))\.', 'play_'), ('kakao_HD/playing', r'^fever_timer_(1|2|bg)\.', ''),
     ('kakao_HD/playing', r'^(fx_lifelack_circle|tutorial_item_arrow)\.', ''),
-    ('kakao_HD/effect', r'^(effect(03_invincible|05_magnet|06_coin|07_sjelly|11_obstacle|12_newblast1|14_bump|15_bigbottle1|16_bigbottle2|20_full)_\d|effect_double_jump_\d|jelly_big_effect_\d|ov_game_eff_(bl|ye|pi|or|wh)_\d)\.', ''),
-    ('kakao_HD/effect_txt', r'^effect0[13-7]_\w+_text\.', ''),
+    ('kakao_SD/fever_light', r'.', ''), ('kakao_HD/effect', r'^effect01_shield_\d\.', ''),
+    ('kakao_HD/effect', r'^(effect(03_invincible|05_magnet|06_coin|07_sjelly|11_obstacle|12_newblast1|14_bump|15_bigbottle1|16_bigbottle2|20_full)_\d|effect_double_jump_\d|jelly_big_effect_\d|ov_game_eff_(bl|ye|pi|or|wh)_\d|ov_game_eff_bonus(_all_)?\d)\.', ''),
+    ('kakao_HD/effect_txt', r'^effect0[1-7]_\w+_text\.', ''),
     ('kakao_HD/effect_2_ch19', r'^ch19_effect3_gage[01]\.', 'ch19_effect3_'),
+], ch33=[
+    ('kakao_SD/ch33x2', pick('1-11 32-39 64-68 73-96'), 'x2'), ('kakao_HD/pet42', pick('1-14 27-35'), ''), ('kakao_HD/playing_jelly', r'^pet42_jelly\d\.', ''),
+    ('kakao_HD/effect', r'^(ch33|pet42)_effect', ''), ('kakao_HD/effect_2_ch19', r'^ch33_effect', ''), ('kakao_HD/effect_2_ch18', r'^pet49_effect1_\d\.', ''),
 ], ch37=[
     ('kakao_SD/ch37x2', pick('1-7 10 11 32-39 64-68 73-77 81 82'), 'x2'),
     ('kakao_HD/effect_pet41', r'^ch37_effect\d_\d\.', ''), ('kakao_HD/playing_jelly', r'^ch37_jelly_\d\.', ''),
@@ -38,14 +42,15 @@ PAGES = dict(atlas=[
     ('kakao_HD/ch530_effect01', pick('0-18 25-66'), ''), ('kakao_HD/ch530_effect02', pick('5-21'), ''),
 ], field=field(THEMES[7:]))
 FONTS = dict(n='number_mid', y='number_mid_y')          # ตัวเลขขาวและเหลืองของเกม
-SOUNDS = dict(**{c + a: c + a for c in ('ch01', 'ch28', 'ch37', 'ch530') for a in ('jump', 'slide')}, ch529slide='ch529slide', lamb='ch529jelly', throw='Cherry_Throwing_Normal', mad='Cherry_Throwing_Mad', cherry='Cherry_Bomb', jelly='g_jelly', bear='g_ijelly', coin='g_coin', hit='g_obs1',
+SOUNDS = dict(**{c + a: c + a for c in ('ch01', 'ch33', 'ch28', 'ch37', 'ch530') for a in ('jump', 'slide')}, ch529slide='ch529slide', lamb='ch529jelly', throw='Cherry_Throwing_Normal', mad='Cherry_Throwing_Mad', cherry='Cherry_Bomb', jelly='g_jelly', bear='g_ijelly', coin='g_coin', hit='g_obs1',
               energy='i_small_energy', bigenergy='i_large_energy', big='g_BigBearJelly', bigcoin='g_BigCoinJelly',
-              blast='i_invincible', giant='i_giant', magnet='i_magnet', item='i_jelly', smash='g_obs2', start='g_start', end='g_end', win='ut_result_success')
+              blast='i_invincible', giant='i_giant', magnet='i_magnet', item='i_jelly', fever='i_feverin', smash='g_obs2', start='g_start', end='g_end', win='ut_result_success')
 
 nums = lambda s: [float(x) for x in re.findall(r'-?[\d.]+', s)]
 
 def frames(sheet):
     im = Image.open(io.BytesIO(Z.read(f'assets/{sheet}.png'))).convert('RGBA')
+    if f'assets/{sheet}.plist' not in Z.namelist(): yield sheet.split('/')[1] + '.png', im, 0, 0, *im.size; return
     for name, v in plistlib.loads(Z.read(f'assets/{sheet}.plist'))['frames'].items():
         if 'textureRect' in v:
             (x, y, _, _), (w, h) = nums(v['textureRect']), nums(v['spriteSize'])
@@ -81,17 +86,18 @@ def main():
         assert sheet.height <= 4096, sheet.size
         sheet.save(os.path.join(OUT, page + '.png'), optimize=True); print(page, len(pics), 'ภาพ', sheet.size)
     themes = []
-    for t, rates in THEMES:
+    for t, rates in THEMES + SKIES:
         layers = {}; floor = '#000'
         for name, c, ox, oy, sw, sh in frames(f'kakao_SD/{t}_bg'):
             if name.endswith('_black.png'): floor = '#%02x%02x%02x' % c.getpixel((0, 0))[:3]; continue
             full = Image.new('RGBA', (sw, sh)); full.paste(c, (ox, oy)); full.save(os.path.join(OUT, name), optimize=True); layers[name[:-4]] = sw * 2
         themes.append(dict(key=t, floor=floor, layers=[dict(file=n, w=layers[n], rate=r) for n, r in zip(sorted(layers), rates, strict=True)]))
     snd = lambda n: Z.read(f'assets/SoundData_Android/{n}.ogg')
-    with open(os.path.join(OUT, 'bgm.ogg'), 'wb') as f: f.write(snd('bgm_main'))
+    for out, name in dict(bgm='bgm_main', fever0='bgm_fever', fever1='bgm_fever2', fever2='bgm_fever3').items():
+        with open(os.path.join(OUT, out + '.ogg'), 'wb') as f: f.write(snd(name))
     # เก็บเป็น .js เพราะเปิดแบบดับเบิลคลิก (file://) แล้วเบราว์เซอร์ไม่ให้ fetch ไฟล์
     with open(os.path.join(OUT, 'assets.js'), 'w', encoding='utf8') as f:
         f.write('// สร้างจาก extract.py อย่าแก้ด้วยมือ\n// ชื่อ: [x, y, w, h, เยื้อง x, เยื้อง y, กว้างเดิม, สูงเดิม, แผ่นที่]\n')
-        f.write(f'const PAGES = {json.dumps(list(PAGES))};\nconst ATLAS = {json.dumps(atlas)};\nconst THEMES = {json.dumps(themes)};\nconst SOUNDS = {json.dumps({k: base64.b64encode(snd(v)).decode() for k, v in SOUNDS.items()})};\n')
+        f.write(f'const PAGES = {json.dumps(list(PAGES))};\nconst ATLAS = {json.dumps(atlas)};\nconst THEMES = {json.dumps(themes[:len(THEMES)])};\nconst SKIES = {json.dumps(themes[len(THEMES):])};\nconst SOUNDS = {json.dumps({k: base64.b64encode(snd(v)).decode() for k, v in SOUNDS.items()})};\n')
 
 main()
