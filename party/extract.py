@@ -29,18 +29,19 @@ PAGES = dict(atlas=[
     ('kakao_HD/effect', r'^(ch33|pet42)_effect', ''), ('kakao_HD/effect_2_ch19', r'^ch33_effect', ''), ('kakao_HD/effect_2_ch18', r'^pet49_effect1_\d\.', ''),
 ], ch37=[
     ('kakao_SD/ch37x2', pick('1-7 10 11 32-39 64-68 73-77 81 82'), 'x2'),
-    ('kakao_HD/effect_pet41', r'^ch37_effect\d_\d\.', ''), ('kakao_HD/playing_jelly', r'^ch37_jelly_\d\.', ''),
+    ('kakao_HD/effect_pet41', r'^ch37_effect\d_\d\.', ''), ('kakao_HD/playing_jelly', r'^(ch37|pet47)_jelly_\d\.', ''), ('kakao_HD/pet47', pick('1-12 27-33'), ''),
 ], ch28=[
     ('kakao_SD/ch28x2', pick('1-7 10 11 32-39 63-70 73-79 83-96'), 'x2'), ('kakao_HD/pet36', pick('1-8 27-35 39-46'), ''),
     ('kakao_HD/effect_ch25', r'^(ch28|pet36)_effect', ''), ('kakao_HD/effect_3_pet24', r'^pet36_effect', ''), ('kakao_HD/playing_jelly', r'^(ch28_jelly_\d|jellybean_25|pet26_jelly[1-7]_\d)\.', ''),
 ], ch529=[
     ('kakao_SD/ch529x2', pick('5-42 43-60 61-69 73-84 107-111 119-128 129-133 139'), 'x2'),
-    ('kakao_HD/ch529_effect', pick('6-82'), ''), ('kakao_HD/playing_jelly', r'^ch529_jelly', ''),
+    ('kakao_HD/ch529_effect', pick('6-82'), ''), ('kakao_HD/playing_jelly', r'^ch529_jelly', ''), ('kakao_HD/pet38', pick('1-12'), ''),
 ], ch530=[
-    ('kakao_SD/ch530x2', pick('5-17 18 19 20-52 75-80 88-120 121-126 133'), 'x2'), ('kakao_HD/playing_jelly', r'^ch530_jelly', ''),
+    ('kakao_SD/ch530x2', pick('5-17 18 19 20-52 75-80 88-120 121-126 133'), 'x2'), ('kakao_HD/playing_jelly', r'^(ch530_jelly|jellybean_ch30)', ''), ('kakao_HD/pet23', r'^pet23_00(0[1-8]|2[7-9]|3[0-5])\.', ''), ('kakao_HD/effect_2_ch18', r'^pet23_effect_\d\.', ''), ('kakao_HD/effect_2_ch19', r'^ch30_effect_5_\d\.', ''),
 ], ch530fx=[
     ('kakao_HD/ch530_effect01', pick('0-18 25-66'), ''), ('kakao_HD/ch530_effect02', pick('5-21'), ''),
 ], field=field(THEMES[7:]), menu=[
+    ('kakao_SD/ch01x2', pick('1-7 10 11 32-39 64-67 73-77 81 82'), 'x2'),          # บอสคุกกี้ผู้กล้าหาญ
     ('kakao_HD/shop_item_ch', r'^ch(33|37|28|529|530)_shop\.', ''), ('kakao_HD/shop_item_ch2', r'^ch(33|37|28|529|530)_shop\.', ''), ('kakao_HD/main', r'^shop_product_bg_light\.', ''),   # หน้าเลือกคุกกี้
 ])
 FONTS = dict(n='number_mid', y='number_mid_y')          # ตัวเลขขาวและเหลืองของเกม
@@ -102,4 +103,4 @@ def main():
         f.write('// สร้างจาก extract.py อย่าแก้ด้วยมือ\n// ชื่อ: [x, y, w, h, เยื้อง x, เยื้อง y, กว้างเดิม, สูงเดิม, แผ่นที่]\n')
         f.write(f'const PAGES = {json.dumps(list(PAGES))};\nconst ATLAS = {json.dumps(atlas)};\nconst THEMES = {json.dumps(themes[:len(THEMES)])};\nconst SKIES = {json.dumps(themes[len(THEMES):])};\nconst SOUNDS = {json.dumps({k: base64.b64encode(snd(v)).decode() for k, v in SOUNDS.items()})};\n')
 
-main()
+if __name__ == '__main__': main()
