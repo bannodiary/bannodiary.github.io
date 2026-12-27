@@ -100,6 +100,7 @@ function pose() {
 
 const PIC = { 2: ['jp1', 'jp3'], 3: ['jp2', 'jp4'], hang: ['sd1', 'sd2'] };
 const POP = { a: seq('jp5_0', 4, 1), b: seq('jp6_0', 5, 1) }, BOOM = seq('mnbk_0', 5, 1);
+const DROP = 0.32;
 function drawObstacle(o, x, d) {
   let y = GROUND + 6; const since = sim.time - o.hit, skin = THEMES[sim.sceneAt(o.x)].key + '_';
   if (o.k === 'v') return o.hit ? since < 0.4 && pic(BOOM[Math.floor(since / 0.08)], x, y) : pic(cycle(['mn_01', 'mn_02'], 0.15), x, y);
@@ -109,7 +110,8 @@ function drawObstacle(o, x, d) {
     g.save(); g.translate(x + since * 900, GROUND - 90 - since * 900 + since * since * 700); g.rotate(since * 14); mid(skin + (o.pop ? POP[o.k].at(-1) : PIC[o.hang ? 'hang' : o.k][0]), 0, 0, 0.8); g.restore(); return;
   }
   if (o.freeze) return ice(o, x, () => still(o, x, d, y, skin));
-  const u = o.born === undefined ? 1 : Math.min(1, (sim.time - o.born) / 0.18); if (u < 1) y += (o.hang ? -1 : 1) * 200 * (1 - u) ** 2;      // หนามที่บอสทุ่มขึ้นมา
+  const u = o.born === undefined || o.sky ? 1 : Math.min(1, (sim.time - o.born) / 0.18); if (u < 1) y += (o.hang ? -1 : 1) * 200 * (1 - u) ** 2;      // หนามที่บอสทุ่มขึ้นมา
+  if (o.sky) { const v = (sim.time - o.born) / DROP; if (v < 1) { g.globalAlpha = 0.45 * v; g.fillStyle = '#1a0208'; g.beginPath(); g.ellipse(x, GROUND, 30 + 40 * v, 9, 0, 0, 6.283); g.fill(); g.globalAlpha = 0.7; stamp(FIREBALL, x, GROUND - 90 - 560 * (1 - v * v), 0.9); g.globalAlpha = 1; y = GROUND + 6 - 560 * (1 - v * v); } }      // หล่นจากฟ้า มีเงาบอกจุดตก
   still(o, x, d, y, skin);
 }
 function ice(o, x, paint) {
@@ -134,7 +136,7 @@ const LOOK = {
   G: seq('item06_coin_', 4), H: seq('item07_sjelly_', 4), '#': seq('item12_full_', 4),
 };
 const flip = it => { const t = (sim.time - (it.flip ?? -9)) / 0.32; return t < 1 ? 0.45 + 0.55 * t + 0.35 * Math.sin(t * Math.PI) : 1; };   // เพิ่งกลายเป็นหมี: เด้งพองขึ้นมา
-const drawItem = (it, x) => it.k === '$' ? bossBomb(x, GROUND - it.y) : it.k === 'A' ? letterJelly(it, x) : it.k === 'B' ? drawBomb(it, x) : it.flip ? mid('jelly_30', x, GROUND - it.y, flip(it)) : mid(it.k === 'a' ? cycle(['jelly_big_1', 'jelly_big_2'], 0.25) : cycle(LOOK[it.k], 0.09), x, GROUND - it.y);
+const drawItem = (it, x) => it.k === 'O' ? mid(['jelly_30', 'jelly_40', 'jelly_10'][it.c], x, GROUND - it.y, it.c === 2 ? 0.56 : 0.5) : it.k === '$' ? bossBomb(x, GROUND - it.y) : it.k === 'A' ? letterJelly(it, x) : it.k === 'B' ? drawBomb(it, x) : it.flip ? mid('jelly_30', x, GROUND - it.y, flip(it)) : mid(it.k === 'a' ? cycle(['jelly_big_1', 'jelly_big_2'], 0.25) : cycle(LOOK[it.k], 0.09), x, GROUND - it.y);
 function drawBomb(it, x) {                                   // เยลลี่พลุ  ลูกใหญ่มีประกายและดาววิ่งรอบ
   const y = GROUND - it.y, k = (1 + 0.07 * Math.sin(clock * 9 + it.x)) * flip({ flip: it.lit }); if (!it.big) return mid(cycle(LOOK.B, 0.08), x, y, k);
   mid(cycle(LOOK.B, 0.08), x, y - 6, 1.75);                 // ลูกยักษ์นิ่ง พลุแตกรอบเดียวตอนเปิดเวที
@@ -262,6 +264,39 @@ function caneRing(f, x, y, behind) {
   if (!behind && f.wind) for (let i = 0; i < 10; i++) { const u = (clock * 1.7 + i / 10) % 1, a = i * 2.4; g.globalAlpha = k * u; mid('ov_game_eff_ye_' + i % 2, x + 270 * (1 - u) * Math.cos(a), cy + 210 * (1 - u) * Math.sin(a), 0.6 + 0.6 * u); }
   g.globalAlpha = 1;
 }
+// ออร่าบอสตามขั้น: ขั้นสูงขึ้น เปลวไฟรอบตัวสูงขึ้น มีไม้เท้าโคจร ประกายลอยทั้งฉาก
+let tierK = 0;
+function bossAura(f, x, y, behind) {
+  const n = f.mood === 'fight' ? f.tier : f.mood === 'enter' ? 0 : -1; tierK += ((n < 0 ? 0 : n) - tierK) * 0.06; const k = tierK; if (k < 0.05) return;
+  if (behind) {
+    g.globalAlpha = Math.min(0.2, 0.05 * k); g.fillStyle = '#3a0010'; g.fillRect(-L, 0, W, H);
+    for (let i = 0; i < Math.round(4 + 3 * k); i++) { const s = i * 0.618 % 1, u = (clock * (0.9 + 0.5 * s) + s * 7) % 1; g.globalAlpha = 0.6 * (1 - u) * Math.min(1, k); stamp(FIREBALL, x + (s - 0.5) * 210 * (1 - 0.4 * u), y - 20 - (130 + 45 * k) * u, (0.75 + 0.1 * k) * (1 - 0.55 * u)); }
+  } else for (let i = 0; i < Math.round(5 * k); i++) { const s = i * 0.618 % 1, u = (clock * (0.22 + 0.2 * s) + i * 0.37) % 1; g.globalAlpha = Math.min(1, k) * Math.sin(u * 3.14) * 0.9; stamp(FIREBALL, wrap(i * 211 - clock * 60, W + 60) - L - 30, H - 60 - (H - 120) * u, 0.07 + 0.08 * s); }
+  if (k > 1.6 && !f.float) for (let i = 0; i < 2 + (k > 2.6); i++) { const a = clock * 3 + i * 6.283 / (2 + (k > 2.6)); if (Math.sin(a) > 0 === behind) continue; const px = x + 150 * Math.cos(a), py = y - 120 + 45 * Math.sin(a); g.globalAlpha = 0.6; stamp(FIREBALL, px, py, 0.4); g.globalAlpha = 1; g.save(); g.translate(px, py); g.rotate(clock * 8 + i); stamp(CANE, 0, 0, 0.42); g.restore(); }
+  g.globalAlpha = 1;
+}
+// ฉลองชนะบอส: แสงทองหมุนช้า ๆ หลังคุกกี้ พลุลูกใหญ่ทยอยแตก ริบบิ้นกับหัวใจโปรยลงมา เพื่อน ๆ วิ่งกระโดดด้วยกัน
+const CONFETTI = ['#ff5a6e', '#ffd23f', '#5ed3ff', '#8be36a', '#ff9ae0', '#fff3cf'];
+let won = -9, wonBoom = 0, wordPop = -9;
+function drawWin(cam, y, front) {
+  const t = clock - won, D = BRAVE.cheer; if (t > D) return; const k = Math.min(1, t / 0.5) * Math.min(1, (D - t) / 0.9), cx = COOKIE_X, cy = GROUND - y - 80;
+  if (!front) {
+    g.globalAlpha = 0.8 * k; stamp(GOLD, cx, cy, 5.2 + 0.2 * Math.sin(clock * 3)); g.save(); g.translate(cx, cy); g.rotate(clock * 0.3); g.fillStyle = RAY(); for (let i = 0; i < 14; i++) { g.rotate(6.283 / 14); g.globalAlpha = k * (i % 2 ? 0.3 : 0.5); g.beginPath(); g.moveTo(0, 0); g.lineTo(-46, -640); g.lineTo(46, -640); g.fill(); } g.restore();
+    for (let i = 0; i < 9; i++) { const at = 0.25 + i * 0.4, u = (t - at) / 1.15; if (u < 0 || u > 1) continue; const px = -L + W * (0.14 + 0.75 * (i * 0.618 % 1)), py = 90 + 150 * (i * 0.37 % 1), c = CONFETTI[i % 5], r = (120 + 60 * (i % 3)) * (1 - (1 - u) ** 3);
+      g.fillStyle = c; for (let j = 0; j < 26; j++) { const a = j * 6.283 / 26, q = j % 2 ? 1 : 0.62; g.globalAlpha = (1 - u) * k; g.beginPath(); g.arc(px + r * q * Math.cos(a), py + r * q * Math.sin(a) + 70 * u * u, (j % 2 ? 6 : 5) * (1 - 0.6 * u), 0, 6.283); g.fill(); }
+      if (wonBoom <= i) { wonBoom = i + 1; sound(i % 2 ? 'item' : 'blast'); } }
+    g.globalAlpha = 1; return;
+  }
+  for (let i = 0; i < 70; i++) { const s = i * 0.618 % 1, u = (t * (0.3 + 0.16 * s) + i * 0.37) % 1, px = -L + wrap(i * 97 + 46 * Math.sin(clock * 2 + i) - t * 70, W), py = -20 + (H + 40) * u; if (t < u * 1.2) continue; g.save(); g.globalAlpha = k; g.translate(px, py); g.rotate(clock * (2 + 3 * s) + i); g.scale(1, Math.cos(clock * (5 + 4 * s) + i)); if (i % 9 === 0) mid('energy_icon_3', 0, 0, 1.1); else { g.fillStyle = CONFETTI[i % 6]; g.fillRect(-8, -5, 16, 10); } g.restore(); }
+  const e = Math.min(1, t / 0.45), pop = 1 + 0.35 * Math.sin(e * Math.PI) - (1 - e); if (t < D - 0.3) for (let i = 0; i < 6; i++) { const a = clock * 2.4 + i * 1.047; g.globalAlpha = k; g.save(); g.translate(cx + 122 * Math.cos(a), cy + 78 * Math.sin(a)); g.rotate(clock * 5 + i); stamp(CANE, 0, 0, 0.42 * pop); g.restore(); }      // ไม้เท้าของบอสหมุนล้อมคุกกี้เป็นถ้วยรางวัล
+  g.globalAlpha = 1;
+}
+let ray; const RAY = () => ray ||= (() => { const r = g.createRadialGradient(0, 0, 60, 0, 0, 640); r.addColorStop(0, 'rgba(255,232,150,.9)'); r.addColorStop(1, 'rgba(255,200,90,0)'); return r; })();
+let later = [];                                              // เสียงกับแรงสั่นที่ต้องรอของตกถึงพื้น
+function brewing(f, x, y) {                                   // บอสดื่มขวดเลือด: หัวใจไหลเข้าตัว
+  if (!f.brew) return; const u = 1 - f.brew / BRAVE.brew; g.globalAlpha = 0.5; stamp(GLOW, x, y - 120, 2.8); g.globalAlpha = 1; mid(cycle(LOOK.N, 0.1), x - 70, y - 215 + 6 * Math.sin(clock * 9), 1.2);
+  for (let i = 0; i < 9; i++) { const v = (clock * 1.3 + i / 9) % 1, a = i * 2.4; g.globalAlpha = Math.sin(v * 3.14); mid('energy_icon_3', x + 190 * (1 - v) * Math.cos(a), y - 120 + 150 * (1 - v) * Math.sin(a), 1.3); } g.globalAlpha = 1;
+}
 let lives = [];
 function drawRival(cam, between) {                            // คุกกี้ผู้กล้าหาญตัวใหญ่ที่วิ่งมาท้า มีแสงแดงรอบตัว
   const v = sim.rival; if (!v) return; const a = MOVES.ch01, x = v.px + (v.x - v.px) * between - cam, y = GROUND - (v.py + (v.y - v.py) * between), k = 1.6; if (x > W + 200) return;
@@ -277,6 +312,7 @@ function drawLives(cam, y) {                                  // เลือด
   g.globalAlpha = 1;
 }
 function drawBoss(cam, between) {
+  later = later.filter(q => { if (clock < q.t) return true; q.f(); return false; });
   for (const m of sim.allies) {                              // เพื่อนที่มาช่วยสู้ กระโดดปล่อยพลัง
     const a = MOVES[m.id], x = m.px + (m.x - m.px) * between - cam, y = GROUND - (m.py + (m.y - m.py) * between), t = sim.time - m.cast, cast = t < 0.45;
     if (cast) { g.globalAlpha = 0.7 * (1 - t / 0.45); stamp(GLOW, x, y - 60, 1.7); g.globalAlpha = 1; }
@@ -284,13 +320,13 @@ function drawBoss(cam, between) {
     pic(cycle(p[0], p[1]), x, y - (cast ? 46 * Math.sin(t / 0.45 * Math.PI) : 0));
   }
   const f = sim.foe; if (f) {
-    const a = MOVES.ch01, x = f.px + (f.x - f.px) * between - cam, y = GROUND - (f.py + (f.y - f.py) * between), hit = sim.time - f.hurt, angry = f.mood === 'fight' && f.hp < BRAVE.hp / 2, down = f.mood === 'down';
-    const p = f.float ? (f.wind ? a.jump : a.roll) : down ? (f.y > 0 ? a.hurt : a.tired) : f.mood === 'flee' ? a.fast : f.wind ? f.move === 'slam' ? a.slide : a.jump : f.y > 0 ? (f.vy > 0 ? a.jump : a.fall) : hit < 0.16 ? a.hurt : angry ? a.fast : a.run;
-    const name = down && !f.y ? once(p, f.t - 0.6) : cycle(p[0], p[1]), k = 2.1, sq = f.wind ? 0.05 * Math.sin(clock * 50) : 0;
-    caneRing(f, x, y, true);
+    const a = MOVES.ch01, x = f.px + (f.x - f.px) * between - cam, y = GROUND - (f.py + (f.y - f.py) * between), hit = sim.time - f.hurt, angry = f.mood === 'fight' && f.hp < f.max / 2, down = f.mood === 'down';
+    const p = f.float ? (f.wind ? a.jump : a.roll) : down ? (f.y > 0 ? a.hurt : a.tired) : f.mood === 'flee' ? a.fast : f.brew ? a.tired && a.jump : f.wind ? f.move === 'slam' || f.move === 'pound' ? a.slide : a.jump : f.mood === 'enter' && f.dash && f.back < 1 && !f.y ? a.fast : f.y > 0 ? (f.vy > 0 ? a.jump : a.fall) : hit < 0.16 ? a.hurt : angry ? a.fast : a.run;
+    const name = down && !f.y ? once(p, f.t - 0.6) : cycle(p[0], p[1]), k = (f.dash ? 1.6 + 0.5 * soft(Math.min(1, f.t / 1.1)) : 2.1) + 0.05 * f.tier, turn = 1 - 2 * soft(f.back), face = f.mood === 'flee' ? 1 : Math.sign(turn || 1) * Math.max(0.15, Math.abs(turn)), sq = f.wind ? 0.05 * Math.sin(clock * 50) : 0;
+    bossAura(f, x, y, true); caneRing(f, x, y, true);
     if (angry) { g.globalAlpha = 0.32 + 0.1 * Math.sin(clock * 7); stamp(FIREBALL, x, y - 120, 2); g.globalAlpha = 1; }
-    g.save(); g.translate(x + (hit < 0.16 ? 8 * Math.sin(clock * 80) : 0), y); g.scale(f.mood === 'flee' ? 1 : -1, 1 + sq); pic(name, 0, 0, k);
-    if (hit < 0.2 && !down) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * (1 - hit / 0.2); pic(name, 0, 0, k); } g.restore(); g.globalAlpha = 1; caneRing(f, x, y, false);
+    g.save(); g.translate(x + (hit < 0.16 ? 8 * Math.sin(clock * 80) : 0), y); g.scale(face, 1 + sq); pic(name, 0, 0, k);
+    if (hit < 0.2 && !down) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * (1 - hit / 0.2); pic(name, 0, 0, k); } g.restore(); g.globalAlpha = 1; caneRing(f, x, y, false); bossAura(f, x, y, false); brewing(f, x, y);
   }
   for (const c of sim.canes) {                               // ไม้เท้าลูกกวาดหมุนติดไฟ มีเงาไล่หลังเป็นหาง
     const age = sim.time - c.born, x = c.px + (c.x - c.px) * between - cam, drop = soft(Math.min(1, age / 0.25)), y = GROUND - (c.from + (c.y - c.from) * drop), k = (c.kind === 'big' ? 1.02 : 0.72) * (0.5 + 0.5 * drop), turn = -age * 13;
@@ -309,7 +345,7 @@ function drawBoss(cam, between) {
 }
 let bossShown = 1, stungAt = -9;
 function bossBar() {                                          // เกจเลือดบอส กลางจอใต้แถวเหรียญ มีหน้าบอสกำกับ
-  const f = sim.foe; if (f.mood === 'flee') return; const u = f.hp / BRAVE.hp, in_ = f.mood === 'enter' ? soft(Math.min(1, f.t / 0.8)) : f.mood === 'down' ? Math.max(0, 1 - Math.max(0, f.t - 0.8) / 0.5) : 1; if (in_ <= 0) return;
+  const f = sim.foe; if (f.mood === 'flee') return; const u = f.hp / f.max, in_ = f.mood === 'enter' ? soft(Math.min(1, f.t / 0.8)) : f.mood === 'down' ? Math.max(0, 1 - Math.max(0, f.t - 0.8) / 0.5) : 1; if (in_ <= 0) return;
   const w = 340, h = 24, x = W - L - R - w - 74, y = 112; 
   const bar = (a, b, c, fill) => { g.fillStyle = fill; g.beginPath(); g.roundRect(a, b, Math.max(c, h), h, h / 2); g.fill(); };
   g.globalAlpha = in_; g.lineWidth = 8; g.strokeStyle = '#4a1d0c'; g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.stroke(); bar(x, y, w, '#2a0d08');
@@ -322,8 +358,8 @@ function drawMates(cam, between) {
   for (const m of sim.pack.length ? sim.pack : sim.mate ? [sim.mate] : []) {
     if (m.x - cam > W + 200 || m.px === undefined) continue;
     const a = MOVES[m.id], loop = p => cycle(p[0], p[1], clock + (m.i || 0) * 0.13), x = m.px + (m.x - m.px) * between - cam, y = GROUND - (m.py + (m.y - m.py) * between);
-    pic(loop(!m.grounded ? (m.vy > 0 ? a.jump : a.fall) : m.slide ? a.slide : m.gone || m.pass || m.behind && m.age > 1.8 ? a.fast : a.run), x, y);
-    if (!m.gone && !m.behind) mid('tutorial_item_arrow', x, y - 168 + 7 * Math.sin(clock * 7));
+    pic(loop(!m.grounded ? (m.vy > 0 ? a.jump : a.fall) : m.slide ? a.slide : m.gone || m.pass || m.way === 'tease' && m.back || m.behind && m.age > 1.8 ? a.fast : a.run), x, y);
+    if (!m.gone && !m.behind && m.way !== 'tease') mid('tutorial_item_arrow', x, y - 168 + 7 * Math.sin(clock * 7));
   }
 }
 
@@ -563,7 +599,7 @@ let rays = 0;                                                // ลำแสง�
 let hitAt = -9, shown = 1, big = 1, shake = 0;                        // ค่าที่ค่อย ๆ ไล่ตามของจริง
 function ease(dt) {
   const near = (a, b, k) => a + (b - a) * (1 - Math.exp(-k * dt));
-  rays = near(rays, sim.dash ? 1 : 0, 7); shown = near(shown, sim.energy / sim.maxEnergy, 10); big = near(big, sim.giant && !sim.bridge ? 1.9 : 1, 14); shake = near(shake, 0, 12); bossShown = near(bossShown, sim.foe ? sim.foe.hp / BRAVE.hp : 1, 7); tilt = near(tilt, sim.phase === 'rocket' ? -sim.vy / 1700 : 0, 12); dusk = near(dusk, sim.dash || sim.grand && sim.partying ? 1 : sim.showing ? 0.75 : 0, 4);
+  rays = near(rays, sim.dash ? 1 : 0, 7); shown = near(shown, sim.energy / sim.maxEnergy, 10); big = near(big, sim.giant && !sim.bridge ? 1.9 : 1, 14); shake = near(shake, 0, 12); bossShown = near(bossShown, sim.foe ? sim.foe.hp / sim.foe.max : 1, 7); tilt = near(tilt, sim.phase === 'rocket' ? -sim.vy / 1700 : 0, 12); dusk = near(dusk, sim.dash || sim.grand && sim.partying ? 1 : sim.showing ? 0.75 : 0, 4);
 }
 // ตำแหน่งตาม playing.ccbi ของเกม (หน่วยในไฟล์ x 2) หลอดยาวตามพลังสูงสุดของคุกกี้
 const GAUGE = { x: 80, y: 62, per: 1.87, h: 34 };
@@ -595,9 +631,8 @@ function hud() {
 // between = เศษของก้าวที่ยังไม่ถึง ใช้เฉลี่ยตำแหน่งก้าวก่อนกับก้าวนี้ ภาพจึงลื่นทั้งจอ 60 120 และ 144 Hz
 // ---------- โบนัสไทม์: ฉากท้องฟ้าของตัวเอง  ภาพด่านเลื่อนลงตอนลอยขึ้น และเลื่อนกลับตอนจบ (ไม่มีแสงวาบ)
 // เข้าออกโบนัสตาม fever.ccbi: แสงเหลืองนวลค่อย ๆ ท่วมจอแล้วจาง ไม่ใช่แสงวาบ
-let glareAt = -9, duskAt = -9;
+let glareAt = -9;
 function glare() {
-  const d = soft(Math.max(sim.warp ? 1 - sim.warp / 0.4 : 0, 1 - Math.min(1, (clock - duskAt) / 0.9))); if (d > 0 && mode !== 'ready') { g.globalAlpha = 0.96 * d; g.fillStyle = '#2a0506'; g.fillRect(-L, 0, W, H); g.globalAlpha = 0.26 * d; stamp(FIREBALL, (W - L - R) / 2, H / 2, 7); g.globalAlpha = 1; }      // เข้าด่านบอส: แดงเข้มค่อย ๆ คลุมแล้วจาง
   const f = sim.fever, rest = f ? f.time - f.t : sim.feverIn > 0 && !sim.flying && !sim.sunk ? sim.feverIn : 9, a = soft(Math.max(1 - Math.min(1, rest / 0.45), 1 - Math.min(1, (clock - glareAt) / 0.8))); if (a <= 0 || mode !== 'play' && mode !== 'pause') return;
   g.save(); g.translate((W - L - R) / 2, H / 2); g.rotate(clock * 0.25); g.globalAlpha = 0.5 * a; mid('fever_light', 0, 0, 4.2); g.restore();
   g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.92 * a; g.fillStyle = 'rgb(255,252,154)'; g.fillRect(-L, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -630,6 +665,7 @@ const BEAM = paintOnce(300, 600, c => {                     // ลำแสง�
   for (let i = 0; i < 14; i++) { const u = i / 13, up = 34 + 26 * u, low = 78 + 40 * u, f = c.createLinearGradient(0, 0, 0, 540); f.addColorStop(0, 'rgba(250,255,190,.085)'); f.addColorStop(1, 'rgba(190,240,110,.05)'); c.fillStyle = f; c.beginPath(); c.moveTo(150 - up, 0); c.lineTo(150 + up, 0); c.lineTo(150 + low, 540); c.lineTo(150 - low, 540); c.fill(); }
   c.translate(150, 540); c.scale(1, 0.22); const r = c.createRadialGradient(0, 0, 0, 0, 0, 130); r.addColorStop(0, 'rgba(235,255,150,.75)'); r.addColorStop(1, 'rgba(180,240,90,0)'); c.fillStyle = r; c.fillRect(-150, -150, 300, 300);
 });
+const GOLD = paintOnce(160, 160, c => { const r = c.createRadialGradient(80, 80, 0, 80, 80, 80); r.addColorStop(0, 'rgba(255,240,170,.9)'); r.addColorStop(0.4, 'rgba(255,196,80,.4)'); r.addColorStop(1, 'rgba(255,160,40,0)'); c.fillStyle = r; c.fillRect(0, 0, 160, 160); });
 const GLOW = paintOnce(160, 160, c => { const r = c.createRadialGradient(80, 80, 0, 80, 80, 80); r.addColorStop(0, 'rgba(244,255,150,.95)'); r.addColorStop(0.35, 'rgba(200,250,90,.45)'); r.addColorStop(1, 'rgba(150,230,50,0)'); c.fillStyle = r; c.fillRect(0, 0, 160, 160); });
 const LEAF = paintOnce(128, 128, c => {                     // เยลลี่ใบไม้ เส้นขอบหนาและเงาวาวแบบเยลลี่ของเกม
   const leaf = () => { c.beginPath(); c.moveTo(64, 8); c.bezierCurveTo(108, 30, 112, 82, 64, 108); c.bezierCurveTo(16, 82, 20, 30, 64, 8); c.closePath(); };
@@ -756,7 +792,7 @@ function draw(between = 1) {
   for (let i = sim.firstItem; i < sim.items.length && sim.items[i].x < to; i++) if (!sim.items[i].got) drawItem(sim.items[i], sim.items[i].x - cam);
   for (const it of sim.extra) if (!it.got && it.x < to && !'TJ'.includes(it.k)) drawExtra(it, (it.px ?? it.x) + (it.x - (it.px ?? it.x)) * between - cam);
   for (const { potion: p } of sim.pets) if (p) drawPotion(p.px + (p.x - p.px) * between - cam, GROUND - p.py - (p.y - p.py) * between);
-  drawHerd(true); drawTroop(cam, y); drawEffects(cam, y, false); drawEffects(cam, y, true); drawBooms(cam); drawPillar(y); for (const it of sim.extra) if ('TJ'.includes(it.k) && !it.got) drawGuardItem(it, it.x - cam); drawMates(cam, between); drawRival(cam, between); drawBoss(cam, between); drawLives(cam, y); drawBombs(cam, between); flame(cam); aura(y); drawHerd(false);
+  drawWin(cam, y, false); drawHerd(true); drawTroop(cam, y); drawEffects(cam, y, false); drawEffects(cam, y, true); drawBooms(cam); drawPillar(y); for (const it of sim.extra) if ('TJ'.includes(it.k) && !it.got) drawGuardItem(it, it.x - cam); drawMates(cam, between); drawRival(cam, between); drawBoss(cam, between); drawLives(cam, y); drawBombs(cam, between); flame(cam); aura(y); drawHerd(false);
   const p = pose();
   // กะพริบแบบจางเข้าออกช่วงที่ยังชนไม่ได้
   g.globalAlpha = sim.safe && !sim.hurt && sim.state === 'run' && !sim.mighty ? 0.65 + 0.35 * Math.sin(clock * 24) : 1;
@@ -765,7 +801,7 @@ function draw(between = 1) {
   if (sim.cookie === 'ch33' || broke) drawShield(cam, y); else guardK = 0;
   if (mode === 'play' && sim.state === 'run') skillGauge(y);
   g.setTransform(ratio, 0, 0, ratio, L * ratio, 0); weather(); drawPops(cam);
-  hud(); glare();
+  drawWin(cam, y, true); hud(); glare();
 }
 
 // ---------- เสียง
@@ -804,7 +840,7 @@ let modOn = store.get('skill') !== 'old';                      // พิทา�
 function setMod(on) { modOn = on; sim.mod = on; store.set('skill', on ? 'new' : 'old'); $('mod').setAttribute('aria-checked', on); $('mod').querySelector('b').textContent = on ? 'เวอร์ชันแก้' : 'ดั้งเดิม'; describe(); }
 const held = () => mode === 'pause' || mode === 'ask', lap = () => Math.floor(sim.mile / LENGTH) + 1;     // held = รอบนี้ยังไม่จบ
 function describe() { $('mod').hidden = mode !== 'ready' || cookie !== 'ch33'; const e = document.querySelector('.item[data-id=ch33] span'); if (e) e.textContent = modOn ? 'มีโล่กันชน พุ่งไวและไกล ไม่ตกหลุม เก็บใบไม้ในลำแสงได้คะแนนก้อนโต' : CAST.ch33[1]; }
-function reset() { sim = new Sim(cookie); sim.bonus = BONUS_ON; sim.brave = true; sim.mod = modOn; sim.loop = sim.ask = true; sim.auto = auto; swoops = []; booms = []; lives = []; record = false; glareAt = duskAt = -9; broke = null; guardK = 0; blastWas = 0; pillarAt = refillAt = -9; letterAt = { t: -9, n: 0 }; pops = []; shards = []; fx = []; trail = []; flock = []; flames = []; hearts = []; sky = []; show = []; dusk = 0; phase = ''; throwAt = hitAt = -9; shown = 1; big = 1; shake = 0; if (!relay) sim.mateWait = Infinity; }
+function reset() { sim = new Sim(cookie); sim.bonus = BONUS_ON; sim.brave = true; sim.mod = modOn; sim.loop = sim.ask = true; sim.auto = auto; swoops = []; booms = []; lives = []; record = false; glareAt = -9; later = []; won = -9; tierK = 0; broke = null; guardK = 0; blastWas = 0; pillarAt = refillAt = -9; letterAt = { t: -9, n: 0 }; pops = []; shards = []; fx = []; trail = []; flock = []; flames = []; hearts = []; sky = []; show = []; dusk = 0; phase = ''; throwAt = hitAt = -9; shown = 1; big = 1; shake = 0; if (!relay) sim.mateWait = Infinity; }
 function home() {                                            // เลิกรอบนี้ กลับไปเลือกคุกกี้ใหม่
   if (mode === 'ask') return finish(); if (mode !== 'pause' && mode !== 'over') return;
   mode = 'ready'; reset(); panel('เลือกคุกกี้', 'เริ่มวิ่ง');
@@ -856,8 +892,12 @@ function handle(ev) {
     if (ev.ev === 'clash') { for (let i = 0; i < 3; i++) booms.push({ x: ev.x + 50 * Math.cos(i * 2.1), y: ev.y + 50 * Math.sin(i * 2.1), k: 1.3, t: clock + i * 0.07 }); shake = 9; sound('blast'); return; }
     if (ev.ev === 'sting') { if (clock - stungAt > 0.05) { stungAt = clock; effect(seq('ov_game_eff_wh_', 2), 0.08, ev, { k: 1.3 }); sound('bear'); } return; }
     if (ev.ev === 'stomp') { effect(seq('effect14_bump_', 3, 1), 0.08, ev, { k: 1.5 }); shake = Math.max(shake, 7); sound('smash'); }
+    if (ev.ev === 'pound') { for (let i = 0; i < ev.n; i++) effect(seq('effect14_bump_', 3, 1), 0.09, { x: ev.x + (i - (ev.n - 1) / 2) * TILE, y: 10 }, { k: 1.9 }); booms.push({ x: ev.x, y: 40, k: 0.9 + 0.3 * ev.n, t: clock }); shake = Math.max(shake, 7 + ev.n); sound('smash'); sound('blast'); return; }
+    if (ev.ev === 'drop') { const at = { x: ev.x, y: 10 }; later.push({ t: clock + DROP, f: () => { effect(seq('effect14_bump_', 3, 1), 0.08, at, { k: 1.7 }); shake = Math.max(shake, 7); sound('smash'); } }); sound('throw'); return; }
+    if (ev.ev === 'bossUp') { for (let i = 0; i < 2 + ev.n; i++) booms.push({ x: ev.x + 80 * Math.cos(i * 2.1), y: ev.y + 80 * Math.sin(i * 2.1), k: 1.1, t: clock + i * 0.07 }); shake = Math.max(shake, 7); sound('mad'); return; }
+    if (ev.ev === 'steal') { pops.push({ s: '-' + ev.n.toLocaleString('en'), x: ev.x - 60, y: 190, t: clock }); effect(seq('ov_game_eff_ye_', 2), 0.09, ev, { k: 2.6 }); sound('mad'); sound('coin'); return; }
     if (ev.ev === 'ally') { effect(seq('ov_game_eff_ye_', 2), 0.09, ev, { k: 1.8 }); sound(ev.id === 'ch28' ? 'throw' : 'item'); }
-    if (ev.ev === 'bossHit') { const n = ev.kind; if (n === 'bomb' || n === 'ch28' || n === 'cane') booms.push({ x: ev.x, y: ev.y, k: 1.3, t: clock }); else effect(n === 'ch37' ? seq('ch37_effect1_', 6, 1) : n === 'ch530' ? art('ch530_effect01_', '50-53') : seq('effect20_full_', 4), 0.08, ev, { k: n === 'skill' || n === 'jelly' ? 1 : 1.5 }); if (n !== 'skill' && n !== 'jelly') { shake = Math.max(shake, 4); sound('smash'); } pops.push({ s: '+' + BRAVE.score.toLocaleString('en'), x: ev.x, y: GROUND - ev.y - 110, t: clock }); }
+    if (ev.ev === 'bossHit') { const n = ev.kind; if (n === 'bomb' || n === 'ch28' || n === 'cane') booms.push({ x: ev.x, y: ev.y, k: 1.3, t: clock }); else effect(n === 'ch37' ? seq('ch37_effect1_', 6, 1) : n === 'ch530' ? art('ch530_effect01_', '50-53') : seq('effect20_full_', 4), 0.08, ev, { k: n === 'skill' || n === 'jelly' ? 1 : 1.5 }); if (n !== 'skill' && n !== 'jelly') { shake = Math.max(shake, 4); sound('smash'); } pops.push({ s: '+' + ev.n.toLocaleString('en'), x: ev.x, y: GROUND - ev.y - 110, t: clock }); }
     if (ev.ev === 'bonusSkill') { effect(seq('effect20_full_', 4), 0.08, null, { k: 2 }); sound('start'); }
     if (ev.ev === 'snowburst') { effect(seq('effect20_full_', 4), 0.08, ev, { k: 2.6 }); shake = Math.max(shake, 6); sound('blast'); }
     if (ev.ev === 'ice') { effect(art('ch530_effect01_', '50-53'), 0.07, ev); shards.push({ x: ev.x - sim.x + COOKIE_X, y: GROUND - ev.y, t: clock }); }
@@ -886,9 +926,10 @@ function handle(ev) {
   if (ev === 'refill') { refillAt = clock; for (const d of [-26, 0, 26]) hearts.push({ x: COOKIE_X + d, y: GROUND - sim.y - 70 - Math.abs(d), t: clock + Math.abs(d) * 0.002 }); effect(seq('effect15_bigbottle1_', 6), 0.06, null, { k: 0.9 }); sound('energy'); return; }
   if (ev === 'swarm') { effect(seq('effect20_full_', 4), 0.08, null, { k: 2.4 }); sound('fever'); sound('mad'); return; }
   if (ev === 'boss') { bossShown = 1; shake = Math.max(shake, 6); sound('ch01jump'); sound('mad'); return; }
-  if (ev === 'bossDown') { for (let i = 0; i < 5; i++) booms.push({ x: sim.foe.x + 70 * Math.cos(i * 1.9), y: 120 + 80 * Math.sin(i * 1.9), k: 1.5, t: clock + i * 0.09 }); effect(seq('effect20_full_', 4), 0.09, { x: sim.foe.x, y: 130 }, { k: 3 }); pops.push({ s: '+' + BRAVE.prize.toLocaleString('en'), x: sim.foe.x - 120, y: GROUND - 300, t: clock + 0.2 }); shake = 10; sound('blast'); sound('win'); return; }
+  if (ev === 'bossDown') { for (let i = 0; i < 5; i++) booms.push({ x: sim.foe.x + 70 * Math.cos(i * 1.9), y: 120 + 80 * Math.sin(i * 1.9), k: 1.5, t: clock + i * 0.09 }); effect(seq('effect20_full_', 4), 0.09, { x: sim.foe.x, y: 130 }, { k: 3 }); won = clock; wonBoom = 0; shake = 10; sound('blast'); sound('win'); return; }
   if (ev === 'rival') { sound('mad'); return; }
-  if (ev === 'warp') { duskAt = clock; return; }
+  if (ev === 'bossHeal') { sound('energy'); return; }
+  if (ev === 'bossSpill') { sound('smash'); shake = Math.max(shake, 5); effect(seq('ov_game_eff_pi_', 2), 0.09, { x: sim.foe.x, y: sim.foe.y + 150 }, { k: 2.4 }); return; }
   if (ev === 'bossGone') { sound('slide'); return; }
   if (ev === 'lap') { sound('start'); return; }
   if (ev === 'guard') { broke = { x: sim.x, y: sim.y + 66, t: clock }; guardK = 0; sound('giant'); return; }
@@ -907,6 +948,7 @@ const SOUND = { J: 'blast', y: 'blast', 1: 'jelly', 3: 'bear', I: 'bear', 4: 'co
 const SPARK = { x: 'bl', m: 'pi', 1: 'bl', 3: 'ye', I: 'pi', 4: 'wh', P: 'ye', V: 'or', Z: 'pi', w: 'wh', u: 'wh', X: 'bl', Y: 'bl', C: 'pi', S: 'ye', B: 'or', q: 'bl' };
 const LABEL = { e: 'effect01_shield_text', J: 'effect01_shield_text', y: 'effect01_shield_text', M: 'effect01_shield_text', N: 'effect01_shield_text', D: 'effect03_invincible_text', E: 'effect04_biggest_text', F: 'effect05_magnet_text', G: 'effect06_coin_text', H: 'effect07_sjelly_text' };
 function collected(it) {
+  if (it.k === 'O') { if (clock - wordPop > 0.07) { wordPop = clock; effect(seq('ov_game_eff_ye_', 2), 0.09, it, { k: 1.3 }); sound(SOUND[1] || 'item'); } return; }      // เยลลี่ตัวหนังสือมาทีละเยอะ ไม่ขึ้นเลขทุกเม็ด
   if (it.k === 'l') { effect(seq('ov_game_eff_ye_', 2), 0.09, it, { k: it.lit ? 2 : 1 }); if (it.lit && clock - leafPop > 0.09) leafPop = clock, pops.push({ s: '+' + (ITEM.l.score + SKILL.mod.lit).toLocaleString('en'), x: it.x + 60, y: GROUND - it.y - 40, t: clock }); sound('bear'); return; }
   if (it.k === 'A') { letterAt = { t: clock, n: it.n }; effect(seq('ov_game_eff_bonus', 3), 0.08, it, { k: 1.4 }); if (sim.letters === 9) { effect(seq('ov_game_eff_bonus_all_', 9), 0.09, null, { dx: 160, dy: 230, k: 1.3 }); sound('fever'); } else sound('item'); return; }
   const d = ITEM[it.k], onScreen = () => sim.items.slice(sim.firstItem, sim.firstItem + 200).filter(i => i.x < sim.x + W);

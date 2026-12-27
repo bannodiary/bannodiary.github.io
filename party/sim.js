@@ -49,6 +49,7 @@ const ITEM = {
 
 // ของที่ความสามารถสร้างขึ้น
 Object.assign(ITEM, {
+  O: { score: 600, r: 26 },                                               // เยลลี่ที่เรียงเป็นคำ
   V: { score: 20000, r: 32 },                                              // ชีสเค้ก: บัตรเชิญ
   Z: { score: 80000, r: 46 },                                             // ชีสเค้ก: จดหมายพิเศษรอบฟินาเล่
   u: { score: 9500, r: 32 },                                              // ปุยฝ้าย: กองเยลลี่ตอนเก็บแกะ
@@ -205,12 +206,23 @@ function buildLevel() {
 
 // ด่านบอสคุกกี้ผู้กล้าหาญ: แทรกหลังขวดเปลี่ยนด่าน  luck = โอกาสต่อขวด, sure = ไม่ออกมากี่ขวดแล้วออกแน่, stay = สู้ได้นานสุดกี่วินาที
 // bomb ally skill = พลังที่บอสเสียต่อระเบิดหนึ่งลูก ต่อหนึ่งท่าของเพื่อน และต่อครึ่งวินาทีที่เราใช้สกิล
-const BRAVE = { luck: 0.4, sure: 3, hp: 240, stay: 45, bomb: 6, ally: 5, skill: 2.5, ahead: 600, score: 15000, prize: 1000000, friends: [3, 4.5], attack: [1.7, 2.5], angry: [1.25, 1.8], jelly: 0.35, soak: 6, cane: 620, hole: 2, calm: 4, life: 5, lives: 12, beat: 0.68,
+const BRAVE = { luck: 0.4, sure: 3, hp: 240, stay: 45, bomb: 6, ally: 5, skill: 2.5, ahead: 600, score: 15000, friends: [3, 4.5], attack: [1.7, 2.5], angry: [1.25, 1.8], jelly: 0.35, soak: 6, cane: 620, hole: 2, calm: 4,
+  level: 180, top: 7, harder: 0.14, richer: 0.3, tier: 8, heal: 0.14, heals: 2, brew: 1.6, steal: 0.03, loot: 14, cheer: 4.6,      // level = เล่นกี่วินาทีบอสเก่งขึ้นหนึ่งขั้น (เจอหนึ่งครั้งก็หนึ่งขั้น), harder richer = เลือดและคะแนนที่เพิ่มต่อขั้น, tier = สู้นานกี่วินาทีท่าอลังการขึ้นหนึ่งขั้น
+  life: 5, lives: 12, beat: 0.68,
   volley: [['low', 'high', 'low'], ['high', 'low', 'high'], ['low', 'low', 'high'], ['high', 'low', 'big']] };      // life x lives = เลือดที่ไหลจากบอสเข้าคุกกี้, beat = จังหวะห่างของชุดไม้เท้า
 const CANES = { low: { y: 34, h: 22, r: 34 }, high: { y: 112, h: 20, r: 34 }, big: { y: 52, h: 38, r: 46 } };      // big = ไม้เท้ายักษ์กลิ้งมากับพื้น ต้องกระโดด
 //   // jelly = พลังที่เสียต่อของที่พุ่งใส่หนึ่งชิ้น รวมไม่เกิน soak ต่อวินาที, cane = ความเร็วไม้เท้าที่บอสขว้าง
 // คุกกี้ผู้กล้าหาญตัวใหญ่วิ่งมาท้า: first again = รอกี่วินาทีก่อนออกมา, reach = กระโดดในระยะนี้ถือว่าตั้งใจหลบ, warp = แสงคลุมจอก่อนเข้าด่านบอส
-const RIVAL = { first: 50, again: 80, reach: 270, warp: 0.4 };
+// ด่านเปล่าแจกเยลลี่เป็นคำไทย (ตัวหนังสือไม่มีหัว IBM Plex Sans Thai เส้นละสองแถว)  WORDS = จุดละ 6 ตัวอักษร: x สามหลัก y สองหลัก (ฐาน 36) สีหนึ่งหลัก
+const WORDS = {
+  'เก่งมาก': '0001200001i00001z00002f00002v00003b00003s00004800004o00030m000752000a07000i17000i1n000i24000i2k000i30000i3g000i3x000i4d000i4t000l0r000p03000y0k001502001c0f00353r10383b103946103i4j103k32103n3p103t43103u2r103u4u103x0j103x0z103x1f103x1v103x2b10403g10450610454e104852104934104e2o104f0g104f0w104f1c104f1s104f28104j4m104o56104z4q105459105f4r105k59105v4p105z57106a4k106f52106n4a106t4u106v3x10703i10713210720d10720t10721910721p10722510722m10726t20727820727n20744j107980207c45107e6m207f07107h3q107j3a107k0l107k12107k1i107k1y107k2e107k2u107k6y207k7d207k7s209t3i009v3300a12p00a73l00a82a00ae1v00ae3600ak2s00al1h00ar1200ar2d00ax0o00ay1y00b41k00b50900ba1500bh0r00bi0200bn4r00bs5500bt0k00by0200c14m00c75400c90n00cd0500cg4h00cm4z00cn0u00cs0a00cs4700cw1700cz3t00d04q00d11m00d33d00d40l00d42200d52i00d52y00da4e00dd0y00dg4000di1d00dk3k00dl1t00dm3400dn2900do2o00g30p10g31510g31l10g32110g32h10g32x10g33d10g33t10g34810g34o10g50910ga5210gj0a10gl0p10gl1q10gl2610gl2m10gl3210gl3i10gl3y10gl4d10gl4t10go1b10gz0j10h21510hc0910he0v10hq0410hs0n10i60110i70j10im0010in0i10j10310j20o10jc1010jf0a10jh1f10jj1v10jk2b10jk2r10jk3710jk3n10jk4310jk4j10jm4y10jq0m10jw1010k01g10k04z10k11w10k22c10k22s10k23810k23n10k24310k24j10m84q20m94c20ml5020mn4e20n05620n14m20ng4q20ng5920nv5920nw4r20ob5720oc4o20op4g20oq5220ow4220oz3m20p00i20p00y20p01e20p01u20p02a20p02q20p03620p34t20p80620pb4f20pf4020ph3k20pi0g20pi0w20pi1c20pi1s20pi2820pi2o20pi3420rf3i00rm3600rr3s00rx4700s13500s64k00sc3v00sf2x00sh3i00si4u00sj2i00sk0q00sk1600sk1m00sk2200sk4800sl0b00st3a00sw5200sx4h00sz0800sz2v00t20o00t21400t21j00t21z00t22f00tb5600tc4o00tr5900ts4q00u65900u74r00um5700un4o00v15300v24h00vd4700vf4v00vk3t00vn3d00vp0q00vp1600vp1m00vp2100vp2h00vp2x00vr0a00vr4k00vz4700w43s00w50900w63c00w70o00w71400w71k00w72000w72g00w72w0',
+  'เจ๋งแจ๋ว': '0001300001j00002000002g00002w00003c00003t00004900004p00030n000753000a08000i18000i1o000i25000i2l000i31000i3h000i3y000i4e000i4u000l0s000p04000y0l001503001c0g002x4710313s10324m103a2k103e3w103e4v103i4b103k29103m2s103s53103v4j103w2110411m10422p104717104857104a4p104b2d104c0s104h0d104h1y104m1j104o5a104q4r104s02104s14104x0p10535a10564r105802105b0l105j58105m4o105n7m205o04105r0n105x7c205z5410604i10607u20640710650t106c46106d4w106d7c206f16106g7v206h0f106h6y206h8a206j3s106k1l106m21106m3d106m6k206o2h106o2x106o8o206p4l106s0r106x48106z16106z6q206z76206z7z206z8f20723t10731l10743d10752110762h10762x107b7c207b7u207q7e207r7t20993k009c35009i2r009n3n009o2c009v1x009v3800a11j00a12u00a72f00a81400ae0p00ae2000ak0b00ak1m00ar1700ax0s00ay0300b44s00b90l00b95600be0300bi4n00bo5500bp0n00bu0600bx4i00c30v00c45000c90b00c94800cd1800cg3u00ch4r00ci1n00ck3e00cl0l00cl2200cm2i00cm2y00cr4f00cu0z00cy4000cz1d00d13l00d21t00d33500d42900d52p00fs1310fs1j10fs2010fs2g10fs2w10fs3c10fs3t10fs4910fs4p10fv0n10fz5310g20810ga1810ga1o10ga2510ga2l10ga3110ga3h10ga3y10ga4e10ga4u10gd0s10gh0410gq0l10gx0310h40g10ig1j20ig1z20ig2f20ig2w20ig3c20ig3s20ig4820ig4o20ih1320ij0n20in5220iq0920iy1o20iy2420iy2k20iy3120iy3h20iy3x20iy4d20iy4t20iz1820j10s20j50420je0l20jl0320js0g20lj4k00lr2f00ls4900lu4v00lx2s00m52900m64g00m95300md2q00me1x00mj1i00mk4n00mo1400mo5700mq2i00mu0p00mw2300mz0a00mz4q00n11o00n45a00n61900nb0u00nc0200nf4s00nj5a00nl0k00ns0300nv4q00nz5800o10m00o47o10o80400oa4m00ob7c10oe5500og0p00oh7u10on0800on4d00or1000or7c10os4x00ow4000ox7v10oy7110oy8a10oz1e00p00h00p13l00p16m10p21u00p42a00p43500p44m00p52q00p58o10pa0u00pd4900pf6p10pg1800pg7410pg8010pg8f10pj3u00pk1o00pl3f00pm2300pn2j00pn2z00pq7c10ps7u10q67e10q77s10rj4620rm4k20ry4420rz4t20sb4e20sc5220sf0920sm0l20so4n20ss0120ss5720t20j20t34r20t80020t85a20ti0i20tj4s20to0020to5920ty0k20tz4p20u35720u40220uc0r20ud4h20ui5120uj0920um1320un4420ut1i20ut3p20uu4r20uv0j20uw1y20uw3a20uy2e20uy2u20v40w20v44e20va1b20va3z20vd1r20vd3j20vf2720vf3320vg2n2',
+  'เดฟปลอม': '0001700001n00002400002k00003000003g00003x00004d00004t00030r000757000a0c000i1c000i1s000i29000i2p000i35000i3l000i42000i4i000i4y000l0w000p08000y0p001507001c0k00372j10382y10392310393e103b1n103c3u103g18103h49103n0u103p2l103p4m103q30103r25103s3g103u1p103w3w103y0j103z1b10404x10444a10490y104c0a104e56104f4l104m0q104r05104t4s104t5b10520m10560310584v10595e105i0k105l07105o4w105o5e10644t10645c106i4n106j57106u4c106x4z10713y10753i10763310770v10771b10771r10772710772n10784o10790f107g4b107l3w107m0d107o3g107p0t107p19107p1p107p24107p2k107p3010a04t20a34d20a35820a53x20a73h20a93120ab2m20ad2620af1q20ah1a20ah5520ai0u20aj4p20am4920ao3t20aq3e20as0i20as2y20au2i20aw2220ay1m20b60e20ba1520be1k20bi0n20bi2020bm2f20bq2u20bs0z20bu3a20bw1f20by3p20c01u20c24520c42a20c64k20c82p20cc3420cf4x20cg3k20cj3z20co4f20co5920cw4520d03q20d05220d43a20d82v20d94q20dc2g20de4b20dg2020di3v20dk1l20dl3g20do1520dq3020du0q20du2l20dy2520e21q20e61a20e70i20eg1120ej1h20el0f20el1x20em2c20eo2s20eq3820et3o20ev4420ew4k20ex0q20ey5020f01520f05f20f21l20f35v20f42120f52h20f56b20f72x20f76r20fa3d20fc3s20fd4820ff4o20ff7420fh5420fj5k20fm6020fo6f20fq6v20hw2g00hw2w00hw3c00hw3s00hw4800hw4o00hx2000hy5300hz1k00i31500ib0r00ic5400ie2g00ie2w00ie3c00ie3s00ie4800ie4o00if2000ii1k00in0g00io1600iz0v00j10900je0o00jg0500jt0m00jw0300k90m00kc0400kp0q00kr0700l20y00l60e00lb1b00lg1r00lh2700li2n00li3300li3i00li3y00li4e00li4u00li5a00li5q00li6600li6m00lj0o00lp7000lr1100lw1g00lz1w00m02c00m02s00m03800m03o00m04300m04j00m04z00m05f00m05v00m06b00m06r00og1710og1m10og4m10oj2210ol0r10om4910op2h10or4y10ot0e10oy1o10oz1810p04h10p12r10p32310p45610p50t10p60510pd4p10pf2e10pg2y10pi0k10pk5b10pm0110ps4u10pv2h10pw3010py0i10q05e10q20010q84w10qb0b10qb2i10qc3010qg5e10qo4v10qr2i10qs3010qv5c10r44s10r72i10r83010rb5910rh4k10rn2i10ro3010rp4610rp5210rt3q10rv0w10rv1d10rv1t10rv2910rv3a10rw0h10s04q10s74c10s90d10sb3w10sc3g10sd0s10sd1810sd1o10sd2410sd2k10sd3010up2020ur1l20ur2g20us4o20uv1520uv4a20uz2u20v20r20v44z20v81w20v94f20va2c20vb1g20ve0g20vf2w20vi1220vi5620vm4n20vp2e20vs0920vv0s20vv2w20vy5b20w14t20w22k20w80520wa0n20we5e20wh4v20wo0320wq0l20wt5e20wx4v20x40420x60n20x95c20xd4t20xj0620xl0q20xp5920xr4m20xy0c20xz0z20y34c20y35120y81c20yb0l20yb3y20yd1r20yf3i20yf4r20yg2720yh2n20yh3220ym0y20yo4e20yt1c20yu3z20yw1r20yx3j20yy2720yz3320z02n211f0u011f1a011f1q011f26011f2m011f32011f3i011f3y011f4d011f4t011h0f011m57011v0e011x0u011x1v011x2b011x2r011x37011x3n011x43011x4j011x4y011z1g012b0o012e1a012n0f012q1001320901340s013i06013j0o013x04013z0n014d07014e0t014o14014r0e014t1j014v1z014w2f014w2v014w3b014w3r014w47014w4n014y5201510q015915015c1k015c53015d20015e2g015e2w015e3c015e3r015e47015e4n0',
+};
+// luck = โอกาสเจอหลังขวดเปลี่ยนด่านรอบที่ไม่มีบอส (ชนะบอสได้ทุกครั้ง), low = ความสูงแถวล่าง, lead tail = พื้นว่างก่อนและหลังคำ
+const GIFT = { luck: 0.4, low: 46, lead: 520, tail: 360 };
+const dotsOf = w => WORDS[w].match(/.{6}/g).map(q => ({ x: parseInt(q.slice(0, 3), 36), y: parseInt(q.slice(3, 5), 36), c: +q[5] }));
+const RIVAL = { first: 50, again: 80, reach: 200 };
 const KEEPERS = 'VZLTJyDEFGHMNmeAB$';                                      // ของที่ยังต้องเก็บเองในด่านบอส: ตัวชาร์จสกิล ไอเทม และขวดเลือด  นอกนั้นพุ่งใส่บอสหมด
 class Sim {
   constructor(cookie = 'ch01', rand = Math.random) {
@@ -222,7 +234,7 @@ class Sim {
     this.aloft = 0; this.safe = 0; this.hover = false; this.hurt = 0; this.airTime = 0; this.landed = 9; this.state = 'run';   // run | tired | fell | win
     this.firstItem = 0; this.firstObstacle = 0; this.events = [];
     this.blue = 0; this.hub = 399; this.mod = false; this.shield = true; this.shieldWait = 0; this.covers = new Map(); this.beams = []; this.lure = 0;                      // mod = พิทาชิโอเวอร์ชันแก้, covers = หลุมที่เมฆปิดไว้, lure = เพ็ทออกไปดูดเยลลี่แค่ไหน 0-1
-    this.brave = false; this.arena = this.foe = this.prize = this.flow = null; this.past = this.quiet = 0; this.due = false; this.allies = []; this.tosses = []; this.canes = []; this.rival = null; this.rivalWait = RIVAL.first; this.warp = 0;      // brave = มีด่านบอสไหม (เกมเปิดเสมอ), past = ระยะด่านบอสที่ผ่านไปแล้ว
+    this.brave = false; this.arena = this.foe = this.prize = this.flow = null; this.past = this.quiet = this.seen = this.bosses = 0; this.allies = []; this.tosses = []; this.canes = []; this.rival = null; this.rivalWait = RIVAL.first; this.party = 0;      // brave = มีด่านบอสไหม (เกมเปิดเสมอ), past = ระยะด่านบอสที่ผ่านไปแล้ว
     this.bonus = false; this.have = []; this.letters = 0; this.letter = null; this.letterWait = 3; this.feverIn = 0; this.fever = null; this.fevers = 0;   // bonus = เปิดโบนัสไทม์ไหม (เกมเปิดเสมอ)
     this.loop = false; this.laid = LENGTH; this.ask = this.auto = false;                // loop = วนด่านไม่มีเส้นชัย, ask = พลังหมดแล้วหยุดถามก่อน ไม่ฟื้นเอง (เกมเปิดทั้งคู่)
     this.revive = true;                                                    // ตกหลุมมีจรวดมาช่วย พลังหมดแล้วฟื้นเต็มหลอด ไม่จำกัดครั้ง
@@ -232,7 +244,7 @@ class Sim {
   // ด่านบอสแทรกอยู่กลางแผนที่ ทุกอย่างหลังจากนั้นเลื่อนออกไป  home = ตำแหน่งในแผนที่ปกติ หรือ null ถ้าอยู่ในด่านบอส
   home(x) { const a = this.arena; return !a || x < a.from ? x - this.past : x < a.to ? null : x - this.past - (a.to - a.from); }
   fastAt(x) { return speedAt(this.home(x) ?? this.arena.from - this.past - 1); }
-  sceneAt(x) { const h = this.home(x); return h === null ? 0 : sceneAt(h); }
+  sceneAt(x) { const h = this.home(x), a = this.arena; return h === null ? a.gift ? sceneAt(a.from - this.past) : 0 : sceneAt(h); }
   get mile() { return this.home(this.x) ?? this.arena.from - this.past - 1; }
   get showing() { return !!this.troop && this.troop.t < SKILL.mod.show; }                        // ฝูงหิ่งห้อยกำลังโชว์
   // วนด่าน: ใกล้สุดด่านก็ต่อของรอบถัดไป แล้วทิ้งของที่ผ่านไปไกลแล้ว
@@ -378,7 +390,7 @@ class Sim {
     if (this.dash) this.burn(); else { if (this.debt) this.repay(this.debt); this.energy -= DRAIN * DT * (this.cookie === 'ch33' ? SKILL.ch33.drain : 1); }
     this.skill(); this.petWork(); this.runMate();
     if (this.bears) this.bearParty();
-    this.collect(); this.collide(); if (this.brave) this.battle(); if (this.bonus && !this.fighting && !this.warp) this.spell();
+    this.collect(); this.collide(); if (this.brave) this.battle(); if (this.bonus && !this.fighting) this.spell();
     if (this.energy < had) this.blue = Math.max(0, this.blue - had + this.energy); this.blue = Math.min(this.blue, this.energy);         // พลังที่เสียไปหักจากส่วนสีฟ้าก่อน
     if (this.energy <= 0 && this.auto) { this.energy = this.blue = this.maxEnergy; this.debt = this.hurt = 0; this.safe = Math.max(this.safe, 2); this.events.push('revive'); }   // เล่นต่ออัตโนมัติ: คืนชีพทันทีไม่หยุดวิ่ง เลือดที่เติมเป็นสีฟ้าทั้งหลอด
     if (this.energy <= 0 && this.revive && !this.ask) { this.energy = this.maxEnergy; this.hurt = 0; this.safe = Math.max(this.safe, 2); this.events.push('revive'); }
@@ -437,8 +449,8 @@ class Sim {
     const d = ITEM[it.k]; it.got = this.time;
     this.score += d.score * (it.plus || 1); this.coins += d.coins || 0; const had = this.energy; this.energy = Math.min(this.maxEnergy, this.energy + (d.energy || 0)); if (this.cookie === 'ch33' && (it.k === 'J' || this.phase || this.blast || this.showing)) this.blue += this.energy - had;   // พลังที่ได้ระหว่างสกิลพิทาชิโอเป็นสีฟ้า
                 // energy = กี่หน่วย ไม่ใช่เปอร์เซ็นต์
-    if (it.k === '$') this.hurl('bomb', it.x, it.y, BRAVE.bomb); else if (this.foe && 'VZL'.includes(it.k)) this.hurl(it.k, it.x, it.y, BRAVE.ally); if (it.k === 'N' && this.brave && !this.arena && it.door && (++this.quiet >= BRAVE.sure || this.rand() < BRAVE.luck)) { this.quiet = 0; this.due = true; }      // เก็บขวดเปลี่ยนด่านแล้วสุ่มได้บอส ไม่ได้ก็วิ่งเข้าด่านถัดไปเลย
-    if (it.born !== undefined) this.score += FIREWORK[it.k] || 0;
+    if (it.k === '$') this.hurl('bomb', it.x, it.y, BRAVE.bomb); else if (this.foe && 'VZL'.includes(it.k)) this.hurl(it.k, it.x, it.y, BRAVE.ally);
+    if (it.born !== undefined) this.score += FIREWORK[it.k] || 0; if (it.loot) this.score += it.loot;      // คะแนนที่บอสขโมยไป เก็บคืนได้
     this.events.push(it);
     if (it.k === 'l' && it.lum > 0.4) { it.lit = true; this.score += SKILL.mod.lit; }
     if (it.k === 'T') this.shield = true;
@@ -736,22 +748,25 @@ class Sim {
       this.items = this.items.concat(list); a.next += 12 * TILE;
     }
   }
-  closeArena() {
+  // ต่อท้ายฉากด้วยพื้นเรียบโล่ง ๆ กับเยลลี่เรียงเป็นคำ ไม่ซ้ำคำเดิมติดกัน
+  write() {
+    const a = this.arena, all = Object.keys(WORDS).filter(w => w !== this.word), w = this.word = all[Math.floor(this.rand() * all.length)], dots = dotsOf(w), from = a.next + GIFT.lead;
+    this.items = this.items.concat(dots.map(d => ({ k: 'O', c: d.c, x: from + d.x, y: GIFT.low + d.y, got: 0 }))); a.next += Math.ceil((GIFT.lead + dots.at(-1).x + GIFT.tail) / TILE) * TILE;
+  }
+  // ตัวหนังสือค้างให้อ่านก่อน พอวิ่งมาถึงเยลลี่แถวนั้นค่อยไหลเข้าตัว เก็บได้ทุกเม็ดไม่ต้องกระโดด
+  sip() {
+    for (let i = this.firstItem; i < this.items.length && this.items[i].x < this.x + 110; i++) { const o = this.items[i]; if (o.k !== 'O' || o.got || o.hooked) continue; const k = Math.min(1, 16 * DT); o.x += this.speed * DT + (this.x - o.x) * k; o.y += (this.y + 60 - o.y) * k; }
+  }
+  closeArena(won) {
     for (const i of this.items) if (i.k === '$' && !i.got) i.k = 'P'; for (const i of this.extra) i.arms = i.shot = null; this.canes = [];      // ไม่มีบอสให้ขว้างแล้ว ระเบิดที่เหลือเป็นเหรียญ
-    const a = this.arena, len = a.next - a.from; a.to = a.next; for (const o of [...a.rest.items, ...a.rest.obstacles]) o.x += len;
+    if (won) this.write(); const a = this.arena, len = a.next - a.from; a.to = a.next; for (const o of [...a.rest.items, ...a.rest.obstacles]) o.x += len;
     this.items = this.items.concat(a.rest.items); this.obstacles = this.obstacles.concat(a.rest.obstacles); a.rest = null; this.laid += len;
   }
   // ช่วงเงียบ: ถึงเวลาตัวใหญ่ออกมาแล้ว เพื่อนคุกกี้กับเพ็ทเพื่อนไม่ออกมาซ้อน
-  get quietTime() { return this.brave && !this.arena && (!!this.rival || !!this.warp || this.due || this.rivalWait <= 0); }
-  // คุกกี้ผู้กล้าหาญตัวใหญ่วิ่งอยู่ข้างหน้า: ชน = เข้าด่านบอสทันที  กระโดดข้าม = ไม่สู้
+  get quietTime() { return this.brave && !this.arena && (!!this.rival || this.rivalWait <= 0); }
+  // คุกกี้ผู้กล้าหาญตัวใหญ่วิ่งอยู่ข้างหน้า: ชน = เขาวิ่งแซงไปตั้งหลักข้างหน้าแล้วหันมาสู้ ฉากบอสไหลเข้ามาเอง  กระโดดสองชั้นถูกจังหวะ = ไม่สู้
   challenge() {
-    if (this.arena) { this.rival = null; this.rivalWait = Math.max(this.rivalWait, RIVAL.again); return; }
-    if (this.warp) {
-      if (this.flying || this.sunk) { this.warp = 0; this.due = true; this.events.push('warp'); return; }                 // ตกหลุมพอดี: ขี่จรวดให้จบก่อนค่อยเข้า จอไม่มืดค้าง
-      this.warp = Math.max(1e-6, this.warp - DT); this.safe = Math.max(this.safe, 0.5); if (this.warp > 1e-6) return;
-      let i = Math.ceil((this.x + 60) / TILE); while ([-1, 0, 1, 2].some(n => this.pitAt((i + n + 0.5) * TILE))) i++;      // ตัดแผนที่ตรงพื้นเรียบ กลับมาจะได้ไม่ตกหลุม
-      this.warp = 0; this.openArena(i * TILE); this.events.push('warp'); return;
-    }
+    if (this.arena) { this.rival = null; this.rivalWait = Math.max(this.rivalWait, this.arena.gift ? 3 : RIVAL.again); return; }
     const v = this.rival, base = this.fastAt(this.x), g = this.gravity;
     if (!v) {
       if ((this.rivalWait -= DT) > 0 || this.busy || this.fever || this.feverIn || this.mate || this.pack.length || this.rest || this.call || this.strike || this.pets.some(p => p.friend) || this.x > this.end - 12000) return;
@@ -760,21 +775,36 @@ class Sim {
     v.px = v.x; v.py = v.y; const gap = v.x - this.x; if (this.grounded && gap > 90) v.under = false;
     v.x += DT * (v.under ? this.dodge(gap, base, g) : this.busy ? this.speed * (gap < 700 ? 1.3 : 1) : base * (gap > 420 ? 0.55 : 0.74)); this.trail(v, g, Math.sqrt(2.2 * g * JUMP_H));
     if (gap < -420) { this.rival = null; this.rivalWait = RIVAL.again; }
-    else if (!this.busy && !this.feverIn && !v.under && Math.abs(gap) < 58 && this.y < v.y + 170 && v.y < this.y + HEAD) { this.rival = null; this.warp = RIVAL.warp; this.hurt = 0; this.events.push({ ev: 'clash', x: v.x, y: v.y + 90 }); }
+    else if (!this.busy && !this.feverIn && !v.under && Math.abs(gap) < 80 && this.y < v.y + 200 && v.y < this.y + HEAD) {
+      let i = Math.ceil((this.x + this.view + 160) / TILE); while ([-1, 0, 1, 2].some(n => this.pitAt((i + n + 0.5) * TILE))) i++;      // ต่อฉากบอสนอกจอตรงพื้นเรียบ กลับมาจะได้ไม่ตกหลุม
+      this.rival = null; this.hurt = 0; this.safe = Math.max(this.safe, 0.8); this.openArena(i * TILE); this.enter(v.x, v.y, true); this.events.push({ ev: 'clash', x: v.x, y: v.y + 90 });
+    }
+  }
+  // บอสออกมา: dash = ตัวที่เพิ่งชนกัน วิ่งแซงขึ้นไปแล้วค่อยหันกลับมา  ไม่ใช่ = วิ่งเข้ามาจากนอกจอด้านขวา
+  enter(x, y, dash) {
+    const lv = Math.min(BRAVE.top, 1 + this.bosses++ + Math.floor(this.time / BRAVE.level)), hp = Math.round(BRAVE.hp * (1 + BRAVE.harder * (lv - 1)));
+    this.foe = { x, px: x, y, py: y, vy: 0, hp, max: hp, lv, tier: 0, dash, back: dash ? 0 : 1, t: 0, age: 0, wait: 1, wind: 0, mood: 'enter', hurt: -9, tick: 0, call: 2.5, left: [], heals: BRAVE.heals }; this.events.push('boss');
   }
   battle() {
-    const a = this.arena, P = 12 * TILE; this.reward(); this.challenge();
-    if (!a) { if (this.due && !this.warp && !this.flying && !this.sunk && !this.fever && !this.feverIn) { this.due = false; this.rival = null; this.warp = RIVAL.warp; } return; }
+    const P = 12 * TILE; this.reward(); this.challenge(); this.party = Math.max(0, this.party - DT); const a = this.arena;
+    if (!a) {                                                  // ใกล้รอยต่อฉากหรือยัง สุ่มตั้งแต่ยังอยู่นอกจอ ได้บอสเมื่อไรบอสออกมาแน่ จึงไม่มีฉากบอสเปล่า
+      this.aid(); const i = Math.floor((this.x + this.view + 500 - this.past) / P); if (i <= this.seen) return; this.seen = i;
+      if (this.rival || (i % PARTS.length ? PARTS[i % PARTS.length][3] === PARTS[i % PARTS.length - 1][3] : !this.loop)) return;
+      if (++this.quiet >= BRAVE.sure || this.rand() < BRAVE.luck) { this.quiet = 0; this.openArena(i * P + this.past); this.arena.door = this.items.findLast(o => o.door && !o.got && o.x > this.x); }
+      else if (this.rand() < GIFT.luck) { this.openArena(i * P + this.past); this.arena.gift = true; this.arena.door = this.items.findLast(o => o.door && !o.got && o.x > this.x); this.closeArena(true); }
+      return;
+    }
+    this.sip(); const d = a.door; if (d && !d.got && d.x - this.x < 260) { d.y += (this.y + 60 - d.y) * Math.min(1, 9 * DT); if (d.x - this.x < 30) this.take(d); }      // ขวดเปลี่ยนด่านลอยเข้าตัว เก็บก่อนเจอบอสเสมอ
     this.aid(); this.fling(); this.volley(); this.dodgeCanes();
-    if (a.to < Infinity) { if (this.x > a.to + 4000) { this.past += a.to - a.from; this.arena = null; } }
-    else { this.pave(); if (!this.foe && this.x >= a.from) { this.foe = { x: this.x + 330, px: 0, y: 0, py: 0, vy: 0, hp: BRAVE.hp, t: 0, wait: 2.4, wind: 0, mood: 'enter', hurt: -9, tick: 0, call: 3, left: [] }; this.foe.px = this.foe.x; this.events.push('boss'); } }
+    if (a.to < Infinity) { if (this.x > a.to + 4000 && !this.foe) { this.past += a.to - a.from; this.seen = Math.floor((this.x + this.view + 500 - this.past) / P); this.arena = null; } }
+    else { this.pave(); if (!this.foe && this.x >= a.from - 200) this.enter(this.x + this.view + 220, 0, false); }
     if (this.foe) this.duel();
   }
   // ของที่เสกออกมาระหว่างสู้: กางออกเป็นรูปให้เห็นก่อนครู่หนึ่ง แล้วทยอยพุ่งใส่บอส ได้คะแนนเต็มเหมือนเก็บเอง
   volley() {
     const f = this.foe; if (!f || !['enter', 'fight'].includes(f.mood)) return; f.soak = Math.min(3, (f.soak ?? 3) + BRAVE.soak * DT);
     for (const it of this.extra) {
-      if (it.got || KEEPERS.includes(it.k) || it.gift) continue; it.arms = true; if (it.from) continue;
+      if (it.got || KEEPERS.includes(it.k) || it.gift || it.loot) continue; it.arms = true; if (it.from) continue;
       const mix = (it.born * 7.3 + it.tx * 0.0137 + it.ty * 0.031) % 1;
       if (!it.shot) { it.wait = (it.wait ?? 0.12 + mix * 0.4) - DT; if (it.wait <= 0) it.shot = { t: 0, x: it.x - this.x, y: it.y }; else continue; }
       const q = it.shot, u = Math.min(1, (q.t += DT) / 0.42), e = u * u; it.x = this.x + q.x + (f.x - this.x - q.x) * e; it.y = q.y + (f.y + 120 - q.y) * e + (mix - 0.5) * 220 * Math.sin(u * Math.PI);
@@ -798,24 +828,57 @@ class Sim {
     const f = this.foe, S = BRAVE, g = this.gravity, gap = f.x - this.x; f.px = f.x; f.py = f.y; f.t += DT;
     f.aura = Math.min(1, Math.max(0, (f.aura || 0) + (f.float ? DT : -DT) * 3)); if (f.mood !== 'fight') f.float = false;
     if (f.float) { f.vy = 0; f.y += (78 + 8 * Math.sin(f.t * 6) - f.y) * Math.min(1, 9 * DT); }                       // ลอยตัวร่ายไม้เท้าเป็นชุด
-    else if (f.y > 0 || f.vy) { f.y += f.vy * DT; f.vy -= g * DT; if (f.y <= 0) { f.y = 0; f.vy = f.mood === 'down' && f.vy < -500 ? -f.vy * 0.35 : 0; if (f.stomp) { f.stomp = false; this.slam(); } } }
+    else if (f.hop && f.mood === 'fight') { const u = Math.min(1, (f.hop.t += DT) / f.hop.T); f.y = 170 * 4 * u * (1 - u); f.vy = 0; if (u === 1) { f.y = 0; f.hop = null; } }      // เด้งเตี้ย ๆ ข้ามหลุมที่ตัวเองทุบ ไม่หลุดจอ
+    else if (f.y > 0 || f.vy) { f.y += f.vy * DT; f.vy -= g * DT; if (f.y <= 0) { f.y = 0; f.vy = f.mood === 'down' && f.vy < -500 ? -f.vy * 0.35 : 0; if (f.stomp) { f.stomp = false; if (f.move === 'pound') this.pound(); else this.slam(); } } }
     if (f.mood === 'down') { f.x += this.speed * Math.max(0, 1 - f.t / 0.9) * DT; if (gap < -500) this.foe = null; return; }      // แพ้แล้วกระเด็นล้ม นอนอยู่กับที่ให้เราวิ่งผ่าน
     if (f.mood === 'flee') { f.x += (this.speed + 700) * DT; if (gap > this.view + 400) this.foe = null; return; }
     const want = Math.min(S.ahead, this.view - 170) + 26 * Math.sin(f.t * 1.7); f.x += DT * (this.speed + Math.max(-420, Math.min(500, (want - gap) * 3)));
-    if (f.mood === 'enter') { if (f.t > 1.4) f.mood = 'fight'; return; }
+    if (f.mood === 'enter') {
+      for (const o of this.near(0, gap + 60)) if (Math.abs(o.x - f.x) < 60) this.smash(o); if (f.dash && this.pitAt(f.x + 40) && !f.y) f.vy = Math.sqrt(2 * g * 150);      // วิ่งแซงขึ้นไป ชนอะไรก็กระจาย
+      if (f.t > 0.5 && gap > want - 70) f.back = Math.min(1, f.back + DT / 0.3);
+      if (f.t > 1.4 && f.back === 1 && !f.y && gap < want + 90 && this.x >= this.arena.from - 100) f.mood = 'fight'; return;
+    }
+    f.age += DT; const tier = Math.min(4, Math.floor((f.lv - 1) / 2 + f.age / S.tier)); if (tier > f.tier) { f.tier = tier; this.events.push({ ev: 'bossUp', x: f.x, y: f.y + 120, n: tier }); }      // ยิ่งสู้นานยิ่งเก่ง
     if (f.t > S.stay) { f.mood = 'flee'; this.closeArena(); this.events.push('bossGone'); return; }
     if ((this.blast || ['lance', 'ride'].includes(this.phase)) && (f.tick += DT) >= 0.5) { f.tick = 0; this.strikeFoe(S.skill, 'skill'); if (f.mood !== 'fight') return; }       // สกิลของเราก็ทำให้บอสเสียพลัง
-    if ((f.call -= DT) <= 0) { f.call = this.between(S.friends); this.summon(); }
-    if (f.wind) {
-      if ((f.wind -= DT) > 0) return; f.wind = 0;
-      if (f.move === 'slam') { f.vy = Math.sqrt(2 * g * 110); f.stomp = true; } else if (f.move === 'volley') { f.shots = [...S.volley[Math.floor(this.rand() * S.volley.length)]]; f.beat = 0; } else this.throwCane(f.move); return;
+    if ((f.call -= DT) <= 0 && !this.allies.length) { f.call = this.between(S.friends); this.summon(); }
+    if (f.brew) {                                              // ดื่มขวดเลือด เพิ่มพลังตัวเอง โดนระเบิดหรือท่าเพื่อนเมื่อไรก็หยุด
+      f.brew = Math.max(0, f.brew - DT); f.hp = Math.min(f.max, f.hp + f.max * S.heal / S.brew * DT); return;
     }
-    if (f.shots && f.shots.length) { if ((f.beat -= DT) <= 0) { f.beat = S.beat; this.throwCane(f.shots.shift()); if (!f.shots.length) f.float = false; } return; }
-    if (!this.hurt && !this.flying && !this.sunk && !this.strike && (f.wait -= DT) <= 0) { const r = this.rand(), mad = f.hp < S.hp / 2; f.move = r < (mad ? 0.5 : 0.36) ? 'volley' : r < 0.7 ? 'slam' : r < 0.8 ? 'low' : r < 0.9 ? 'high' : 'big'; f.float = f.move === 'volley'; f.wind = f.full = f.float ? 0.95 : 0.5; f.wait = this.between(f.hp < S.hp / 2 ? S.angry : S.attack); }      // ย่อตัวเตือนก่อน แล้วกระโดดทุ่มพื้น
+    if (f.wind) { if ((f.wind -= DT) > 0) return; f.wind = 0; this.act(f.move); return; }
+    if (f.shots && f.shots.length) { if ((f.beat -= DT) <= 0) { f.beat = f.move === 'drop' ? 0.95 : S.beat; const k = f.shots.shift(); if (f.move === 'drop') this.slam(k); else this.throwCane(k); if (!f.shots.length) f.float = false; } return; }
+    if (this.hurt || this.flying || this.sunk || this.strike || f.y || (f.wait -= DT) > 0) return;
+    // เลือกท่า: ยิ่งขั้นสูงยิ่งใช้ท่าใหญ่ ไม่ใช้ท่าเดิมติดกัน  ย่อตัวเตือนก่อนเสมอ
+    const n = f.tier, list = { volley: 2 + n, pound: 3 + n, drop: 2 + n, slam: 2, low: 1, high: 1, big: 1 + n / 2, steal: this.score > 50000 ? 1.4 : 0, heal: f.heals && f.hp < f.max * 0.6 ? 2.5 : 0 }; delete list[f.move];
+    let r = this.rand() * Object.values(list).reduce((a, b) => a + b, 0); f.move = Object.keys(list).find(k => (r -= list[k]) < 0) || 'low';
+    f.float = f.move === 'volley'; f.wind = f.full = f.float ? 0.95 : ['drop', 'steal'].includes(f.move) ? 0.7 : 0.5; f.wait = Math.max(1, this.between(f.hp < f.max / 2 ? S.angry : S.attack) - 0.12 * n);
   }
-  slam() {                                                    // บอสทุ่มพื้น: หนามเตี้ย หนามสูง หรือของห้อยโผล่ตรงที่บอสยืน
-    const r = this.rand(), k = r < 0.45 ? '2' : r < 0.7 ? '3' : '4', x = this.foe.x + 40, last = this.obstacles.at(-1); if (last && last.x > x - 330 || [-330, -220, -110, 0, 110, 220, 330].some(d => this.pitAt(x + d))) return;
-    this.obstacles.push({ k, ...OBSTACLE[k], x, hit: 0, smash: false, born: this.time }); this.events.push({ ev: 'stomp', x, y: 10 });
+  act(move) {
+    const f = this.foe, S = BRAVE, g = this.gravity, n = f.tier;
+    if (move === 'slam' || move === 'pound') { f.vy = Math.sqrt(2 * g * (move === 'pound' ? 170 : 110)); f.stomp = true; }
+    else if (move === 'volley') { f.shots = [...S.volley[Math.floor(this.rand() * S.volley.length)]]; if (n > 2) f.shots.push(f.shots.at(-1) === 'high' ? 'low' : 'high'); f.beat = 0; }
+    else if (move === 'drop') { f.shots = Array.from({ length: Math.min(4, 2 + Math.floor(n / 2)) }, () => this.rand() < 0.62 ? '2' : '3'); f.beat = 0; }
+    else if (move === 'heal') { f.heals--; f.brew = S.brew; this.events.push('bossHeal'); }
+    else if (move === 'steal') this.steal();
+    else this.throwCane(move);
+  }
+  // ทุบพื้นแตกเป็นหลุม 1-3 ช่องตรงหน้าบอส แล้วเด้งตัวข้ามไปเอง  1-2 ช่อง = กระโดดชั้นเดียว  3 ช่อง = สองชั้น
+  pound() {
+    const f = this.foe, r = this.rand(), n = f.tier < 1 ? 1 + (r < 0.5) : r < 0.3 ? 1 : r < 0.7 ? 2 : 3, i = Math.ceil((f.x + 30) / TILE), last = this.obstacles.at(-1);
+    f.hop = { t: 0, T: (n + 1.6) * TILE / this.speed }; if (last && last.x > i * TILE - 330 || [-3, -2, -1].some(d => this.pitAt((i + d + 0.5) * TILE))) return;
+    for (let k = 0; k < n; k++) this.holes.set(i + k, this.time + k * 0.05); this.events.push({ ev: 'pound', x: (i + n / 2) * TILE, y: 20, n });
+    for (const o of this.items) if (o.k === '$' && !o.got && o.x > i * TILE - 200 && o.x < (i + n) * TILE + 200) o.y = n > 2 ? 300 : 200;      // ระเบิดแถวหลุมย้ายไปอยู่ในวงกระโดด
+  }
+  // แกล้งขโมยคะแนน: คะแนนส่วนหนึ่งกระเด็นออกมาเป็นเยลลี่กับเหรียญ เก็บคืนได้หมด
+  steal() {
+    const n = BRAVE.loot, each = Math.floor(Math.min(this.score * BRAVE.steal, 150000 * this.foe.lv) / n), from = { x: this.x + this.view * 0.8, y: 470, arc: 60 }; if (!each) return;
+    this.score -= each * n; this.events.push({ ev: 'steal', n: each * n, x: from.x, y: from.y });
+    for (let i = 0; i < n; i++) { this.spawn(i % 3 ? '3' : 'P', this.x + this.speed * 1.1 + 170 + i * 62, 70 + 95 * Math.abs(Math.sin(i * 0.9)), { ...from, t: 0.6 + i * 0.045 }); this.extra.at(-1).loot = each; }
+  }
+  // drop = หล่นจากฟ้าลงมาทุบพื้น
+  slam(drop) {                                                    // บอสทุ่มพื้น: หนามเตี้ย หนามสูง หรือของห้อยโผล่ตรงที่บอสยืน
+    const r = this.rand(), k = drop || (r < 0.45 ? '2' : r < 0.7 ? '3' : '4'), x = this.foe.x + (drop ? 90 : 40), last = this.obstacles.at(-1); if (last && last.x > x - 330 || [-330, -220, -110, 0, 110, 220, 330].some(d => this.pitAt(x + d))) return;
+    this.obstacles.push({ k, ...OBSTACLE[k], x, hit: 0, smash: false, born: this.time, sky: !!drop }); this.events.push({ ev: drop ? 'drop' : 'stomp', x, y: 10 });
     for (const i of this.items) if (i.k === '$' && !i.got && Math.abs(i.x - x) < 170) i.y = k === '4' ? 40 : k === '3' ? 320 : 205;       // ระเบิดแถวนั้นย้ายไปอยู่ในทางหลบ
   }
   hurl(kind, x, y, hit) { if (this.foe && this.foe.mood !== 'down') this.tosses.push({ kind, x, y, px: x, py: y, t: 0, hit, sx: x - this.x, sy: y }); }
@@ -826,10 +889,12 @@ class Sim {
   }
   strikeFoe(n, kind) {
     const f = this.foe; if (!f || f.mood !== 'fight' && f.mood !== 'enter') return;
-    f.hp = Math.max(0, f.hp - n); f.hurt = this.time; this.score += BRAVE.score; this.events.push({ ev: 'bossHit', x: f.x, y: f.y + 130, kind }); if (f.hp) return;
-    f.mood = 'down'; f.t = 0; f.stomp = false; f.wind = 0; f.vy = 900; f.y = Math.max(1, f.y); this.score += BRAVE.prize; this.safe = Math.max(this.safe, 1.5);
-    for (const o of this.obstacles) if (o.x > this.x && !o.smash) this.smash(o);
-    this.spawn('N', f.x, 300); this.prize = this.extra.at(-1); this.prize.gift = 'N'; this.flow = { n: 0, t: 0.35, x: f.x - this.x }; this.events.push('bossDown'); this.closeArena();
+    f.hp = Math.max(0, f.hp - n); f.hurt = this.time; const won = Math.round(BRAVE.score * (1 + BRAVE.richer * (f.lv - 1 + f.tier)) / 100) * 100; this.score += won; this.events.push({ ev: 'bossHit', x: f.x, y: f.y + 130, kind, n: won });
+    if (f.brew && kind !== 'jelly' && kind !== 'skill') { f.brew = 0; this.events.push('bossSpill'); }
+    if (f.hp) return;
+    f.mood = 'down'; f.t = 0; f.stomp = false; f.wind = 0; f.vy = 900; f.y = Math.max(1, f.y); f.float = false; f.shots = null; f.brew = 0; this.party = BRAVE.cheer; this.cheer(); this.safe = Math.max(this.safe, 1.5);
+    for (const o of this.obstacles) if (o.x > this.x && !o.smash) this.smash(o); for (const i of this.holes.keys()) if (i * TILE > this.x + 60) { this.holes.delete(i); this.fills.set(i, this.time); }      // ชนะแล้วหลุมที่บอสทุบปิดหมด
+    this.spawn('N', f.x, 300); this.prize = this.extra.at(-1); this.prize.gift = 'N'; this.flow = { n: 0, t: 0.35, x: f.x - this.x }; this.events.push('bossDown'); this.closeArena(true);
   }
   // ขวดเลือดใหญ่ของรางวัล: ตกจากตัวบอส แล้วลอยเข้าหาคุกกี้เอง ไม่มีทางพลาด
   reward() {
@@ -837,18 +902,24 @@ class Sim {
     const p = this.prize; if (!p) return; if (p.got) { this.prize = null; return; }
     const t = this.time - p.born; if (!this.extra.includes(p)) this.extra.push(p); if (t < 1) { p.y = Math.max(70, p.y - 230 * DT); p.x = Math.max(p.x, this.x + 170); } else { const k = Math.min(1, 7 * DT); p.x += this.speed * DT + (this.x + 20 - p.x) * k; p.y += (this.y + 60 - p.y) * k; }
   }
-  // เพื่อนคุกกี้วิ่งขึ้นมาจากข้างหลัง ปล่อยพลังใส่บอสสามครั้ง แล้วผ่อนฝีเท้ากลับไป  ออกมาวนครบทุกตัวก่อนจึงซ้ำ
+  // เพื่อนคุกกี้วิ่งขึ้นมาจากข้างหลัง ปล่อยพลังใส่บอสสามครั้ง แล้วผ่อนฝีเท้ากลับไป  สุ่มมาตัวเดียวหรือหลายตัว ไม่ซ้ำกัน และวนครบทุกตัวก่อนจึงมีใครได้ออกอีก
   summon() {
-    const f = this.foe; if (this.allies.length > 1) return;
-    const all = Object.keys(COOKIES).filter(id => !RELAY.never.includes(id) && id !== this.cookie && !this.allies.some(m => m.id === id)); f.left = f.left.filter(id => all.includes(id)); if (!f.left.length) f.left = all;
-    const id = f.left.splice(Math.floor(this.rand() * f.left.length), 1)[0], x = this.x - 430; this.allies.push({ id, x, px: x, y: 0, py: 0, vy: 0, grounded: true, slide: false, age: 0, shots: 0, cast: -9, spot: this.allies.some(m => m.spot > 0) ? -130 : 150 });
+    const f = this.foe, r = this.rand(), many = r < 0.4 ? 1 : r < 0.7 ? 2 : r < 0.9 ? 3 : 4;
+    for (let n = 0; n < many; n++) {
+      f.left = f.left.filter(id => id !== this.cookie && !this.allies.some(m => m.id === id)); if (!f.left.length) { if (n) break; f.left = this.friends(); }
+      this.friend(f.left.splice(Math.floor(this.rand() * f.left.length), 1)[0], n);
+    }
   }
+  friends() { return Object.keys(COOKIES).filter(id => !RELAY.never.includes(id) && id !== this.cookie && !this.allies.some(m => m.id === id)); }
+  friend(id, n) { const x = this.x - 430 - n * 70; this.allies.push({ id, x, px: x, y: 0, py: 0, vy: 0, grounded: true, slide: false, age: 0, shots: 0, cast: this.time - 0.75 + n * 0.18, spot: [150, -130, 270, -240][n] }); }
+  cheer() { this.friends().forEach((id, n) => this.friend(id, n)); this.allies.forEach((m, n) => m.spot = [150, -130, 270, -240][n % 4]); }      // ชนะแล้วเพื่อนทุกตัววิ่งออกมาฉลองด้วยกัน
   aid() {
     const g = this.gravity, hop = Math.sqrt(2.2 * g * JUMP_H), on = this.foe && ['enter', 'fight'].includes(this.foe.mood);
     for (const m of this.allies) {
-      m.px = m.x; m.py = m.y; const gap = m.x - this.x, leave = !on || m.shots >= 3 && this.time - m.cast > 0.7; m.age += DT;
+      m.px = m.x; m.py = m.y; const gap = m.x - this.x, leave = this.party > 0.8 ? false : !on || m.shots >= 3 && this.time - m.cast > 0.7; m.age += DT;
       m.x += DT * Math.max(this.speed * 0.3, this.speed + (leave ? -430 : Math.max(-300, Math.min(520, (m.spot - gap) * 4)))); this.trail(m, g, hop);
-      if (!leave && Math.abs(m.spot - gap) < 60 && m.shots < 3 && this.time - m.cast > 0.75) { m.shots++; m.cast = this.time; this.hurl(m.id, m.x + 30, m.y + 80, BRAVE.ally); this.events.push({ ev: 'ally', x: m.x, y: m.y + 70, id: m.id }); }
+      if (this.party > 0.8 && m.grounded && Math.abs(m.spot - gap) < 90) { m.vy = hop * (0.6 + 0.1 * (m.spot & 1)); m.grounded = false; }
+      if (on && !leave && Math.abs(m.spot - gap) < 60 && m.shots < 3 && this.time - m.cast > 0.75) { m.shots++; m.cast = this.time; this.hurl(m.id, m.x + 30, m.y + 80, BRAVE.ally); this.events.push({ ev: 'ally', x: m.x, y: m.y + 70, id: m.id }); }
     }
     this.allies = this.allies.filter(m => m.x > this.x - 620);
   }
@@ -856,8 +927,8 @@ class Sim {
   // ---------- คุกกี้ที่วิ่งอยู่ข้างหน้า: ชนแล้วเปลี่ยนเป็นตัวนั้นพร้อมใช้ความสามารถทันที
   // ตอนกดกระโดด: ตั้งใจหลบคุกกี้ข้างหน้าไหม  ต้องกระโดดสองชั้น (ชั้นเดียว = เก็บเสมอ) และใกล้พอที่จะข้ามได้ = ตั้งใจ  ถ้ามีหลุมหรือสิ่งกีดขวางให้ข้ามอยู่แล้ว ต้องใกล้มากจริง ๆ จึงนับ
   intent() {
-    const v = this.rival; if (v && !this.busy) { const gap = v.x - this.x, must = this.near(-10, 230).some(o => !o.hang) || [60, 120, 180].some(d => this.pitAt(this.x + d)); if (gap > -20 && gap < (must ? 130 : RIVAL.reach)) v.under = true; }      // กระโดดชั้นเดียวก็หลบตัวใหญ่ได้
     if (this.busy || !this.twice) return;
+    const v = this.rival; if (v) { const gap = v.x - this.x, must = this.near(-10, 230).some(o => !o.hang) || [60, 120, 180].some(d => this.pitAt(this.x + d)); if (gap > 10 && gap < (must ? 110 : RIVAL.reach)) v.under = true; }      // ตัวใหญ่ต้องกระโดดสองชั้นตอนใกล้พอดี ชั้นเดียวหรือผิดจังหวะ = โดน
     for (const m of this.pack.length ? this.pack : this.mate ? [this.mate] : []) {
     const gap = m.x - this.x, must = this.near(-10, 230).some(o => !o.hang) || [60, 120, 180].some(d => this.pitAt(this.x + d));
     if (gap > -20 && gap < (must ? 120 : 215)) m.under = true; }
@@ -881,7 +952,8 @@ class Sim {
       if (this.fighting || this.quietTime || (this.mateWait -= DT) > 0 || this.busy || x > this.end - 9000) return;
       const ids = Object.keys(COOKIES).filter(id => !RELAY.never.includes(id) && id !== this.cookie), one = id => ({ id, x: x + this.view + 92, y: 0, vy: 0, grounded: true, lead: false, slide: false });
       if (++this.turns >= RELAY.sure || this.rand() < RELAY.luck) {           // ฟินาเล่คุกกี้ผลัด: ออกมาพร้อมกันทุกตัว ไม่ซ้ำ
-        this.turns = 0; this.packAge = 0; this.pack = ids.map((id, i) => ({ ...one(id), x: i % 2 ? x - 430 - i * 60 : x + this.view + 92 + i * 80, i, wait: 0.5 + this.rand() })); this.events.push('pack'); return;
+        const roll = this.rand(), way = roll < 0.4 ? 'front' : roll < 0.75 ? 'behind' : 'tease', back = way === 'behind' || way === 'tease' && this.rand() < 0.5;      // ทั้งกลุ่มมาแบบเดียวกันเสมอ: ข้างหน้าหมด ข้างหลังหมด หรือวิ่งผ่านแกล้งเฉย ๆ
+        this.turns = way === 'tease' ? RELAY.sure - 1 : 0; this.packAge = 0; this.pack = ids.map((id, i) => ({ ...one(id), x: back ? x - 430 - i * 95 : x + this.view + 92 + i * 95, i, way, back, wait: way === 'tease' ? 0.45 : 0.5 + this.rand() })); this.events.push('pack'); return;
       }
       this.mate = one(ids[Math.floor(this.rand() * ids.length)]); if (this.rand() < 0.5) Object.assign(this.mate, { x: x - 430, behind: true, age: 0 }); return;      // ครึ่งหนึ่งโผล่มาจากข้างหลัง วิ่งตามอยู่ครู่หนึ่งแล้วแซงขึ้นไปนำ
     }
@@ -900,6 +972,13 @@ class Sim {
   }
   // ฟินาเล่คุกกี้ผลัด: วิ่งสลับแซงกันกลางจอ แล้วค่อย ๆ เข้ามาใกล้ให้เลือก  เก็บได้ตัวหนึ่ง ที่เหลือ (gone) เร่งหนีออกนอกจอ
   runPack(base, g, hop) {
+    if (this.pack[0].way === 'tease') {                                        // วิ่งผ่านแกล้ง: ทางเดียวกัน จังหวะกระโดดเดียวกัน เก็บไม่ได้
+      for (const m of this.pack) {
+        m.px = m.x; m.py = m.y; m.x += DT * (m.back ? this.speed + 330 : base * 0.12);
+        if (m.grounded && Math.abs(m.x - this.x) < 520 && (m.wait -= DT) <= 0) { m.wait = 0.5; m.vy = hop * 0.62; m.grounded = false; } this.trail(m, g, hop);
+      }
+      this.pack = this.pack.filter(m => m.back ? m.x < this.x + this.view + 240 : m.x > this.x - 520); if (!this.pack.length) this.mateWait = RELAY.missed; return;
+    }
     const n = this.pack.length, busy = this.busy; if (!busy) this.packAge += DT;
     const t = this.packAge, middle = Math.max(110, 560 - Math.max(0, t - RELAY.weave) * 75);
     if (t > RELAY.stay && !this.pack[0].gone) { for (const m of this.pack) m.gone = true; this.mateWait = RELAY.missed; }
@@ -1014,6 +1093,7 @@ class Sim {
   smite() {
     const s = SKILL.ch28, k = this.strike, f = this.foe;
     if (!k) {
+      if (this.fighting && (!f || f.mood === 'down')) return;                 // ด่านเปล่าแจกเยลลี่ไม่มีหลุม
       if (f && (f.wind || f.stomp || f.float || this.canes.length || f.shots && f.shots.length)) return;      // ไม่ทุบหลุมซ้อนกับท่าของบอส
       if (this.cookie === 'ch28' && (this.petAge < s.full || this.petWait > 0) || this.call || this.dart.trip || this.phase || this.blast || this.magnet || this.missed && this.safe > 0 || this.x > this.end - 8500 || (this.strikeWait -= DT) > 0) return;
       let i = Math.ceil((this.x + this.speed * s.dash + 300) / TILE); if ([-1, 0, 1, 2, 3, 4, 5, 6].some(n => (this.y < 60 ? '~0' : ':~0').includes(this.tileAt((i + n + 0.5) * TILE)))) return;
@@ -1183,4 +1263,4 @@ class Sim {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { Sim, BRAVE, RIVAL, SNOW, FLAKE, PETS, sceneAt, RAW, SHAPES, FINALE, GRAND, HUGE, ITEM, COOKIES, SKILL, LEVEL, LENGTH, TILE, DT };
+if (typeof module !== 'undefined') module.exports = { Sim, WORDS, dotsOf, BRAVE, RIVAL, SNOW, FLAKE, PETS, sceneAt, RAW, SHAPES, FINALE, GRAND, HUGE, ITEM, COOKIES, SKILL, LEVEL, LENGTH, TILE, DT };
