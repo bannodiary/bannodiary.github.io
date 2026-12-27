@@ -1,0 +1,29 @@
+{
+ "nickname": "แม่",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "first_met_year": 2000,
+ "friendship_years": 26,
+ "family": true,
+ "dump": {
+  "total_slots": 336,
+  "slots": 63,
+  "airtime": 18.8,
+  "rank": 1,
+  "total_people": 28,
+  "all_rank": 1,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 20,
+  "airtime": 5.56,
+  "rank": 4
+ },
+ "achievements": [
+  "new_champion",
+  "record_breaker",
+  "the_og"
+ ],
+ "sealed": 2,
+ "k": "BYLcValWfiD3DA92c9SJBBkYKrP4pBw66GddiA5Inbk"
+}

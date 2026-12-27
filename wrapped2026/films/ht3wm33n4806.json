@@ -13,7 +13,13 @@
   "total_slots": 336,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 199
+  "total_people": 172,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 52
  },
  "achievements": [
   {
@@ -33,6 +39,6 @@
    2026
   ]
  },
- "sealed": 1,
+ "sealed": 2,
  "k": "eUU77o4mUbbNTaS5eyy-QgxkGbJwXLlkycF3wBTObKI"
 }

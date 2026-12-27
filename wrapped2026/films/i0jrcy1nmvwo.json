@@ -3,14 +3,13 @@
  "story_type": "long_time",
  "dump": {
   "total_slots": 336,
-  "slots": 1,
-  "airtime": 0.3,
-  "rank": 124,
-  "total_people": 199
+  "slots": 2,
+  "airtime": 0.6,
+  "rank": 58,
+  "total_people": 172,
+  "all_rank": 81,
+  "all_people": 200
  },
- "achievements": [
-  "rare_cameo"
- ],
  "sealed": 2,
  "k": "VpluxotV5E4lajACxZn8BeVLtUVO_fOQQ9F1pyn6gak"
 }

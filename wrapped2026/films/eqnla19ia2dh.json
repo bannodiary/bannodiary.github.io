@@ -1,0 +1,26 @@
+{
+ "nickname": "เดฟ",
+ "story_type": "long_time",
+ "origin": {
+  "name": "โบสถ์พระสิริ"
+ },
+ "away": true,
+ "squad": {
+  "name": "โบสถ์พระสิริ",
+  "size": 12
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 32
+ },
+ "sealed": 2,
+ "k": "2sQD5ybNXI6voxpJszMEN5Mq5gtxk9-Rej598VsC2JE"
+}

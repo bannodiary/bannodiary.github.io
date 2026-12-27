@@ -1,0 +1,30 @@
+{
+ "nickname": "อาจารย์แมรี่",
+ "story_type": "long_time",
+ "first_met_year": 2019,
+ "friendship_years": 7,
+ "origin": {
+  "name": "PSU"
+ },
+ "squad": {
+  "name": "PSU",
+  "size": 59
+ },
+ "universes": 4,
+ "dump": {
+  "total_slots": 336,
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 103,
+  "total_people": 172,
+  "all_rank": 129,
+  "all_people": 200
+ },
+ "achievements": [
+  "the_og",
+  "multiverse",
+  "rare_cameo"
+ ],
+ "sealed": 2,
+ "k": "TRO4mHrniOvHqTCq89EPIuEKM1gY8aPCRYe7Lwj5qlY"
+}

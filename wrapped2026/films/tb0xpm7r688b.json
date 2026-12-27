@@ -1,0 +1,28 @@
+{
+ "nickname": "ผ่อผ่อฟุน",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "family": true,
+ "away": true,
+ "squad": {
+  "name": "ญาติ",
+  "size": 31
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 28,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 16
+ },
+ "sealed": 2,
+ "k": "WLcz0fcANq34d3XuG-S6j0fUG7GMw7eKzvDqPixBptk"
+}

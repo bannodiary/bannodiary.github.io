@@ -1,0 +1,28 @@
+{
+ "nickname": "อิฐ",
+ "story_type": "long_time",
+ "first_met_year": 2014,
+ "friendship_years": 12,
+ "origin": {
+  "name": "Yorwor"
+ },
+ "away": true,
+ "squad": {
+  "name": "Yorwor",
+  "size": 67
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "achievements": [
+  "the_og",
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "9ntKh7rxE7ePZJXikX8hmphTVbb607QVWMSYmcIxwKk"
+}

@@ -1,0 +1,32 @@
+{
+ "nickname": "อาม่า",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "family": true,
+ "squad": {
+  "name": "ญาติ",
+  "size": 31
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 17,
+  "airtime": 5.1,
+  "rank": 6,
+  "total_people": 28,
+  "all_rank": 8,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 4,
+  "airtime": 1.11,
+  "rank": 9
+ },
+ "achievements": [
+  "record_breaker"
+ ],
+ "sealed": 2,
+ "k": "kcS6h1fAv7lsPl36CG4e60tdfq4nebpMfuoJ1N3IyoQ"
+}

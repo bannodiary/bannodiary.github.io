@@ -1,0 +1,28 @@
+{
+ "nickname": "พ่อ",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "first_met_year": 2000,
+ "friendship_years": 26,
+ "family": true,
+ "dump": {
+  "total_slots": 336,
+  "slots": 48,
+  "airtime": 14.3,
+  "rank": 2,
+  "total_people": 28,
+  "all_rank": 2,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 25,
+  "airtime": 6.94,
+  "rank": 3
+ },
+ "achievements": [
+  "record_breaker",
+  "the_og"
+ ],
+ "sealed": 2,
+ "k": "FpIC6t-gLrHN-TMu79Qx-FwW68PwEnaFObmTIuZowaw"
+}

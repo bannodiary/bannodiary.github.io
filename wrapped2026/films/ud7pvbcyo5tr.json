@@ -6,6 +6,11 @@
  "origin": {
   "name": "BangkokDesignWeek2023"
  },
+ "away": true,
+ "squad": {
+  "name": "BangkokDesignWeek2023",
+  "size": 3
+ },
  "hall": [
   {
    "year": 2025,
@@ -16,12 +21,13 @@
   "total_slots": 336,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 199
+  "total_people": 172,
+  "all_people": 200
  },
  "prev": {
   "slots": 2,
   "airtime": 0.56,
-  "rank": 44
+  "rank": 32
  },
  "sealed": 2,
  "k": "FO7OPZtotl1llPnj9UI7WZhfyAUPkQJVUqgriwcI3So"

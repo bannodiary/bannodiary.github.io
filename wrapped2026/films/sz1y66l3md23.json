@@ -1,0 +1,26 @@
+{
+ "nickname": "โมนา",
+ "story_type": "long_time",
+ "origin": {
+  "name": "PSU"
+ },
+ "squad": {
+  "name": "PSU",
+  "size": 59
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 3,
+  "airtime": 0.9,
+  "rank": 33,
+  "total_people": 172,
+  "all_rank": 56,
+  "all_people": 200
+ },
+ "achievements": [
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "147O_CFB3H_q86tg1VMKv0zWLXSiMptAMaiItleUv84"
+}

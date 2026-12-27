@@ -1,0 +1,30 @@
+{
+ "nickname": "จาจ้า",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "away": true,
+ "squad": {
+  "name": "YWC",
+  "size": 38
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 32
+ },
+ "achievements": [
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "MqQwfZ4qTHTrzpsdnMVDUtt9z2nhGkzU4Ly9Rt1WoxA"
+}

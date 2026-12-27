@@ -1,0 +1,28 @@
+{
+ "nickname": "อาจารย์ดีมี่",
+ "story_type": "long_time",
+ "first_met_year": 2018,
+ "friendship_years": 8,
+ "origin": {
+  "name": "PSU"
+ },
+ "away": true,
+ "squad": {
+  "name": "PSU",
+  "size": 59
+ },
+ "universes": 3,
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "achievements": [
+  "the_og",
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "Z-jbEw-sb8uwnT6OTNEkvl81KiEt3xSNZVqlHoxRfzE"
+}

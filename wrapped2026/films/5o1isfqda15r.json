@@ -1,0 +1,26 @@
+{
+ "nickname": "ทราย",
+ "story_type": "long_time",
+ "origin": {
+  "name": "โบสถ์พระสิริ"
+ },
+ "away": true,
+ "squad": {
+  "name": "โบสถ์พระสิริ",
+  "size": 12
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 52
+ },
+ "sealed": 2,
+ "k": "ebc7rXmckAHr2gYvGafEG2d4TQxSh1t58_Ox_fT0EIs"
+}

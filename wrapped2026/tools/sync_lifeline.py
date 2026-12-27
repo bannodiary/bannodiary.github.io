@@ -284,8 +284,9 @@ class Dumps:
 def main(base):
     data = base / 'system' / 'data'
     T = {n: rows(data / f'{n}.csv') for n in ('people', 'events', 'awards', 'collectibles', 'design_prints', 'taglib')}
-    people = [p for p in T['people'] if p['role'] != 'self']
+    people = [p for p in T['people'] if p['role'] not in ('self', 'entity')]
     ok = {p['id'] for p in people}
+    fam = {p['id'] for p in people if p['role'] == 'family'}   # they are there from 1 January, so they are counted on their own
     old = {r['person_id']: r for r in rows(PRIV / 'people.csv')}
     if (PRIV / 'people.csv').exists():
         b = PRIV / 'backup' / datetime.datetime.now().strftime('%Y%m%d-%H%M'); b.mkdir(parents=True, exist_ok=True)
@@ -297,7 +298,7 @@ def main(base):
     met = {}
     for a in T['awards']:
         if a['year'] == str(YEAR) and a['kind'] == 'met' and a['date']:
-            for pid in lst(a['people']): met[pid] = min(a['date'], met.get(pid, '9'))
+            for pid in set(lst(a['people'])) - fam: met[pid] = min(a['date'], met.get(pid, '9'))
     order = {pid: i for i, (pid, _) in enumerate(sorted(met.items(), key=lambda kv: (kv[1], kv[0])), 1)}
 
     ev = defaultdict(list)
@@ -329,7 +330,7 @@ def main(base):
                   'universes': '|'.join(t for t in tags if t not in outside), 'aliases': '|'.join(lst(p['aliases'])),
                   'unexpected': 'yes' if on(p['wrap_unexpected']) or p['story_type'] == 'unexpected' else 'no',
                   'first_met_date': met.get(p['id'], p['met']) if year(p['met']) == YEAR else p['met'],
-                  'met_this_year': met.get(p['id'], ''), 'met_no': order.get(p['id'], ''), 'met_of': len(order), 'avoid': 'yes' if p['apart_reason'] == 'conflict' else 'no',
+                  'met_this_year': met.get(p['id'], ''), 'met_no': order.get(p['id'], ''), 'met_of': len(order), 'avoid': 'yes' if p['apart_reason'] == 'conflict' else 'no', 'family': 'yes' if p['id'] in fam else 'no',
                   'memorial_ok': was.get('memorial_ok', ''), 'wish_next': was.get('wish_next', ''), 'message': p['message'] or was.get('message', '')})
     def put(name, head, data_):
         with (PRIV / name).open('w', encoding='utf-8-sig', newline='') as fh:
@@ -348,8 +349,8 @@ def main(base):
         for who in D.cells[r['id']].values(): prev.update(x for x in who if x in ok)
     for p in people:
         if p['prev_slots'].isdigit() and int(p['prev_slots']): prev[p['id']] = int(p['prev_slots'])
-    put('prev_stats.csv', ['person_id', 'slots', 'airtime', 'rank', 'total_slots'],
-        [[pid, n, round(n / total * 100, 2) if total else '', 1 + sum(v > n for v in prev.values()), total] for pid, n in prev.most_common()])
+    put('prev_stats.csv', ['person_id', 'slots', 'airtime', 'rank', 'total_slots', 'all_rank'],   # rank: among family, or among everyone else
+        [[pid, n, round(n / total * 100, 2) if total else '', 1 + sum(v > n for q, v in prev.items() if (q in fam) == (pid in fam)), total, 1 + sum(v > n for v in prev.values())] for pid, n in prev.most_common()])
     put('achievements.csv', ['person_id', 'year', 'achievement_id', 'title', 'desc', 'kind'],
         [[pid, a['year'], '', 'Banno Award: ' + a['category'], a['note'], a['tier'] or 'gold'] for a in T['awards'] if a['kind'] == 'special' and a['category'] for pid in lst(a['people']) if pid in ok])
     put('collectibles.csv', ['person_id', 'year', 'edition', 'serial', 'received_date', 'access_token'],

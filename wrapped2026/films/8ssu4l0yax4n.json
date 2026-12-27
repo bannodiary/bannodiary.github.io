@@ -6,6 +6,7 @@
  "origin": {
   "name": "เพิ่มชื่อStickersLine"
  },
+ "away": true,
  "universes": 5,
  "hall": [
   {
@@ -17,12 +18,13 @@
   "total_slots": 336,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 199
+  "total_people": 172,
+  "all_people": 200
  },
  "prev": {
   "slots": 1,
   "airtime": 0.28,
-  "rank": 67
+  "rank": 52
  },
  "achievements": [
   "the_og",

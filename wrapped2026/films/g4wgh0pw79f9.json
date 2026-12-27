@@ -1,0 +1,26 @@
+{
+ "nickname": "เอ๊ย",
+ "story_type": "long_time",
+ "origin": {
+  "name": "เพื่อนพี่มะมุก"
+ },
+ "away": true,
+ "squad": {
+  "name": "เพื่อนพี่มะมุก",
+  "size": 7
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 52
+ },
+ "sealed": 2,
+ "k": "iVrsOmdI8e6zLqEDYVpcWatOHPbu9oIK41FyexCpXvM"
+}

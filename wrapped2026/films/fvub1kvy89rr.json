@@ -1,0 +1,32 @@
+{
+ "nickname": "โจแอน",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "family": true,
+ "squad": {
+  "name": "ญาติ",
+  "size": 31
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 10,
+  "airtime": 3.0,
+  "rank": 13,
+  "total_people": 28,
+  "all_rank": 19,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 7,
+  "airtime": 1.94,
+  "rank": 5
+ },
+ "achievements": [
+  "record_breaker"
+ ],
+ "sealed": 2,
+ "k": "gkqDla1Ret3lfjcSUqBWEVKpsvatdCVerp8OVFpN0kI"
+}

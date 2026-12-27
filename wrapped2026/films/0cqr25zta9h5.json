@@ -1,0 +1,26 @@
+{
+ "nickname": "ปิ่น",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Yorwor"
+ },
+ "away": true,
+ "squad": {
+  "name": "Yorwor",
+  "size": 67
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 52
+ },
+ "sealed": 2,
+ "k": "6XWmw6vWS-TF-t5fbHswrxpVO5CxCZi7KFiEqdmFm9Y"
+}

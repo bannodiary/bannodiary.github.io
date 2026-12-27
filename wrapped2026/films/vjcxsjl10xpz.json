@@ -5,16 +5,19 @@
  "origin": {
   "name": "ญาติ"
  },
+ "family": true,
  "squad": {
   "name": "ญาติ",
-  "size": 15
+  "size": 31
  },
  "dump": {
   "total_slots": 336,
   "slots": 8,
   "airtime": 2.4,
-  "rank": 22,
-  "total_people": 199
+  "rank": 14,
+  "total_people": 28,
+  "all_rank": 24,
+  "all_people": 200
  },
  "sealed": 2,
  "k": "14YdGwE1oTn4d_IjjYk8N1wvkYIE6Z28-TjwooU2DCU"

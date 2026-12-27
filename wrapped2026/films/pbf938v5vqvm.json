@@ -1,0 +1,21 @@
+{
+ "nickname": "เอิร์น",
+ "story_type": "long_time",
+ "origin": {
+  "name": "โบสถ์พระสิริ"
+ },
+ "away": true,
+ "squad": {
+  "name": "โบสถ์พระสิริ",
+  "size": 12
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "sealed": 2,
+ "k": "n_uH4fWzivpJQAzg0xo2KRaFqztg9PuWJ9YbmoRzvtc"
+}

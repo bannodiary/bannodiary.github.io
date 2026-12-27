@@ -1,0 +1,23 @@
+{
+ "nickname": "อี้หลิน",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "family": true,
+ "away": true,
+ "squad": {
+  "name": "ญาติ",
+  "size": 31
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 28,
+  "all_people": 200
+ },
+ "sealed": 2,
+ "k": "BJNFTxb49IYn-6u8--eGLCSxhK-N5GtMH02jKLYh2Nc"
+}

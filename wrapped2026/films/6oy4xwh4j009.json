@@ -1,0 +1,28 @@
+{
+ "nickname": "หยีม๊อย",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "family": true,
+ "away": true,
+ "squad": {
+  "name": "ญาติ",
+  "size": 31
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 28,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 13
+ },
+ "sealed": 2,
+ "k": "26hd_TmE0Lf6QyYRyvFegW6ZrKkNGEztFgRmaYZGLjA"
+}

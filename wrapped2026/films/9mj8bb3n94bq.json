@@ -10,17 +10,18 @@
  },
  "dump": {
   "total_slots": 336,
-  "slots": 1,
-  "airtime": 0.3,
-  "rank": 124,
-  "total_people": 199
+  "slots": 3,
+  "airtime": 0.9,
+  "rank": 33,
+  "total_people": 172,
+  "all_rank": 56,
+  "all_people": 200
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลขอบพระคุณผู้ทรงคุณวุฒิ",
    "kind": "gold"
-  },
-  "rare_cameo"
+  }
  ],
  "card": {
   "editions": [

@@ -1,0 +1,26 @@
+{
+ "nickname": "ริน",
+ "story_type": "long_time",
+ "origin": {
+  "name": "เพื่อนพี่มะมุก"
+ },
+ "away": true,
+ "squad": {
+  "name": "เพื่อนพี่มะมุก",
+  "size": 7
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 2,
+  "airtime": 0.56,
+  "rank": 32
+ },
+ "sealed": 2,
+ "k": "PverR2FG7wHKLN-yGt68HYQsMjeuUVAXwq9eh2j2K4s"
+}

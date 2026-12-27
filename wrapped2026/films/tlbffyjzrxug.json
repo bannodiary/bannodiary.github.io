@@ -1,0 +1,32 @@
+{
+ "nickname": "อาจารย์ธีมา",
+ "story_type": "long_time",
+ "origin": {
+  "name": "PSU"
+ },
+ "squad": {
+  "name": "PSU",
+  "size": 59
+ },
+ "universes": 5,
+ "dump": {
+  "total_slots": 336,
+  "slots": 2,
+  "airtime": 0.6,
+  "rank": 58,
+  "total_people": 172,
+  "all_rank": 81,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 52
+ },
+ "achievements": [
+  "record_breaker",
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "lq4ektCnnICGsKVWWR4W_VN6Ee6Dc68R5rHDJxG6uMo"
+}

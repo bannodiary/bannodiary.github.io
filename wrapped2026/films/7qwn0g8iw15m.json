@@ -1,0 +1,25 @@
+{
+ "nickname": "แจ็กกี้",
+ "story_type": "long_time",
+ "origin": {
+  "name": "PSU"
+ },
+ "away": true,
+ "squad": {
+  "name": "PSU",
+  "size": 59
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "achievements": [
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "RlJKFFtU8iXlsysn__MTPKgT06LFwrzDPOD7jXOxG2o"
+}

@@ -1,0 +1,23 @@
+{
+ "nickname": "มาร์",
+ "story_type": "long_time",
+ "first_met_year": 2021,
+ "friendship_years": 5,
+ "origin": {
+  "name": "รางวัลพระราชทาน"
+ },
+ "away": true,
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "achievements": [
+  "the_og",
+  "anniversary"
+ ],
+ "sealed": 2,
+ "k": "yi6OnsNCeX1XiO_SfAY0JAy9u75SPtu5HUbE14S1wYY"
+}

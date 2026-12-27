@@ -26,9 +26,9 @@ const Card = (() => {
 
   // what the moon says, then at most three numbers; nothing is told twice
   function said(f) {
-    const D = f.dump?.slots > 0 ? f.dump : null, F = f.facts || {}, pal = F.partner?.who?.[0], fy = f.friendship_years, L = [], add = (ok, v, l) => ok && L.length < 3 && L.push([v, l]);
-    const big = D ? [D.slots, 'เฟรมในปี 2026'] : fy >= 1 ? [fy, 'ปีที่รู้จักกัน'] : f.newbie ? [f.newbie.no, 'เพื่อนใหม่คนที่'] : [2026, 'ปีของเรา'];
-    add(D?.rank, `#${D?.rank}`, `จาก ${D?.total_people} คนใน Dump`); add(pal, pal?.name, `ออกเฟรมด้วยกัน ${pal?.n} ครั้ง`); add(D && fy >= 1, `${fy} ปี`, 'ที่รู้จักกัน'); add(D && f.newbie, `คนที่ ${f.newbie?.no}`, 'เพื่อนใหม่ปี 2026'); add(f.met?.date, f.met && Data.day(f.met.date), 'วันแรกที่เจอปีนี้'); add(F.streak >= 2, `${F.streak} เดือน`, 'อยู่ใน Dump ติดกัน'); add(f.universes >= 2, `${f.universes}`, 'จักรวาลที่เจอกัน'); add(f.card?.collector_number, `#${f.card?.collector_number}`, 'ผู้สะสมการ์ด');
+    const D = f.dump?.slots > 0 ? f.dump : null, F = f.facts || {}, pal = F.partner?.who?.[0], fy = f.friendship_years, old = Data.past(f), L = [], add = (ok, v, l) => ok && L.length < 3 && L.push([v, l]);
+    const big = D ? [D.slots, 'เฟรมในปี 2026'] : old ? [old, 'เฟรมที่ผ่านมา'] : fy >= 1 ? [fy, 'ปีที่รู้จักกัน'] : f.newbie ? [f.newbie.no, 'เพื่อนใหม่คนที่'] : [2026, 'ปีของเรา'];
+    add(D?.rank, `#${D?.rank}`, D && Data.group(f)); add(pal, pal?.name, `ออกเฟรมด้วยกัน ${pal?.n} ครั้ง`); add((D || old) && fy >= 1, `${fy} ปี`, 'ที่รู้จักกัน'); add(D && f.newbie, `คนที่ ${f.newbie?.no}`, 'เพื่อนใหม่ปี 2026'); add(f.met?.date, f.met && Data.day(f.met.date), 'วันแรกที่เจอปีนี้'); add(F.streak >= 2, `${F.streak} เดือน`, 'อยู่ใน Dump ติดกัน'); add(f.universes >= 2, `${f.universes}`, 'จักรวาลที่เจอกัน'); add(f.card?.collector_number, `#${f.card?.collector_number}`, 'ผู้สะสมการ์ด');
     return { big, L };
   }
   function paint(x, C, bank) {
@@ -41,7 +41,7 @@ const Card = (() => {
     const [moon, bank, ...ims] = await Promise.all([load('assets/sky/moon.webp'), load('assets/sky/bank.webp'), ...K.months.map((m) => load(m.pic && (m.pic.crop || m.pic.src)))]);
     paint(x, C, bank);
     // a row the person does not have gives its room to the others
-    const story = Data.STORY[f.story_kind] || Data.STORY[f.story_type]; x.font = `500 36px ${T}`; const say = story ? wrap(x, story, 860) : [], tall = 860 + 178 + say.length * 54 + (L.length ? 190 : 0) + (aw ? 120 : 0), drop = Math.max(0, (1560 - tall) / 2);
+    const story = Data.story(f); x.font = `500 36px ${T}`; const say = story ? wrap(x, story, 860) : [], tall = 860 + 178 + say.length * 54 + (L.length ? 190 : 0) + (aw ? 120 : 0), drop = Math.max(0, (1560 - tall) / 2);
     const cy = 690 + drop * .8, R = 352, at = (i, r) => { const a = (i + 1) * Math.PI / 6 - Math.PI / 2; return [540 + Math.cos(a) * r, cy + Math.sin(a) * r]; };
     mid(x, "Banno's Diary 2026 Wrapped", 540, 176 + drop * .45, `600 38px ${E}`, C.num);
     // the moon and its hours
@@ -67,16 +67,18 @@ const Card = (() => {
   const round = (x, im, q, a, b, r, ring) => { x.save(); x.shadowColor = 'rgba(5,8,40,.45)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = ring; x.beginPath(); x.arc(a, b, r + 5, 0, 7); x.fill(); x.restore(); x.save(); x.beginPath(); x.arc(a, b, r, 0, 7); x.clip(); cover(x, im, q, a - r, b - r, r * 2, r * 2); x.restore(); };
   const bar = (x, a, b, w, h, col, side) => { const r = Math.min(10, w / 2, h / 2); x.fillStyle = col; x.beginPath(); x.roundRect(a, b, w, h, side ? [0, r, r, 0] : [r, r, 0, 0]); x.fill(); };
 
-  async function stats(f, tone) {
-    const x = await sheet(), C = TONES[tone], { big, L } = said(f), { m, months, Y, who } = counts(f), K = Data.clock(f), aw = Data.awards(f)[0], M = 90, B = 900;
+  // G: the same page for the whole family
+  async function stats(f, tone, G) {
+    const x = await sheet(), C = TONES[tone], { L } = said(f), big = G ? [G.frames, 'เฟรมที่มีครอบครัวเรา'] : said(f).big, { Y, who } = counts(f), m = G ? G.m26 : counts(f).m, months = m.filter(Boolean).length, K = Data.clock(f), aw = G ? { t: `${f.name} อยู่อันดับ ${f.dump.rank} ของบ้าน` } : Data.awards(f)[0], M = 90, B = 900;
     const main = months ? m.map((n, i) => [Data.MON[i], n]) : Y, top = Math.max(...main.map((q) => q[1])), bi = main.findIndex((q) => q[1] === top), pic = months && K.months[bi].pic;
     const [bank, face, ...ims] = await Promise.all([load('assets/sky/bank.webp'), load(pic && (pic.crop || pic.src)), ...who.map((w) => load(w.pic && (w.pic.crop || w.pic.src)))]);
     paint(x, C, bank);
-    const years = months && Y.length > 1 ? Y : [], lists = years.length || who.length, rest = lists ? [] : L.filter((r) => r[0][0] !== '#' || !f.dump?.rank), rows = Math.max(years.length, who.length), grow = lists ? 0 : rest.length ? 230 : 330, drop = aw ? 0 : 40;
-    left(x, "Banno's Diary 2026 Wrapped", M, 190 + drop, `600 34px ${E}`, C.num, B); left(x, f.name, M, 310 + drop, `600 96px ${T}`, C.ink, B);
+    const years = G ? G.top.map((p) => [p.name, p.n, p.me]) : months && Y.length > 1 ? Y : [], lists = years.length || who.length, rest = lists ? [] : L.filter((r) => r[0][0] !== '#' || !f.dump?.rank), rows = Math.max(years.length, who.length), grow = lists ? 0 : rest.length ? 230 : 330, drop = aw ? 0 : 40;
+    left(x, "Banno's Diary 2026 Wrapped", M, 190 + drop, `600 34px ${E}`, C.num, B); left(x, G ? 'ครอบครัวของเรา' : f.name, M, 310 + drop, `600 96px ${T}`, C.ink, B);
     // the number, by its ink on the left edge
     const t = String(big[0]), sz = t.length > 3 ? 230 : 330, by = 610 + drop; x.font = `600 ${sz}px ${E}`; const q = x.measureText(t); x.fillStyle = C.num; x.fillText(t, M + q.actualBoundingBoxLeft, by);
-    const nx = M + q.actualBoundingBoxLeft + q.actualBoundingBoxRight + 44, rk = f.dump?.slots > 0 && f.dump.rank; left(x, big[1], nx, by - (rk ? 122 : 6), `600 44px ${T}`, C.num, 990 - nx); if (rk) { left(x, `อันดับ ${rk}`, nx, by - 50, `600 56px ${T}`, C.ink, 990 - nx); left(x, `จาก ${f.dump.total_people} คนใน Dump`, nx, by - 2, `500 32px ${T}`, C.soft, 990 - nx); }
+    const nx = M + q.actualBoundingBoxLeft + q.actualBoundingBoxRight + 44, D = f.dump, rk = D?.slots > 0 && D.rank, two = rk && (G || D.all_rank) ? 48 : 0; left(x, big[1], nx, by - (rk ? 122 + two : 6), `600 44px ${T}`, C.num, 990 - nx);
+    if (rk) { const s = G ? [`${G.people} คนในบ้าน`, `จากทั้งหมด ${D.total_slots} เฟรมในปี 2026`, G.most > 2 && `รวมกันเยอะสุด ${G.most} คนในเฟรมเดียว`] : [`อันดับ ${rk}`, Data.group(f), two && `นับรวมทุกคน อันดับ ${D.all_rank} จาก ${D.all_people}`]; left(x, s[0], nx, by - 50 - two, `600 56px ${T}`, C.ink, 990 - nx); left(x, s[1], nx, by - 2 - two, `500 32px ${T}`, C.soft, 990 - nx); if (s[2]) left(x, s[2], nx, by - 2, `500 32px ${T}`, C.soft, 990 - nx); }
     // frames by month (or by year): one colour, the best one lit
     const base = 1130 + grow + drop, tall = 250 + grow, step = B / main.length, bw = Math.min(months ? 46 : 84, step * .62), hl = months ? 'เฟรมในแต่ละเดือน' : 'เฟรมในแต่ละปี', hf = `600 32px ${T}`; x.font = hf;
     left(x, hl, face && bi < main.length / 2 ? M + B - x.measureText(hl).width : M, 712 + drop, hf, C.soft, 420); // on the side the tall one is not
@@ -84,9 +86,9 @@ const Card = (() => {
       if (n) mid(x, String(n), cx, base - h - 26, `600 ${hi ? 40 : 28}px ${T}`, hi ? C.num : C.soft); mid(x, l, cx, base + 32, `${hi ? 600 : 500} 25px ${T}`, hi ? C.num : C.soft, step - 6); if (hi && face) round(x, face, pic, cx, base - h - 112, 52, C.hi); });
     x.fillStyle = C.line; x.fillRect(M, base, B, 2);
     // two short lists: the years, and who was there
-    const y0 = base + 128, two = years.length && who.length, w = two ? 410 : B, list = (a, name, R) => { left(x, name, a, y0, `600 32px ${T}`, C.soft, w); const mx = Math.max(...R.map((r) => r.n)); R.forEach((r, i) => { const y = y0 + 62 + i * (R.length > 4 ? 58 : 74); let s = a; if (r.im) { round(x, r.im, r.q, a + 28, y, 26, '#fffdf8'); s += 72; } left(x, r.l, s, y + 11, `600 32px ${T}`, C.ink, r.im ? 138 : 118); const bx = s + (r.im ? 152 : 130), room = a + w - 56 - bx, len = Math.max(r.n ? 8 : 0, room * r.n / mx); if (len) bar(x, bx, y - 11, len, 22, r.hi ? C.hi : C.bar, true); left(x, String(r.n), bx + len + 14, y + 11, `600 32px ${T}`, r.hi ? C.num : C.ink, 60); }); };
-    if (years.length) list(M, 'เฟรมในแต่ละปี', years.map(([l, n]) => ({ l, n, hi: l === '2026' })));
-    const a2 = years.length ? 580 : M; if (who.length) list(a2, 'ออกเฟรมด้วยกันบ่อยสุด', who.map((p, i) => ({ l: p.name, n: p.n, im: ims[i], q: p.pic, hi: false })));
+    const y0 = base + 128, pair = years.length && who.length, w = pair ? 410 : B, list = (a, name, R) => { left(x, name, a, y0, `600 32px ${T}`, C.soft, w); const mx = Math.max(...R.map((r) => r.n)); R.forEach((r, i) => { const y = y0 + 62 + i * (R.length > 4 ? 58 : 74); let s = a; if (r.im) { round(x, r.im, r.q, a + 28, y, 26, '#fffdf8'); s += 72; } left(x, r.l, s, y + 11, `600 32px ${T}`, C.ink, r.im ? 138 : 118); const bx = s + (r.im ? 152 : 130), room = a + w - 56 - bx, len = Math.max(r.n ? 8 : 0, room * r.n / mx); if (len) bar(x, bx, y - 11, len, 22, r.hi ? C.hi : C.bar, true); left(x, String(r.n), bx + len + 14, y + 11, `600 32px ${T}`, r.hi ? C.num : C.ink, 60); }); };
+    if (years.length) list(M, G ? 'ใครอยู่ในเฟรมบ่อยสุด' : 'เฟรมในแต่ละปี', years.map(([l, n, me]) => ({ l, n, hi: me || l === '2026' })));
+    const a2 = years.length ? 580 : M; if (who.length) list(a2, G ? `อยู่เฟรมเดียวกับ${f.name}` : 'ออกเฟรมด้วยกันบ่อยสุด', who.map((p, i) => ({ l: p.name, n: p.n, im: ims[i], q: p.pic, hi: false })));
     rest.forEach(([v, l], i) => { const w = B / rest.length, a = M + i * w; left(x, v, a, y0 + 20, `600 58px ${T}`, C.num, w - 30); left(x, l, a, y0 + 68, `500 30px ${T}`, C.soft, w - 30); });
     if (aw) { const y = 1668; star(x, M + 26, y - 12, 30); left(x, aw.t, M + 70, y, `600 38px ${T}`, C.ink, 820); }
     return x.canvas.toDataURL('image/jpeg', .93);
@@ -122,5 +124,5 @@ const Card = (() => {
     else { await sky(x, 0, 0); const P = { 1: [[540, 860, 800, -2]], 2: [[360, 590, 570, -4], [720, 1160, 570, 3]], 3: [[310, 520, 480, -4], [770, 640, 480, 3], [470, 1250, 500, -1]], 4: [[295, 490, 460, -3], [785, 560, 460, 3], [295, 1160, 460, 2], [785, 1230, 460, -3]], 5: [[285, 420, 400, -3], [795, 460, 400, 3], [540, 885, 400, 1], [285, 1310, 400, 3], [795, 1350, 400, -3]] }[n]; P.forEach(([cx, cy, w, a], i) => { x.save(); x.translate(cx, cy); x.rotate(a * Math.PI / 180); print(x, ims[i], L[i], w, w * 256 / 216, 16, 44); x.restore(); }); }
     const g = x.createLinearGradient(0, H - 330, 0, H); g.addColorStop(0, 'rgba(6,11,44,0)'); g.addColorStop(.55, 'rgba(6,11,44,.72)'); g.addColorStop(1, 'rgba(6,11,44,.94)'); x.fillStyle = g; x.fillRect(0, H - 330, W, 330); text(x, title, 540, H - 122, `600 48px ${T}`, '#fff', 960); text(x, `${span}, Banno's Diary 2026`, 540, H - 62, `500 32px ${T}`, GOLD, 960); return x.canvas.toDataURL('image/jpeg', .92);
   }
-  return { sum, dump, TONES, styles };
+  return { sum, clan: (f) => stats(f, 'dusk', f.clan), dump, TONES, styles };
 })();

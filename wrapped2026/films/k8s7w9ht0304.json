@@ -1,0 +1,28 @@
+{
+ "nickname": "อาจารย์ชืมเรย์",
+ "story_type": "long_time",
+ "first_met_year": 2018,
+ "friendship_years": 8,
+ "origin": {
+  "name": "PSUIC Teacher"
+ },
+ "away": true,
+ "squad": {
+  "name": "PSUIC Teacher",
+  "size": 6
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "achievements": [
+  "the_og",
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "cnMdEr1a-EWGThHR85_GnLorwpqGFpZlJMlA-QB-wtQ"
+}

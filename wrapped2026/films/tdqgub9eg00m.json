@@ -5,21 +5,24 @@
  "origin": {
   "name": "ญาติ"
  },
+ "family": true,
  "squad": {
   "name": "ญาติ",
-  "size": 15
+  "size": 31
  },
  "dump": {
   "total_slots": 336,
   "slots": 1,
   "airtime": 0.3,
-  "rank": 124,
-  "total_people": 199
+  "rank": 27,
+  "total_people": 28,
+  "all_rank": 129,
+  "all_people": 200
  },
  "prev": {
   "slots": 1,
   "airtime": 0.28,
-  "rank": 67
+  "rank": 16
  },
  "achievements": [
   "rare_cameo"

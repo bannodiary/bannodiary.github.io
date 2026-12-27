@@ -1,0 +1,24 @@
+{
+ "nickname": "อี้ยี้",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "family": true,
+ "squad": {
+  "name": "ญาติ",
+  "size": 31
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 4,
+  "airtime": 1.2,
+  "rank": 20,
+  "total_people": 28,
+  "all_rank": 42,
+  "all_people": 200
+ },
+ "sealed": 2,
+ "k": "3gyAIY__f23Ng1X1CZOm6Y-G15OfmgOZTObwq_vfW94"
+}

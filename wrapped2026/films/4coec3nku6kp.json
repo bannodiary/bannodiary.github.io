@@ -8,28 +8,30 @@
  },
  "squad": {
   "name": "Teacher",
-  "size": 12
+  "size": 25
  },
  "universes": 3,
  "dump": {
   "total_slots": 336,
-  "slots": 4,
-  "airtime": 1.2,
-  "rank": 40,
-  "total_people": 199
+  "slots": 5,
+  "airtime": 1.5,
+  "rank": 18,
+  "total_people": 172,
+  "all_rank": 35,
+  "all_people": 200
  },
  "prev": {
   "slots": 3,
   "airtime": 0.83,
-  "rank": 35
+  "rank": 25
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสาขาที่ปรึกษาทองคำ",
    "kind": "gold"
   },
-  "record_breaker",
-  "multiverse"
+  "rising_star",
+  "record_breaker"
  ],
  "card": {
   "editions": [

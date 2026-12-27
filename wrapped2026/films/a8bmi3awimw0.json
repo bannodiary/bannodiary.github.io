@@ -1,0 +1,26 @@
+{
+ "nickname": "อาจารย์วิน",
+ "story_type": "long_time",
+ "origin": {
+  "name": "เพื่อนพี่มะมุก"
+ },
+ "away": true,
+ "squad": {
+  "name": "เพื่อนพี่มะมุก",
+  "size": 7
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 3,
+  "airtime": 0.83,
+  "rank": 25
+ },
+ "sealed": 2,
+ "k": "lyNaFHM14_sbsLVBqH835iizu_B44YO7F9jKVHlQtr8"
+}

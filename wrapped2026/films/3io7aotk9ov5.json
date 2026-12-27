@@ -1,0 +1,21 @@
+{
+ "nickname": "กาย",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Yorwor"
+ },
+ "away": true,
+ "squad": {
+  "name": "Yorwor",
+  "size": 67
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "sealed": 2,
+ "k": "Qy2bzgZcZAL4osobD8VHjt9X8Eh7JAFsDyCBFKUuwfU"
+}

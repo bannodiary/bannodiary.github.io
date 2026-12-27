@@ -1,0 +1,28 @@
+{
+ "nickname": "อาจารย์พนิดา",
+ "story_type": "long_time",
+ "first_met_year": 2020,
+ "friendship_years": 6,
+ "origin": {
+  "name": "PSU"
+ },
+ "away": true,
+ "squad": {
+  "name": "PSU",
+  "size": 59
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "achievements": [
+  "the_og",
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "5pPC8r35G88Y462J7O1_2uJhUlBVDICv4sIBNC_6cxQ"
+}

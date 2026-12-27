@@ -18,7 +18,7 @@
     regular: ['Regular', 'ดูเหมือนว่าปีนี้เราจะมีเรื่องราวร่วมกันอยู่หลายตอนเลยนะ'],
     long_time: ['Long-time Friend', 'ผ่านมาหลายซีซันแล้ว แต่เรื่องราวของเราก็ยังมีตอนใหม่ ๆ'],
     unexpected: ['Unexpected Encounter', 'บางการพบเจอก็ไม่ได้อยู่ในแผน แต่กลับกลายเป็นเรื่องราวที่น่าจดจำ'],
-    no_encounter: ['No Encounter', 'แม้ปีนี้จะไม่มีโอกาสได้เจอกัน แต่เรื่องราวที่เคยเกิดขึ้นก็ยังเป็นส่วนหนึ่งในความทรงจำ'],
+    no_encounter: ['No Encounter', 'แม้ปีนี้จะยังไม่มีเฟรมใหม่ด้วยกัน แต่เรื่องราวที่เคยเกิดขึ้นก็ยังเป็นส่วนหนึ่งในความทรงจำ'],
   };
 
   // finer routes picked in Lifeline (story_kind); anything else falls back to STORY[story_type]
@@ -27,7 +27,7 @@
     family: ['Family', 'ไม่ว่าจะกี่ซีซัน ก็มีกันและกันอยู่ในทุกตอนของเรื่องราว'],
     closer: ['Finally, Our Episode', 'ได้ยินชื่อกันมานาน รู้จักกันมาก็นาน แต่ปีนี้เพิ่งได้คุยกันจริงจังสักที'],
   };
-  const route = (f) => KIND[f.story_kind] || STORY[f.story_type];
+  const route = (f) => (f.away ? STORY.no_encounter : null) || KIND[f.story_kind] || STORY[f.story_type];
 
   const ACH = {
     reigning_champion: ['Reigning Champion', 'อันดับ 1 สองปีติด', 'gold'],
@@ -130,8 +130,8 @@
           return `<div class="pv-reels">${reel(0, 'r1')}${reel(3, 'r2')}</div>`; })()}
         <div class="copy">
           <p class="eyebrow en">Previously on Banno's Diary</p>
-          <p class="lead">ปี 2026 พาฉันไปพบกับผู้คน สถานที่ และเรื่องราวมากมาย</p>
-          <p class="reveal-late">และหนึ่งในนั้น… มีคุณอยู่ด้วย</p>
+          <p class="lead">${f.away ? 'ปี 2026 ผ่านไปไวมาก แต่ม้วนฟิล์มเก่ายังเก็บไว้ครบ' : 'ปี 2026 พาฉันไปพบกับผู้คน สถานที่ และเรื่องราวมากมาย'}</p>
+          <p class="reveal-late">และ${f.away ? 'ใน' : 'หนึ่งใน'}นั้น… มีคุณอยู่ด้วย</p>
           <h2 class="name-glow reveal-later">${esc(f.nickname)}</h2>
         </div>`,
       enter: (el, f, api) => { api.sound.projector(1.6); later(el, 2600, () => { api.sound.sparkle(); api.burstAt(el.querySelector('.name-glow'), { n: 30 }); }); } },
@@ -171,7 +171,7 @@
           ${num(f.met.no) ? `<p>คุณคือคนที่ <b class="num gold">${f.met.no}</b> จาก <b class="num">${f.met.of}</b> คน ที่ฉันได้เจอในปี 2026</p>` : ''}</div>`; },
       enter: (el, f, api) => { api.sound.shutter(); later(el, 1300, () => { api.sound.sparkle(); api.burstAt(el.querySelector('.cal'), { n: 36 }); }); } },
 
-    { id: 'route', ch: 'clock', when: (f) => !!route(f) && !(f.newbie && !KIND[f.story_kind]) && !(f.story_type === 'long_time' && !KIND[f.story_kind] && num(f.first_met_year)),
+    { id: 'route', ch: 'clock', when: (f) => !!route(f) && (f.away || !(f.newbie && !KIND[f.story_kind]) && !(f.story_type === 'long_time' && !KIND[f.story_kind] && num(f.first_met_year))),
       html: (f) => { const [t, m] = route(f);
         return `<div class="route-orb">${Art.crystalStar('ice')}</div>
         <div class="copy"><p class="eyebrow en">Special Story Route</p><h2 class="en-h">${t}</h2><p class="lead">${m}</p>
@@ -241,7 +241,8 @@
         <div class="rank-badge ${tier}">${Art.crystalStar(tier ? 'gold' : 'ice')}<div class="rank-n num"><span class="rank-med"><small>#</small><span class="slot">?</span></span></div></div>
         <div class="copy">
           <p class="eyebrow en">Dump Chart</p>
-          <p>คุณครองอันดับที่ <b class="num">${r}</b> จากผู้ที่ปรากฏตัวใน Dump ทั้งหมด <b class="num">${f.dump.total_people}</b> คน</p>
+          <p>คุณครองอันดับที่ <b class="num">${r}</b> จาก${f.family ? 'ครอบครัว' : 'ผู้ที่ปรากฏตัวใน Dump '} <b class="num">${f.dump.total_people}</b> คน${!f.family && f.dump.all_rank ? ' ไม่นับครอบครัว' : ''}</p>
+          ${f.dump.all_rank ? `<p class="mini">นับรวมทุกคน อยู่อันดับ ${f.dump.all_rank} จาก ${f.dump.all_people} คน</p>` : ''}
           ${tier ? `<p class="tier">${tier === 'top3' ? 'TOP 3 ของปี!' : 'ติด TOP 10!'}</p>` : ''}
           <p class="mini">อันดับนี้นับจากจำนวนเฟรม ไม่ใช่อันดับความสนิทนะ</p>
         </div>`; },

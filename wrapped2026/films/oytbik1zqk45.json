@@ -1,0 +1,25 @@
+{
+ "nickname": "เม้ง",
+ "story_type": "long_time",
+ "origin": {
+  "name": "Yorwor"
+ },
+ "away": true,
+ "squad": {
+  "name": "Yorwor",
+  "size": 67
+ },
+ "universes": 3,
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "achievements": [
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "f3ncfz7zkzU9LpPDJZcVxR23MQnkpAn_bvMm7L8TbcE"
+}

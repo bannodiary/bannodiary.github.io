@@ -6,7 +6,7 @@
  },
  "squad": {
   "name": "PSU",
-  "size": 27
+  "size": 59
  },
  "universes": 3,
  "hall": [
@@ -17,21 +17,24 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 11,
-  "airtime": 3.3,
-  "rank": 15,
-  "total_people": 199
+  "slots": 12,
+  "airtime": 3.6,
+  "rank": 6,
+  "total_people": 172,
+  "all_rank": 15,
+  "all_people": 200
  },
  "prev": {
   "slots": 13,
   "airtime": 3.61,
-  "rank": 10
+  "rank": 6
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลเพื่อนหลงเหลือในหาดใหญ่ดีเด่น สาขานักส่งมีม",
    "kind": "gold"
   },
+  "consistent",
   "multiverse"
  ],
  "card": {

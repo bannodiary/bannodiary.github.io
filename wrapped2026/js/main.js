@@ -419,7 +419,7 @@ async function shareCard(f) {
   const tiles = [], add = (ok, ...t) => { if (ok) tiles.push(t); };
   const pal = F.partner?.who[0];
   add(D && !(chart && !hasM && !hasY), D && `${Number(D.airtime).toFixed(1)}%`, 'Airtime ปีนี้', P.airtime != null && P.airtime !== '' ? `ปีก่อน ${Number(P.airtime).toFixed(1)}%` : '');
-  add(D?.rank, `#${D?.rank}`, `จาก ${D?.total_people} คนใน Dump`, P.rank ? `ปีก่อน #${P.rank}` : '');
+  add(D?.rank, `#${D?.rank}`, `จาก${f.family ? 'ครอบครัว' : ''} ${D?.total_people} คน`, P.rank ? `ปีก่อน #${P.rank}` : '');
   add(pal, pal?.name, 'เพื่อนร่วมเฟรม', `${pal?.n} เฟรมด้วยกัน`);
   add(f.friendship_years >= 1, `${f.friendship_years} ปี`, 'ที่รู้จักกัน', f.first_met_year ? `ตั้งแต่ ${f.first_met_year}` : '');
   add(F.duo, `${F.duo} เฟรม`, 'ที่มีแค่เราสองคน');

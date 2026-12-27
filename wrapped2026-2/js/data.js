@@ -44,11 +44,14 @@ const Data = (() => {
     return { months, top: Math.max(...months.map((q) => q.n)), mixed: false }; }
   const focus = (v) => Math.round(Math.max(0, Math.min(1, ((v ?? .5) - .5) * 1.8 + .5)) * 100);
 
-  const STORY = { new: 'ใครจะไปคิดว่าปีนี้จะได้รู้จักกัน', reunion: 'ไม่ได้เจอกันตั้งนาน ปีนี้ได้กลับมาอยู่ในเฟรมเดียวกันสักที', regular: 'ปีนี้เรามีเรื่องราวร่วมกันหลายตอนเลยนะ', long_time: 'ผ่านมาหลายปี เรื่องของเราก็ยังมีตอนใหม่', unexpected: 'เจอกันแบบไม่ได้นัด แต่จำได้แม่นเลย', no_encounter: 'ปีนี้ไม่ได้เจอกัน แต่เรื่องเก่า ๆ ยังจำได้หมดนะ', new_close: 'เพิ่งรู้จักกันปีนี้ แต่สนิทกันเร็วเหมือนรู้จักมานาน', family: 'ไม่ว่าจะกี่ปี ครอบครัวก็อยู่ในทุกตอนของเรื่องนี้', closer: 'รู้จักกันมาตั้งนาน ปีนี้เพิ่งได้คุยกันจริงจังสักที' };
+  const STORY = { new: 'ใครจะไปคิดว่าปีนี้จะได้รู้จักกัน', reunion: 'ไม่ได้เจอกันตั้งนาน ปีนี้ได้กลับมาอยู่ในเฟรมเดียวกันสักที', regular: 'ปีนี้เรามีเรื่องราวร่วมกันหลายตอนเลยนะ', long_time: 'ผ่านมาหลายปี เรื่องของเราก็ยังมีตอนใหม่', unexpected: 'เจอกันแบบไม่ได้นัด แต่จำได้แม่นเลย', no_encounter: 'ปีนี้ยังไม่มีเฟรมใหม่ด้วยกัน แต่เรื่องเก่า ๆ ยังจำได้หมดนะ', new_close: 'เพิ่งรู้จักกันปีนี้ แต่สนิทกันเร็วเหมือนรู้จักมานาน', family: 'ไม่ว่าจะกี่ปี ครอบครัวก็อยู่ในทุกตอนของเรื่องนี้', closer: 'รู้จักกันมาตั้งนาน ปีนี้เพิ่งได้คุยกันจริงจังสักที' };
+  // nothing from this year: the words say so. past = every frame of the years before, only for them
+  const story = (f) => (f.away ? STORY.no_encounter : STORY[f.story_kind] || STORY[f.story_type]), past = (f) => (f.dump?.slots > 0 ? 0 : Object.values(f.facts?.years || {}).reduce((a, b) => a + b, 0));
+  const group = (f) => `จาก${f.family ? 'ครอบครัว' : ''} ${f.dump.total_people} คน${f.family || !f.dump.all_rank ? '' : ' ไม่นับครอบครัว'}`;
   const ACH = { reigning_champion: ['Reigning Champion', 'อันดับ 1 สองปีติด', 1], new_champion: ['New Champion', 'ขึ้นอันดับ 1 เป็นครั้งแรก', 1], rising_star: ['Rising Star', 'อันดับดีขึ้นอย่างน้อย 5 อันดับ', 1], the_og: ['The OG', 'รู้จักกันมาตั้งแต่ 5 ปีขึ้นไป', 0], rookie: ['Rookie of the Year', 'เพื่อนใหม่ที่มีเฟรมมากที่สุด', 1], comeback: ['The Comeback', 'กลับมาเจอกันหลังห่างกันอย่างน้อย 1 ปี', 0], rare_cameo: ['Rare Cameo', 'โผล่มาเฟรมเดียว แต่หายากที่สุด', 0], consistent: ['The Consistent', 'ติด Top 10 สองปีติด', 1], record_breaker: ['Record Breaker', 'เฟรมมากกว่าปีก่อน', 1], multiverse: ['Multiverse Traveler', 'เจอกันในอย่างน้อย 2 จักรวาล', 0], anniversary: ['Anniversary Edition', 'ครบรอบปีสำคัญของเรา', 1], unexpected: ['Unexpected Adventure', 'พบกันโดยไม่คาดคิด', 0] };
   // the awards, Banno Award first: { t, d, gold, by }
   const awards = (f) => (f.achievements || []).map((a) => (typeof a === 'string' ? ACH[a] && { t: ACH[a][0], d: ACH[a][1], gold: !!ACH[a][2] } : { t: (a.title || '').replace(/^Banno Award:\s*/, ''), d: a.desc || '', gold: true, by: true })).filter((a) => a && a.t).sort((a, b) => !!b.by - !!a.by);
   // before the new year it is an early greeting, from 1 January 2027 on it is the real one
   const greet = () => (new Date().getFullYear() >= 2027 ? 'สวัสดีปีใหม่' : 'สวัสดีปีใหม่ล่วงหน้า');
-  return { greet, esc, MON, day, ym, store, find, load, page, span, focus, fill, clock, drawn, STORY, awards };
+  return { greet, esc, MON, day, ym, store, find, load, page, span, focus, fill, clock, drawn, story, past, group, awards };
 })();

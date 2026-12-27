@@ -1,0 +1,25 @@
+{
+ "nickname": "ปีเตอร์",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "away": true,
+ "squad": {
+  "name": "YWC",
+  "size": 38
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "achievements": [
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "y8vdiih4VT5J-IOQRpByR6Obkirbm6RSsewBr3Dn-eQ"
+}

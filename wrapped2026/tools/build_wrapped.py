@@ -77,7 +77,17 @@ def build(src, out, prefix):
     prev_rows = {r['person_id']: r for r in read(src, 'prev_stats.csv')}  # manual 2025 numbers if no raw data
     for pid, r in prev_rows.items():
         if pid not in pslots and toint(r.get('slots')) is not None: pslots[pid] = toint(r['slots'])
-    ranks, pranks = rank_table(slots), rank_table(pslots)
+    # family is there from 1 January: they are ranked among themselves, the others without them, and everyone together as well
+    fam = {p['person_id'] for p in people if yes(p.get('family'))}
+    def by_side(counts): return {k: r for side in (True, False) for k, r in rank_table({q: n for q, n in counts.items() if (q in fam) == side}).items()}
+    ranks, pranks, all_ranks = by_side(slots), by_side(pslots), rank_table(slots)
+    side_size = Counter(pid in fam for pid in slots)
+    clan = None
+    if side_size[True]:
+        ours = defaultdict(set)                       # (month, cell) -> family members in that frame
+        for q in fam:
+            for c in cells.get(q, ()): ours[c].add(q)
+        clan = {'frames': len(ours), 'people': side_size[True], 'most': max(map(len, ours.values())), 'm26': [sum(c[0] == f'{YEAR}-{m:02d}' for c in ours) for m in range(1, 13)]}
     for pid, r in prev_rows.items():
         if toint(r.get('rank')): pranks[pid] = toint(r['rank'])
     ptotal = ptotal or toint((next(iter(prev_rows.values()), {}) or {}).get('total_slots')) or 0
@@ -143,6 +153,8 @@ def build(src, out, prefix):
         if memorial: f['mode'] = 'memorial'
         if y0: f['first_met_year'] = y0; f['friendship_years'] = YEAR - y0
         if p.get('origin'): f['origin'] = {'name': p['origin'], 'color': p.get('origin_color') or None}
+        if pid in fam: f['family'] = True
+        if not slots.get(pid) and not p.get('met_this_year') and not mems.get(pid): f['away'] = True  # nothing from this year: the film is told with older frames
         if p.get('first_photo'): f['first_photo'] = p['first_photo']
         if toint(p.get('reunion_gap_days')): f['reunion_gap_days'] = toint(p['reunion_gap_days'])
         if p.get('message'): f['message'] = p['message']
@@ -178,12 +190,16 @@ def build(src, out, prefix):
         s = slots.get(pid, 0)
         if total and not memorial:
             f['dump'] = {'total_slots': total, 'slots': s, 'airtime': round(s / total * 100, 1),
-                         'rank': ranks.get(pid), 'total_people': len(slots), 'images': images.get(pid, [])[:8]}
+                         'rank': ranks.get(pid), 'total_people': side_size[pid in fam], 'all_rank': all_ranks.get(pid), 'all_people': len(slots), 'images': images.get(pid, [])[:8]}
             ps = pslots.get(pid)
             pr = prev_rows.get(pid, {})
             if ps is not None or pid in prev_rows:
                 pa = tofloat(pr.get('airtime')) if pr.get('airtime') else (round(ps / ptotal * 100, 1) if ps and ptotal else None)
                 f['prev'] = {'slots': ps or 0, 'airtime': pa, 'rank': pranks.get(pid)}
+
+        if clan and pid in fam and s and not memorial:  # the family's own summary; only people whose film is open are named
+            top = sorted(((slots[q], by_id[q]['nickname'], q) for q in fam if slots.get(q) and yes(by_id[q].get('publish')) and by_id[q].get('avoid') != 'yes' and by_id[q].get('story_mode') != 'memorial'), key=lambda t: (-t[0], t[1]))[:5]
+            priv['clan'] = {**clan, 'top': [{'name': n, 'n': k, 'rank': ranks[q], **({'me': True} if q == pid else {})} for k, n, q in top]}
 
         # achievements: manual (Banno Award) first, then computed
         ach = [({'title': a['title'], 'desc': a.get('desc', ''), 'kind': a.get('kind') or 'gold'} if a.get('title') else a.get('achievement_id'))
@@ -193,8 +209,8 @@ def build(src, out, prefix):
         if not memorial and s:
             if r == 1 and pr_ == 1: auto.add('reigning_champion')
             elif r == 1: auto.add('new_champion')
-            if r and pr_ and pr_ - r >= 5: auto.add('rising_star')
-            if r and pr_ and r <= 10 and pr_ <= 10: auto.add('consistent')
+            if pid not in fam and r and pr_ and pr_ - r >= 5: auto.add('rising_star')
+            if pid not in fam and r and pr_ and r <= 10 and pr_ <= 10: auto.add('consistent')
             if pid in pslots and s > pslots[pid]: auto.add('record_breaker')
             if pid == rookie: auto.add('rookie')
             if s == 1: auto.add('rare_cameo')
@@ -244,6 +260,9 @@ def build(src, out, prefix):
         (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
         written.append(f'{prefix}{token}.json ← {pid}')
         label = p.get('origin') or next((u for u in (p.get('universes') or '').split('|') if u), '') or             (f"รู้จักกันตั้งแต่ {p['first_met_year']}" if p.get('first_met_year') else '')
+        if not label:                                  # two people with one nickname: the first year in the Dump tells them apart
+            y1 = next((y for y, n in sorted(((priv.get('facts') or {}).get('years') or {}).items()) if n), None)
+            label = 'ครอบครัว' if pid in fam else f'อยู่ใน Dump ตั้งแต่ปี {y1}' if y1 else ''
         for nm in {k for x in [p.get('nickname', '')] + re.split(r'[|,]', p.get('aliases') or '') for k in index_keys(x)}:
             by_name[nm].append({'t': f'{prefix}{token}', 'n': p.get('nickname') or '', 'o': label})
     for old in out.glob(f'{prefix}*.bin'):

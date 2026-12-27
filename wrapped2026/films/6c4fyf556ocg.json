@@ -17,15 +17,17 @@
  ],
  "dump": {
   "total_slots": 336,
-  "slots": 8,
-  "airtime": 2.4,
-  "rank": 22,
-  "total_people": 199
+  "slots": 7,
+  "airtime": 2.1,
+  "rank": 14,
+  "total_people": 172,
+  "all_rank": 29,
+  "all_people": 200
  },
  "prev": {
   "slots": 14,
   "airtime": 3.89,
-  "rank": 9
+  "rank": 5
  },
  "achievements": [
   {

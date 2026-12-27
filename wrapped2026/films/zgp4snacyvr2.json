@@ -1,0 +1,30 @@
+{
+ "nickname": "วิน",
+ "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "away": true,
+ "squad": {
+  "name": "YWC",
+  "size": 38
+ },
+ "universes": 2,
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 3,
+  "airtime": 0.83,
+  "rank": 25
+ },
+ "achievements": [
+  "multiverse"
+ ],
+ "sealed": 2,
+ "k": "8XgP6IT5RSPN08wJMWwXXN93ITi-29UlzBCfEKElPjQ"
+}

@@ -1,0 +1,30 @@
+{
+ "nickname": "อาจารย์จ๋า",
+ "story_type": "long_time",
+ "first_met_year": 2018,
+ "friendship_years": 8,
+ "origin": {
+  "name": "PSU"
+ },
+ "squad": {
+  "name": "PSU",
+  "size": 59
+ },
+ "universes": 3,
+ "dump": {
+  "total_slots": 336,
+  "slots": 1,
+  "airtime": 0.3,
+  "rank": 103,
+  "total_people": 172,
+  "all_rank": 129,
+  "all_people": 200
+ },
+ "achievements": [
+  "the_og",
+  "multiverse",
+  "rare_cameo"
+ ],
+ "sealed": 2,
+ "k": "qe1qusZQhKzE9gVWNq7MWcixgfItrVvH3wCNlVPYPOA"
+}

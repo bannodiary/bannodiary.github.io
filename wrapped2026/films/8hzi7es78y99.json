@@ -1,0 +1,32 @@
+{
+ "nickname": "โจเอล",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "family": true,
+ "squad": {
+  "name": "ญาติ",
+  "size": 31
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 11,
+  "airtime": 3.3,
+  "rank": 10,
+  "total_people": 28,
+  "all_rank": 16,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 5,
+  "airtime": 1.39,
+  "rank": 7
+ },
+ "achievements": [
+  "record_breaker"
+ ],
+ "sealed": 2,
+ "k": "O1ytZ4LBmGrsVoDddLIvqvwQLVhgZSM40OJCuoZjh2I"
+}

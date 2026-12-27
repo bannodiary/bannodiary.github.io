@@ -4,12 +4,15 @@
  "story_kind": "family",
  "first_met_year": 2009,
  "friendship_years": 17,
+ "family": true,
  "dump": {
   "total_slots": 336,
-  "slots": 44,
-  "airtime": 13.1,
-  "rank": 3,
-  "total_people": 199
+  "slots": 48,
+  "airtime": 14.3,
+  "rank": 2,
+  "total_people": 28,
+  "all_rank": 2,
+  "all_people": 200
  },
  "prev": {
   "slots": 27,
@@ -22,7 +25,7 @@
    "kind": "gold"
   },
   "record_breaker",
-  "consistent"
+  "the_og"
  ],
  "card": {
   "editions": [

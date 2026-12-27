@@ -6,7 +6,7 @@
  },
  "squad": {
   "name": "YWC",
-  "size": 28
+  "size": 38
  },
  "universes": 2,
  "hall": [
@@ -19,13 +19,15 @@
   "total_slots": 336,
   "slots": 2,
   "airtime": 0.6,
-  "rank": 78,
-  "total_people": 199
+  "rank": 58,
+  "total_people": 172,
+  "all_rank": 81,
+  "all_people": 200
  },
  "prev": {
   "slots": 2,
   "airtime": 0.56,
-  "rank": 44
+  "rank": 32
  },
  "achievements": [
   "multiverse"

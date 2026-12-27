@@ -5,24 +5,26 @@
  "origin": {
   "name": "ญาติ"
  },
+ "family": true,
  "squad": {
   "name": "ญาติ",
-  "size": 15
+  "size": 31
  },
  "dump": {
   "total_slots": 336,
-  "slots": 14,
-  "airtime": 4.2,
-  "rank": 12,
-  "total_people": 199
+  "slots": 15,
+  "airtime": 4.5,
+  "rank": 8,
+  "total_people": 28,
+  "all_rank": 12,
+  "all_people": 200
  },
  "prev": {
   "slots": 1,
   "airtime": 0.28,
-  "rank": 67
+  "rank": 16
  },
  "achievements": [
-  "rising_star",
   "record_breaker"
  ],
  "sealed": 2,

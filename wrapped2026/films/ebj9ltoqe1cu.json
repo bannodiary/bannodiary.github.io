@@ -1,0 +1,32 @@
+{
+ "nickname": "ตั่วอี้",
+ "story_type": "long_time",
+ "story_kind": "family",
+ "origin": {
+  "name": "ญาติ"
+ },
+ "family": true,
+ "squad": {
+  "name": "ญาติ",
+  "size": 31
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 17,
+  "airtime": 5.1,
+  "rank": 6,
+  "total_people": 28,
+  "all_rank": 8,
+  "all_people": 200
+ },
+ "prev": {
+  "slots": 1,
+  "airtime": 0.28,
+  "rank": 16
+ },
+ "achievements": [
+  "record_breaker"
+ ],
+ "sealed": 2,
+ "k": "rP8OEAe8mTMc9UGG8H0AaQB7p5JxXJUVuVd32_nN2k8"
+}
