@@ -53,6 +53,7 @@
   #home:hover { background: #ffeec9; }
   .row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(1 * var(--u)); margin-top: 1.4cqh; }
   #sound { padding: .6cqh calc(1.4 * var(--u)); color: inherit; background: none; border: 0; text-decoration: underline; }
+  #dress { padding: .5cqh calc(1.8 * var(--u)); color: inherit; background: #f6e3bf; border: calc(.25 * var(--u)) solid #c89a63; border-radius: calc(5 * var(--u)); } #dress:hover { background: #ffeec9; } #dress b::after { content: ' ›'; }
   .row .mini { white-space: nowrap; }
   .switch { display: flex; align-items: center; gap: calc(.8 * var(--u)); padding: .6cqh calc(1.4 * var(--u)); color: inherit; background: none; border: 0; }
   .switch i { position: relative; width: calc(5 * var(--u)); height: calc(2.7 * var(--u)); background: #b9a184; border-radius: calc(2 * var(--u)); transition: background .15s; }
@@ -96,6 +97,7 @@
         <div class="row">
           <button id="auto" type="button" class="mini switch" role="switch" aria-checked="false"><i></i>ตายแล้วเล่นต่อทันที: <b></b></button>
           <button id="relay" type="button" class="mini switch" role="switch" aria-checked="true"><i></i>คุกกี้ผลัดอัตโนมัติ: <b></b></button>
+          <button id="dress" type="button" class="mini" hidden>ชุด: <b></b></button>
           <button id="mod" type="button" class="mini switch" role="switch" aria-checked="false" hidden><i></i>สกิลพิทาชิโอ: <b></b></button>
           <button id="sound" type="button" class="mini"></button>
         </div>
@@ -111,6 +113,7 @@
 </main>
 <script>try { if (localStorage.getItem('cookieweb.pin')) document.getElementById('lock').hidden = true; } catch {}</script>
 <script src="assets/assets.js"></script>
+<script src="assets/costumes.js"></script>
 <script src="level.js"></script>
 <script src="sim.js"></script>
 <script src="game.js"></script>

@@ -126,6 +126,7 @@ function still(o, x, d, y, skin) {
   else if (d < 750) pic(skin + cycle(['jpnoti_01', 'jpnoti_02'], 0.07), x, y);
 }
 const LOOK = {
+  a: ['jelly_big_1', 'jelly_big_1', 'jelly_big_1', 'jelly_big_2', 'jelly_big_2', 'jelly_big_2'],
   1: ['jelly_10'], 3: ['jelly_30'], I: ['jelly_40'], 4: seq('jelly_coin_', 4, 1), P: seq('jelly_coin2_', 6, 1), b: seq('coin_big_', 4, 1),
   M: seq('item08_energy_', 4), N: seq('item09_bigenergy_', 4), D: seq('item03_invincible_', 4), E: seq('item04_biggest_', 4), F: seq('item05_magnet_', 4),
   V: ['ch37_jelly_0', 'ch37_jelly_1'], Z: ['ch37_jelly_0', 'ch37_jelly_1'], w: ['ch529_jelly_01'], u: ['ch529_jelly_01'], C: ['jellybean_25'], B: seq('ch28_jelly_', 4), $: seq('ch28_jelly_', 4), X: seq('ch530_jelly01_0', 4, 1), Y: seq('ch530_jelly02_0', 4, 1),
@@ -304,9 +305,9 @@ function glyph(o) {
 function drawWords(cam) {
   for (const o of sim.words) {
     const key = o.w + o.n, x = o.x - cam; let a = glyphs[key]; if (!a) { if (clock - glyphAt < 0.12 && x - 250 > W) continue; glyphAt = clock; a = glyphs[key] = glyph(o); }
-    if (x < -L - 400 || x > W + 400) continue; const u = o.hit ? (sim.time - o.hit) / 0.4 : 0; if (u >= 1) continue;
-    const y = GROUND - GIFT.low - a.high - BEAD + a.tall / 2 - 60 * u, s = (1 + 0.3 * Math.sin(Math.min(1, u * 1.6) * 1.57)) / a.k; g.globalAlpha = 1 - u * u; stamp(a.art, x, y, s);
-    if (o.hit) for (let i = 0; i < 7; i++) { const v = i * 0.898 + o.n; mid(JELLY[o.n % 3], x + (60 + 230 * u) * Math.cos(v), y + (50 + 190 * u) * Math.sin(v) + 160 * u * u); }
+    if (o.hit || x < -L - 400 || x > W + 400) continue;
+    if (!o.at) { stamp(a.art, x, GROUND - GIFT.low - a.high - BEAD + a.tall / 2, 1 / a.k); continue; }
+    for (const d of o.rows ??= [...o.dots].sort((p, q) => q.y - p.y)) if (d.x > o.dots[o.at - 1].x) mid(JELLY[o.n % 3], o.from + d.x - cam, GROUND - GIFT.low - d.y);      // ตัวที่กำลังเก็บ วาดเฉพาะเม็ดที่เหลือ
   } g.globalAlpha = 1;
 }
 let robbed = null, later = [];                                              // เสียงกับแรงสั่นที่ต้องรอของตกถึงพื้น
@@ -840,10 +841,12 @@ function draw(between = 1) {
     const k = sim.tileAt((i + 0.5) * TILE), tx = (i + 0.5) * TILE - cam, skin = THEMES[sim.sceneAt(i * TILE)].key + '_';
     if (k === ':' || k === '~') pic(skin + 'fh', tx, GROUND - PLATFORM - 6 + ATLAS[skin + 'fh'][7]);
   }
+  const extras = huge => { for (const it of sim.extra) if (!it.got && it.x < to && !'TJ'.includes(it.k) && huge === !!((it.loot || it.purse) && 'ab'.includes(it.k))) drawExtra(it, (it.px ?? it.x) + (it.x - (it.px ?? it.x)) * between - cam); };
+  extras(true);                                              // หมียักษ์เหรียญยักษ์ที่บอสจี้มา อยู่หลังหนาม ไม่บังอันตราย
   for (const o of obstacles) if (!o.hang) drawObstacle(o, o.x - cam, o.x - x);
   for (let i = sim.firstItem; i < sim.items.length && sim.items[i].x < to; i++) if (!sim.items[i].got) drawItem(sim.items[i], sim.items[i].x - cam);
   if (sim.words.length) drawWords(cam);
-  for (const it of sim.extra) if (!it.got && it.x < to && !'TJ'.includes(it.k)) drawExtra(it, (it.px ?? it.x) + (it.x - (it.px ?? it.x)) * between - cam);
+  extras(false);
   for (const { potion: p } of sim.pets) if (p) drawPotion(p.px + (p.x - p.px) * between - cam, GROUND - p.py - (p.y - p.py) * between);
   drawWin(cam, y, false); drawHerd(true); drawTroop(cam, y); drawEffects(cam, y, false); drawEffects(cam, y, true); drawBooms(cam); drawPillar(y); for (const it of sim.extra) if ('TJ'.includes(it.k) && !it.got) drawGuardItem(it, it.x - cam); drawMates(cam, between); drawRival(cam, between); drawBoss(cam, between); drawLives(cam, y); drawBombs(cam, between); flame(cam); aura(y); drawHerd(false);
   const p = pose();
@@ -892,7 +895,16 @@ const BONUS_ON = false;                                       // โบนัส
 let modOn = store.get('skill') !== 'old';                      // พิทาชิโอ: เวอร์ชันแก้เป็นค่าเริ่มต้น  ปิด = ดั้งเดิมตามเกม
 function setMod(on) { modOn = on; sim.mod = on; store.set('skill', on ? 'new' : 'old'); $('mod').setAttribute('aria-checked', on); $('mod').querySelector('b').textContent = on ? 'เวอร์ชันแก้' : 'ดั้งเดิม'; describe(); }
 const held = () => mode === 'pause' || mode === 'ask', lap = () => Math.floor(sim.mile / LENGTH) + 1;     // held = รอบนี้ยังไม่จบ
-function describe() { $('mod').hidden = mode !== 'ready' || cookie !== 'ch33'; const e = document.querySelector('.item[data-id=ch33] span'); if (e) e.textContent = modOn ? 'มีโล่กันชน พุ่งไวและไกล ไม่ตกหลุม เก็บใบไม้ในลำแสงได้คะแนนก้อนโต' : CAST.ch33[1]; }
+// ชุดคุกกี้: เปลี่ยนชุด = ชี้ท่าของตัวนั้นไปที่แผ่นภาพของชุด ทุกที่ที่วาดตัวนั้น (วิ่ง เพื่อน ผลัดตัว) จึงเปลี่ยนตามหมด
+const SUITS = COSTUMES, plain = {}, faces = {}, suitsOf = id => SUITS.filter(s => s.who === id);
+const wearing = id => { const key = store.get('suit.' + id) ?? suitsOf(id)[0]?.key; return suitsOf(id).find(s => s.key === key); };      // ยังไม่เคยเลือก = ชุดแรกที่เพิ่มไว้  '' = ชุดเดิม
+function dressUp(id) {
+  const suit = wearing(id); for (const s of suitsOf(id)) for (const n of Object.keys(s.frames)) if (n !== 'face') plain[n] ??= ATLAS[n];
+  for (const n of Object.keys(plain)) if (n.startsWith(id + '_')) ATLAS[n] = suit?.frames[n] ? [...suit.frames[n], PAGES.length + SUITS.indexOf(suit)] : plain[n];
+}
+for (const s of SUITS) ATLAS[s.file] = [...s.frames.face, PAGES.length + SUITS.indexOf(s)];
+function nextSuit() { const list = ['', ...suitsOf(cookie).map(s => s.key)]; store.set('suit.' + cookie, list[(list.indexOf(wearing(cookie)?.key ?? '') + 1) % list.length]); dressUp(cookie); faces[cookie]?.(); describe(); }
+function describe() { $('dress').hidden = mode !== 'ready' || !suitsOf(cookie).length; $('dress').querySelector('b').textContent = wearing(cookie)?.name ?? 'ดั้งเดิม'; $('mod').hidden = mode !== 'ready' || cookie !== 'ch33'; const e = document.querySelector('.item[data-id=ch33] span'); if (e) e.textContent = modOn ? 'มีโล่กันชน พุ่งไวและไกล ไม่ตกหลุม เก็บใบไม้ในลำแสงได้คะแนนก้อนโต' : CAST.ch33[1]; }
 function reset() { sim = new Sim(cookie); sim.bonus = BONUS_ON; sim.brave = true; sim.mod = modOn; sim.loop = sim.ask = true; sim.auto = auto; swoops = []; booms = []; lives = []; record = false; glareAt = -9; later = []; robbed = null; glyphAt = won = -9; tierK = 0; broke = null; guardK = 0; blastWas = 0; pillarAt = refillAt = -9; letterAt = { t: -9, n: 0 }; pops = []; shards = []; fx = []; trail = []; flock = []; flames = []; hearts = []; sky = []; show = []; dusk = 0; phase = ''; throwAt = hitAt = -9; shown = 1; big = 1; shake = 0; if (!relay) sim.mateWait = Infinity; }
 function home() {                                            // เลิกรอบนี้ กลับไปเลือกคุกกี้ใหม่
   if (mode === 'ask') return finish(); if (mode !== 'pause' && mode !== 'over') return;
@@ -948,7 +960,6 @@ function handle(ev) {
     if (ev.ev === 'pound') { for (let i = 0; i < ev.n; i++) effect(seq('effect14_bump_', 3, 1), 0.09, { x: ev.x + (i - (ev.n - 1) / 2) * TILE, y: 10 }, { k: 1.9 }); booms.push({ x: ev.x, y: 40, k: 0.9 + 0.3 * ev.n, t: clock }); shake = Math.max(shake, 7 + ev.n); sound('smash'); sound('blast'); return; }
     if (ev.ev === 'drop') { const at = { x: ev.x, y: 10 }; later.push({ t: clock + DROP, f: () => { effect(seq('effect14_bump_', 3, 1), 0.08, at, { k: 1.7 }); shake = Math.max(shake, 7); sound('smash'); } }); sound('throw'); return; }
     if (ev.ev === 'bossUp') { for (let i = 0; i < 2 + ev.n; i++) booms.push({ x: ev.x + 80 * Math.cos(i * 2.1), y: ev.y + 80 * Math.sin(i * 2.1), k: 1.1, t: clock + i * 0.07 }); shake = Math.max(shake, 7); sound('mad'); return; }
-    if (ev.ev === 'word') { pops.push({ s: '+' + ev.n.toLocaleString('en'), x: ev.x, y: GROUND - ev.y - 10, t: clock }); effect(seq('ov_game_eff_ye_', 2), 0.09, { x: ev.x, y: 150 }, { k: 2.6 }); sound('big'); return; }
     if (ev.ev === 'steal') { robbed = { coin: ev.coin, n: ev.n, t: clock }; pops.push({ s: '-' + ev.n.toLocaleString('en'), x: ev.x - 60, y: 190, t: clock }); effect(seq('ov_game_eff_ye_', 2), 0.09, ev, { k: 2.6 }); sound('mad'); sound('coin'); return; }
     if (ev.ev === 'ally') { effect(seq('ov_game_eff_ye_', 2), 0.09, ev, { k: 1.8 }); sound(ev.id === 'ch28' ? 'throw' : 'item'); }
     if (ev.ev === 'bossHit') { const n = ev.kind; if (n === 'bomb' || n === 'ch28' || n === 'cane') booms.push({ x: ev.x, y: ev.y, k: 1.3, t: clock }); else effect(n === 'ch37' ? seq('ch37_effect1_', 6, 1) : n === 'ch530' ? art('ch530_effect01_', '50-53') : seq('effect20_full_', 4), 0.08, ev, { k: n === 'skill' || n === 'jelly' ? 1 : 1.5 }); if (n !== 'skill' && n !== 'jelly') { shake = Math.max(shake, 4); sound('smash'); } pops.push({ s: '+' + ev.n.toLocaleString('en'), x: ev.x, y: GROUND - ev.y - 110, t: clock }); }
@@ -1013,7 +1024,7 @@ function collected(it) {
   if (it.k === 'B' && it.big) { effect(seq('ch28_effect1_', 6, 1), 0.07, it, { k: 2.2 }); shake = Math.max(shake, 3); sound('cherry'); }
   if (it.k === 'H') effect(seq('effect07_sjelly_', 6), 0.07, null, { k: 1.6 });
   if (it.k === '#') for (const i of onScreen()) if (i.got === it.got) effect(seq('effect20_full_', 4), 0.07, i);
-  if (d.score && !SPARK[it.k] && !LABEL[it.k]) pops.push({ s: '+' + d.score.toLocaleString('en'), x: it.x + 60, y: GROUND - it.y - 40, t: clock });
+  if (d.score && !SPARK[it.k] && !LABEL[it.k]) pops.push({ s: '+' + (it.loot || it.purse || d.score).toLocaleString('en'), x: it.x + 60, y: GROUND - it.y - 40, t: clock });
   sound(SOUND[it.k] || 'item');
 }
 // วาดไม่ทันต่อเนื่องราว 2 วินาที = ลดความคมทีละขั้น  ลดแล้วไม่ช่วยก็คืนค่าเดิมและเลิกลอง (เครื่องล็อก 30 เฟรมไว้เอง)
@@ -1057,7 +1068,7 @@ function buildCast() {
   for (const [id, [name, skill]] of Object.entries(CAST)) {
     const b = document.createElement('button'), face = canvas(500, 372), c = face.getContext('2d'), add = (tag, s) => { const e = document.createElement(tag); e.textContent = s; b.append(e); };
     const put = (art, x, y, k) => { const [sx, sy, w, h, , , , , page] = ATLAS[art]; c.drawImage(sheets[page], sx, sy, w, h, x - w * k / 2, y - h * k / 2, w * k, h * k); };
-    c.imageSmoothingQuality = 'high'; c.globalAlpha = 0.55; put('shop_product_bg_light', 250, 186, 2); c.globalAlpha = 1; put(id + '_shop', 250, 188, 344 / ATLAS[id + '_shop'][3]);
+    c.imageSmoothingQuality = 'high'; faces[id] = () => { const suit = wearing(id); c.clearRect(0, 0, 500, 372); c.globalAlpha = 0.55; put('shop_product_bg_light', 250, 186, 2); c.globalAlpha = 1; const art = suit ? suit.file : id + '_shop'; put(art, 250, 188, 344 / ATLAS[art][3]); }; faces[id]();
     b.type = 'button'; b.className = 'item'; b.dataset.id = id; b.style.setProperty('--tone', TONE[id]); b.append(face); add('strong', name); add('span', skill); add('em', 'เลือก'); b.onclick = () => choose(id); $('cast').append(b);
   }
   choose(CAST[store.get('cookie')] ? store.get('cookie') : 'ch33');
@@ -1166,12 +1177,12 @@ for (const n of ['gesturestart', 'gesturechange', 'dblclick']) document.addEvent
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['Equal', 'Minus', 'Digit0', 'NumpadAdd', 'NumpadSubtract', 'Numpad0'].includes(e.code)) e.preventDefault(); });
-$('go').onclick = start; $('home').onclick = home; $('relay').onclick = () => setRelay(!relay); setRelay(relay); $('auto').onclick = () => setAuto(!auto); setAuto(auto); $('mod').onclick = () => setMod(!modOn); setMod(modOn); $('sound').onclick = () => setMuted(!muted);
+$('go').onclick = start; $('home').onclick = home; $('relay').onclick = () => setRelay(!relay); setRelay(relay); $('auto').onclick = () => setAuto(!auto); setAuto(auto); $('dress').onclick = nextSuit; $('mod').onclick = () => setMod(!modOn); setMod(modOn); $('sound').onclick = () => setMuted(!muted);
 
 setMuted(muted);
 const layers = [...THEMES, ...SKIES].flatMap(t => t.layers);
-Promise.all([...PAGES, ...layers.map(b => b.file)].map(n => load(`assets/${n}.png`))).then(all => {
+const files = [...PAGES, ...SUITS.map(s => s.file)]; Promise.all([...files, ...layers.map(b => b.file)].map(n => load(`assets/${n}.png`))).then(all => {
   // แกะภาพลงผืนผ้าใบไว้ตั้งแต่โหลด สลับตัวกลางทางจะได้ไม่สะดุด
-  sheets = all.splice(0, PAGES.length).map(i => { const c = canvas(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0); return c; });
-  layers.forEach((b, i) => prepare(b, all[i])); resize(); warm = [...sheets, ...layers.map(b => b.art)]; buildCast(); mode = 'ready'; panel('เลือกคุกกี้', 'เริ่มวิ่ง'); requestAnimationFrame(frame);
+  sheets = all.splice(0, files.length).map(i => { const c = canvas(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0); return c; });
+  layers.forEach((b, i) => prepare(b, all[i])); resize(); warm = [...sheets, ...layers.map(b => b.art)]; Object.keys(CAST).forEach(dressUp); buildCast(); mode = 'ready'; panel('เลือกคุกกี้', 'เริ่มวิ่ง'); requestAnimationFrame(frame);
 }, e => { $('title').textContent = 'โหลดภาพไม่ได้: ' + e.message; });

@@ -206,7 +206,7 @@ function buildLevel() {
 // ด่านบอสคุกกี้ผู้กล้าหาญ: แทรกหลังขวดเปลี่ยนด่าน  luck = โอกาสต่อขวด, sure = ไม่ออกมากี่ขวดแล้วออกแน่, stay = สู้ได้นานสุดกี่วินาที
 // bomb ally skill = พลังที่บอสเสียต่อระเบิดหนึ่งลูก ต่อหนึ่งท่าของเพื่อน และต่อครึ่งวินาทีที่เราใช้สกิล
 const BRAVE = { luck: 0.4, sure: 3, hp: 240, stay: 45, bomb: 6, ally: 5, skill: 2.5, ahead: 600, score: 15000, friends: [3, 4.5], attack: [1.7, 2.5], angry: [1.25, 1.8], jelly: 0.35, soak: 6, cane: 620, faster: 15, longer: 4, most: 75, hole: 2, calm: 4,
-  level: 180, top: 10, harder: 0.2, richer: 0.3, tier: 8, heal: 0.14, heals: 2, brew: 1.6, steal: 0.06, coins: 0.25, loot: 22, rob: [4.5, 7], cheer: 4.6,      // level = เล่นกี่วินาทีบอสเก่งขึ้นหนึ่งขั้น (เจอหนึ่งครั้งก็หนึ่งขั้น), harder richer = เลือดและคะแนนที่เพิ่มต่อขั้น, tier = สู้นานกี่วินาทีท่าอลังการขึ้นหนึ่งขั้น
+  level: 180, top: 10, harder: 0.2, richer: 0.3, tier: 8, heal: 0.14, heals: 2, brew: 1.6, steal: 0.12, coins: 0.4, loot: 34, rob: [4.5, 7], cheer: 4.6,      // level = เล่นกี่วินาทีบอสเก่งขึ้นหนึ่งขั้น (เจอหนึ่งครั้งก็หนึ่งขั้น), harder richer = เลือดและคะแนนที่เพิ่มต่อขั้น, tier = สู้นานกี่วินาทีท่าอลังการขึ้นหนึ่งขั้น
   life: 5, lives: 12, beat: 0.68,
   volley: [['low', 'high', 'low'], ['high', 'low', 'high'], ['low', 'low', 'high'], ['high', 'low', 'big']] };      // life x lives = เลือดที่ไหลจากบอสเข้าคุกกี้, beat = จังหวะห่างของชุดไม้เท้า
 const CANES = { low: { y: 34, h: 22, r: 34 }, high: { y: 112, h: 20, r: 34 }, big: { y: 52, h: 38, r: 46 } };      // big = ไม้เท้ายักษ์กลิ้งมากับพื้น ต้องกระโดด
@@ -219,7 +219,7 @@ const WORDS = {
   'เดฟปลอม': '0001s00002i00003700003x00004m000614000859000k0j000k1x000k2n000k3c000k42000k4r000q1900190h001c11001v0q004c2r104d3h104g21104j46104q1d104w4s104x2n104x3d10531y10544210570u105h1d105h59105k4m105v0j10651110655i10674y106k0d106u0x106v5n106x52107a0d107k0u107l5n107n53108a5k108c4z108z5c10904n109f43109l3e109l4x109m18109m1y109m2o109y4b10a00s10a53m10a61g10a62610a62w10dg4w20dl4620dp3h20ds5d20du2r20dy2220e11c20e24r20e64120eb3c20ec0q20ef2m20ej1w20ep1720f10o20f61n20fe2c20fl1420fn3120fu1t20fw3p20g22h20g44d20gb3620ge5220gk3u20gs4j20h05f20hg3t20hm5220hp3520hv4e20hy2g20i43p20i61s20ic3120if1320il2c20it1o20iz0o20jb1720jh1w20jk2m20jo0q20jo3b20jt4120jy1d20jy4q20k22320k25g20k62s20k66620ka3i20kb6v20kf4820kj4x20ko5n20ks6c20ks7e20l46y20nx2z30nx3p30nx4g30nz2930nz5530o61k30oh3h30oh4730oh4x30oi2r30ol0z30om2130oy1f30p70l30pl1230pw0e30qa0x30qm0d30r10x30rc0e30rq1230s10l30sc1f30sn0x30so2330sr2s30ss3i30ss4830ss4z30ss5p30ss6f30t07230t31i30t92730tc2x30tc3n30tc4d30tc5430tc5u30tc6k30w64k40wj5040wq1w40wv4h40ww1640wy2l40x75940xa0m40xc1x40xh1840xh3240xi4s40xo2i40xv5i40xz0c40y40w40y63940y65040yd2p40yl5n40yo0a40yu0u40yw3b40yw5340z32r40zb5n40zc0040zh0j40zm3b40zm5340zu2r41015l410c3b410c4y410k2r410q5f410y4k41123b41173w41191841191y41192p411b50411n0t411o4d411s3o411t1h411t28411t2y414g4y514o4g51551w51552l515551515e4h515f18515k36515q1z515s5b515t2m515y0r51614t51631c516937516h5j516j2n516m0i516q12516q50516x3251775n517b0d517f0x517g53517w5n51810d51850x518552518m5l518r0f518v12518v4y519b5e519g0o519h1d519i4m519x1y519x42519x5051a11351a32n51a33c51ad4g51af1o51al3s51am2d51ap3251e21561e21v61e22k61e23a61e24061e24q61ef5761ej0v61em2e61em3461em3u61em4k61eq1r61f11361ff1k61fm0p61g01661gb0h61gp1061h10e61hf0z61hq0g61i41761if0p61ij1r61io2g61ip3661ip3w61ip4m61ix1761ix5961j61v61j92l61j93b61j94161j94r6',
 };
 // luck = โอกาสเจอหลังขวดเปลี่ยนด่านรอบที่ไม่มีบอส (ชนะบอสได้ทุกครั้ง), low = ความสูงแถวล่าง, lead tail = พื้นว่างก่อนและหลังคำ
-const GIFT = { luck: 0.4, score: 30000, low: 46, lead: 520, tail: 360 };
+const GIFT = { luck: 0.4, reach: 30, low: 46, lead: 520, tail: 360 };
 const dotsOf = w => WORDS[w].match(/.{6}/g).map(q => ({ x: parseInt(q.slice(0, 3), 36), y: parseInt(q.slice(3, 5), 36), c: +q[5] }));
 const RIVAL = { first: 50, again: 80, reach: 200 };
 const KEEPERS = 'VZLTJyDEFGHMNmeAB$';                                      // ของที่ยังต้องเก็บเองในด่านบอส: ตัวชาร์จสกิล ไอเทม และขวดเลือด  นอกนั้นพุ่งใส่บอสหมด
@@ -452,10 +452,11 @@ class Sim {
   take(it) {
     if (it.k === 'e' && it.gift) it.k = it.gift;                              // ขวดของสโนว์บอล เปิดมาเป็นไอเทมสุ่ม
     const d = ITEM[it.k]; it.got = this.time;
+    if (it.loot || it.purse) { this.score += it.loot || 0; this.coins += it.purse || 0; this.events.push(it); return; }      // ของที่บอสจี้ไป: เก็บแล้วได้คืนเท่าที่เสียพอดี
     this.score += d.score * (it.plus || 1); this.coins += d.coins || 0; const had = this.energy; this.energy = Math.min(this.maxEnergy, this.energy + (d.energy || 0)); if (this.cookie === 'ch33' && (it.k === 'J' || this.phase || this.blast || this.showing)) this.blue += this.energy - had;   // พลังที่ได้ระหว่างสกิลพิทาชิโอเป็นสีฟ้า
                 // energy = กี่หน่วย ไม่ใช่เปอร์เซ็นต์
     if (it.k === '$') this.hurl('bomb', it.x, it.y, BRAVE.bomb); else if (this.foe && 'VZL'.includes(it.k)) this.hurl(it.k, it.x, it.y, BRAVE.ally);
-    if (it.born !== undefined) this.score += FIREWORK[it.k] || 0; if (it.loot) this.score += it.loot; if (it.purse) this.coins += it.purse;      // คะแนนที่บอสขโมยไป เก็บคืนได้
+    if (it.born !== undefined) this.score += FIREWORK[it.k] || 0;
     this.events.push(it);
     if (it.k === 'l' && it.lum > 0.4) { it.lit = true; this.score += SKILL.mod.lit; }
     if (it.k === 'T') this.shield = true;
@@ -757,10 +758,15 @@ class Sim {
   write() {
     const a = this.arena, all = Object.keys(WORDS).filter(w => w !== this.word), w = this.word = all[Math.floor(this.rand() * all.length)], dots = dotsOf(w), from = a.next + GIFT.lead;
     this.words = []; for (const d of dots) (this.words[d.c] ||= { w, n: d.c, left: 1e9, right: 0, high: 0, hit: 0 }, this.words[d.c].left = Math.min(this.words[d.c].left, d.x), this.words[d.c].right = Math.max(this.words[d.c].right, d.x), this.words[d.c].high = Math.max(this.words[d.c].high, d.y));
-    for (const o of this.words) { o.from = from; o.x = from + (o.left + o.right) / 2; o.y = GIFT.low + o.high; } a.next += Math.ceil((GIFT.lead + dots.at(-1).x + GIFT.tail) / TILE) * TILE;
+    for (const o of this.words) { o.dots = dots.filter(d => d.c === o.n).sort((p, q) => p.x - q.x); o.at = 0; o.from = from; o.x = from + (o.left + o.right) / 2; o.y = GIFT.low + o.high; } a.next += Math.ceil((GIFT.lead + dots.at(-1).x + GIFT.tail) / TILE) * TILE;
   }
-  // ตัวหนังสือเป็นของประดับ ไม่ต้องเก็บ วิ่งผ่านกลางตัวไหน ตัวนั้นเด้งแตกได้คะแนนก้อนเดียว
-  sip() { for (const o of this.words) if (!o.hit && this.x > o.x - 20) { o.hit = this.time; this.score += GIFT.score; this.events.push({ ev: 'word', x: o.x, y: o.y, n: GIFT.score }); } }
+  // วิ่งผ่านแล้วเก็บเยลลี่ทีละเม็ดจากซ้ายไปขวา ทุกความสูง ไม่ต้องกระโดด  คะแนน เสียง และประกายเหมือนเยลลี่ชนิดเดียวกันในด่าน
+  sip() {
+    for (const o of this.words) if (!o.hit) {
+      const k = '3I1'[o.n % 3]; while (o.at < o.dots.length && o.from + o.dots[o.at].x <= this.x + GIFT.reach) { const d = o.dots[o.at++]; this.score += ITEM[k].score; this.events.push({ k, x: o.from + d.x, y: GIFT.low + d.y }); }
+      if (o.at === o.dots.length) o.hit = this.time;
+    }
+  }
   closeArena(won) {
     for (const i of this.items) if (i.k === '$' && !i.got) i.k = 'P'; for (const i of this.extra) i.arms = i.shot = null; this.canes = [];      // ไม่มีบอสให้ขว้างแล้ว ระเบิดที่เหลือเป็นเหรียญ
     if (won) this.write(); const a = this.arena, len = a.next - a.from; a.to = a.next; for (const o of [...a.rest.items, ...a.rest.obstacles]) o.x += len;
@@ -875,10 +881,12 @@ class Sim {
   }
   // จี้คะแนนหรือเหรียญ: กระเด็นออกจากตัวเลขบนจอมาเป็นเยลลี่หรือเหรียญ เก็บคืนได้หมด
   steal() {
-    const S = BRAVE, n = S.loot, lv = this.foe.lv, coin = this.coins >= 90 && this.rand() < 0.45, each = Math.floor((coin ? Math.min(this.coins * S.coins, 400 * lv) : Math.min(this.score * S.steal, 300000 * lv)) / n); if (each < 1) return;
-    const from = coin ? { x: this.x + 390, y: 490, arc: 40 } : { x: this.x + this.view * 0.8, y: 490, arc: 40 };
-    if (coin) this.coins -= each * n; else this.score -= each * n; this.events.push({ ev: 'steal', coin, n: each * n, x: from.x, y: from.y });
-    for (let i = 0; i < n; i++) { this.spawn(coin ? 'P' : '3', this.x + this.speed * 1.1 + 170 + i * 46, 60 + 150 * Math.abs(Math.sin(i * 0.62)), { ...from, t: 0.55 + i * 0.035 }); this.extra.at(-1)[coin ? 'purse' : 'loot'] = each; }
+    // หนึ่งในสี่เป็นหมียักษ์หรือเหรียญยักษ์ แต่ละตัวมีค่าเท่าเม็ดเล็กหกเม็ด
+    const S = BRAVE, n = S.loot, lv = this.foe.lv, coin = this.coins >= 90 && this.rand() < 0.45, huge = i => i % 4 === 1, worth = i => huge(i) ? 6 : 1; let parts = 0; for (let i = 0; i < n; i++) parts += worth(i);
+    const each = Math.floor((coin ? Math.min(this.coins * S.coins, 1000 * lv) : Math.min(this.score * S.steal, 600000 * lv)) / parts); if (each < 1) return;
+    const from = coin ? { x: this.x + 390, y: 490, arc: 40 } : { x: this.x + this.view * 0.8, y: 490, arc: 40 }, lost = each * parts;
+    if (coin) this.coins -= lost; else this.score -= lost; this.events.push({ ev: 'steal', coin, n: lost, x: from.x, y: from.y });
+    for (let i = 0; i < n; i++) { const big = huge(i); this.spawn(big ? coin ? 'b' : 'a' : coin ? 'P' : '3', this.x + this.speed * 1.1 + 170 + i * 46, big ? 100 : 60 + 150 * Math.abs(Math.sin(i * 0.62)), { ...from, t: 0.55 + i * 0.03 }); this.extra.at(-1)[coin ? 'purse' : 'loot'] = each * worth(i); }
   }
   // drop = หล่นจากฟ้าลงมาทุบพื้น
   slam(drop) {                                                    // บอสทุ่มพื้น: หนามเตี้ย หนามสูง หรือของห้อยโผล่ตรงที่บอสยืน
