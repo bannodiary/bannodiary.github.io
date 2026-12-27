@@ -40,7 +40,9 @@ PAGES = dict(atlas=[
     ('kakao_SD/ch530x2', pick('5-17 18 19 20-52 75-80 88-120 121-126 133'), 'x2'), ('kakao_HD/playing_jelly', r'^ch530_jelly', ''),
 ], ch530fx=[
     ('kakao_HD/ch530_effect01', pick('0-18 25-66'), ''), ('kakao_HD/ch530_effect02', pick('5-21'), ''),
-], field=field(THEMES[7:]))
+], field=field(THEMES[7:]), menu=[
+    ('kakao_HD/shop_item_ch', r'^ch(33|37|28|529|530)_shop\.', ''), ('kakao_HD/shop_item_ch2', r'^ch(33|37|28|529|530)_shop\.', ''), ('kakao_HD/main', r'^shop_product_bg_light\.', ''),   # หน้าเลือกคุกกี้
+])
 FONTS = dict(n='number_mid', y='number_mid_y')          # ตัวเลขขาวและเหลืองของเกม
 SOUNDS = dict(**{c + a: c + a for c in ('ch01', 'ch33', 'ch28', 'ch37', 'ch530') for a in ('jump', 'slide')}, ch529slide='ch529slide', lamb='ch529jelly', throw='Cherry_Throwing_Normal', mad='Cherry_Throwing_Mad', cherry='Cherry_Bomb', jelly='g_jelly', bear='g_ijelly', coin='g_coin', hit='g_obs1',
               energy='i_small_energy', bigenergy='i_large_energy', big='g_BigBearJelly', bigcoin='g_BigCoinJelly',

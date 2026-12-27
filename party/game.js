@@ -214,10 +214,9 @@ function finaleSky() {
 // ฝูงแกะวิ่งนำแกะยักษ์ ตัวเล็กอยู่แถวหลัง
 function drawHerd(small) { for (const a of sim.herd) if (a.small === small) pic(cycle(LAMB.walk[a.c], 0.07, clock + a.to), COOKIE_X + a.gap, GROUND + (small ? 0 : 6) - a.y, small ? 0.7 : 1.05); }
 function drawPops(cam) {
-  pops = pops.filter(p => clock - p.t < (p.say ? 2 : p.art ? 1.1 : 0.6));
+  pops = pops.filter(p => clock - p.t < (p.art ? 1.1 : 0.6));
   for (const p of pops) {
     const t = clock - p.t;
-    if (p.say) { g.globalAlpha = Math.min(1, t / 0.2, (2 - t) / 0.4); g.font = '800 64px "Leelawadee UI", "Sukhumvit Set", "Noto Sans Thai", Tahoma, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = '#6b3717'; g.strokeText(p.say, W / 2 - L, 220); g.fillStyle = '#ffe23c'; g.fillText(p.say, W / 2 - L, 220); continue; }   // ป้ายขึ้นรอบใหม่ ฟอนต์ของเกมมีแต่ตัวเลข
     if (p.art) { const up = Math.min(1, t / 0.25); g.globalAlpha = Math.min(1, (1.1 - t) / 0.25); mid(p.art, p.x - cam, Math.max(60, p.y - 110 * up), 0.4 + 0.6 * up); continue; }   // ป้ายชื่อไอเทมลอยขึ้นตรงที่เก็บ
     g.globalAlpha = Math.min(1, 2 - t / 0.3); text(p.s, p.x - cam, p.y - 70 * (1 - (1 - t / 0.6) ** 2), 'y', 0.8, 0.5);
   }
@@ -226,12 +225,14 @@ function drawPops(cam) {
 
 // ---------- คุกกี้ที่วิ่งอยู่ข้างหน้า และตัวเก่าที่หยุดพัก
 function drawMates(cam, between) {
-  const r = sim.rest, m = sim.mate;
+  const r = sim.rest;
   if (r) pic(once(MOVES[r.id].tired, sim.time - r.t), r.x - cam, GROUND - r.y);
-  if (!m || m.x - cam > W + 200) return;
-  const a = MOVES[m.id], loop = p => cycle(p[0], p[1]), x = m.px + (m.x - m.px) * between - cam, y = GROUND - (m.py + (m.y - m.py) * between);
-  pic(loop(!m.grounded ? (m.vy > 0 ? a.jump : a.fall) : m.slide ? a.slide : m.lead ? a.fast : a.run), x, y);
-  if (!m.lead) mid('tutorial_item_arrow', x, y - 168 + 7 * Math.sin(clock * 7));
+  for (const m of sim.pack.length ? sim.pack : sim.mate ? [sim.mate] : []) {
+    if (m.x - cam > W + 200 || m.px === undefined) continue;
+    const a = MOVES[m.id], loop = p => cycle(p[0], p[1], clock + (m.i || 0) * 0.13), x = m.px + (m.x - m.px) * between - cam, y = GROUND - (m.py + (m.y - m.py) * between);
+    pic(loop(!m.grounded ? (m.vy > 0 ? a.jump : a.fall) : m.slide ? a.slide : m.gone || m.pass ? a.fast : a.run), x, y);
+    if (!m.gone) mid('tutorial_item_arrow', x, y - 168 + 7 * Math.sin(clock * 7));
+  }
 }
 
 // ---------- ภาพของไอเทมและความสามารถรอบตัวคุกกี้
@@ -380,7 +381,7 @@ let balls = [], flung = [], ringAt = 0;
 function orbit(y, front) {
   if (sim.cookie !== 'ch28') { balls = []; flung = []; return; }
   if (!front) {
-    const want = phase === 'mad' ? Math.min(6, sim.queue.length) : sim.count, dt = Math.min(0.05, Math.max(0, clock - ringAt)); ringAt = clock;
+    const want = phase === 'mad' || sim.fury > 0 ? Math.min(6, sim.queue.length) : sim.count, dt = Math.min(0.05, Math.max(0, clock - ringAt)); ringAt = clock;
     while (balls.length > want) flung.push({ ...balls.shift(), out: clock });
     while (balls.length < want) balls.push({ t: clock, a: balls.length ? balls.at(-1).a + 6.283 / want : 0 });
     balls.forEach((b, i) => { const to = balls[0].a + 6.283 * i / balls.length; b.a += i ? (to - b.a) * Math.min(1, dt * 7) : dt * 3.4; });      // เว้นระยะเท่ากันเสมอ ลูกใหม่มาก็ค่อย ๆ ขยับแบ่งที่
@@ -398,15 +399,15 @@ function skillGauge(y) {                                     // เกจเห�
     mid('ch529_effect_079', COOKIE_X, top); for (let i = 0; i < sim.count; i++) mid(cycle(['ch529_effect_081', 'ch529_effect_082'], 0.3), COOKIE_X - 68 + 34 * i, top);
   }
   if (sim.cookie === 'ch530' && (phase !== 'storm' || t < 0.8)) mid(phase === 'storm' ? CHARGE[Math.min(8, Math.floor(t / 0.09))] : 'ch530_effect01_' + String(sim.count * 3).padStart(3, '0'), COOKIE_X, top - 10, 0.5);
-  shards = shards.filter(q => clock - q.t < 0.5);              // ผลึกจากน้ำแข็งที่แตกลอยเข้าเกจ
+  shards = shards.filter(q => clock - q.t < 0.5);              // ผลึกจากดาวหิมะที่แตกลอยเข้าเกจ
   if (sim.cookie === 'ch530' && phase !== 'storm') for (const q of shards) { const t = (clock - q.t) / 0.5, e = t * t; mid('ch530_effect01_050', q.x + (COOKIE_X - q.x) * e, q.y + (top - 10 - q.y) * e - 90 * Math.sin(t * Math.PI), 0.34 - 0.16 * t); }
   if (sim.cookie === 'ch37' && sim.special) { mid('ch37_jelly_0', COOKIE_X - 22, top + 40, 0.8); text(String(SKILL.ch37.rare - sim.count), COOKIE_X + 30, top + 42, 'y', 1, 0.5); }   // เหลืออีกกี่ใบ
   else if (sim.cookie === 'ch37' && phase !== 'party' && sim.count) text(String(sim.count), COOKIE_X - 34, top + 42, 'y', 1, 0.5);
   if (sim.cookie === 'ch33' && !sim.flying && !sim.sunk) {     // เกจสีเขียวบนหัวตามเกมจริง: เต็มตอนตั้งหอก แล้วลดลงระหว่างพุ่ง
-    const full = sim.dash ? SKILL.mod.lance : SKILL.ch33.lance, u = Math.min(1, Math.max(0, phase === 'aim' ? 1 : phase === 'lance' ? sim.timer / full : phase === 'bless' ? 0 : sim.clock / SKILL.ch33.every)), y0 = GROUND - y - 152 * big;
+    const full = sim.dash ? SKILL.mod.lance : SKILL.ch33.lance, u = Math.min(1, Math.max(0, phase === 'aim' ? 1 : phase === 'lance' ? sim.timer / full : phase === 'bless' ? 0 : sim.clock / (sim.mod ? SKILL.mod.every : SKILL.ch33.every))), y0 = GROUND - y - 152 * big;
     mid('gage0', COOKIE_X, y0); slice('gage1', COOKIE_X - 34, y0 - 11, 68 * u);
   }
-  const left = phase === 'party' ? sim.timer / (sim.grand ? SKILL.ch37.grand : SKILL.ch37.party) : phase === 'mad' ? sim.timer / SKILL.ch28.mad : phase === 'rocket' ? (sim.flyTo - sim.x) / SKILL.ch28.far : 0;
+  const left = phase === 'party' ? sim.timer / (sim.grand ? SKILL.ch37.grand : SKILL.ch37.party) : phase === 'mad' ? sim.timer / SKILL.ch28.mad : phase === 'rocket' ? (sim.flyTo - sim.x) / (sim.cookie === 'ch28' ? SKILL.ch28.ride : SKILL.ch28.far) : 0;
   orbit(y, true);
   if (left > 0) { mid('gage0', COOKIE_X, top + 32); slice('gage1', COOKIE_X - 34, top + 21, 68 * Math.min(1, left)); }
 }
@@ -635,7 +636,7 @@ function setMuted(m) { muted = m; store.set('muted', m ? '1' : '0'); $('sound').
 // ---------- สถานะเกม
 function panel(title, button, rows) {
   $('title').textContent = title; $('go').textContent = button; $('go').disabled = false;
-  $('cast').hidden = $('relay').hidden = held(); $('skill').hidden = held() || !!rows; $('home').hidden = !held(); $('home').textContent = mode === 'ask' ? 'จบรอบนี้' : 'กลับหน้าหลัก'; $('result').hidden = !rows; $('keys').hidden = !!rows;
+  const shop = mode === 'ready'; $('panel').firstElementChild.classList.toggle('shop', shop); $('shelf').hidden = !shop; $('relay').hidden = !shop; $('home').hidden = shop; $('home').textContent = { ask: 'จบรอบนี้', over: 'เลือกคุกกี้' }[mode] || 'กลับหน้าหลัก'; $('result').hidden = !rows; $('keys').hidden = shop || !!rows;
   $('result').replaceChildren(...(rows || []).flatMap(([a, b]) => [['dt', a], ['dd', b]].map(([tag, s]) => { const e = document.createElement(tag); e.textContent = s; return e; })));
   describe(); $('panel').hidden = false; $('go').focus({ preventScroll: true });
 }
@@ -648,11 +649,11 @@ const BONUS_ON = false;                                       // โบนัส
 let modOn = store.get('skill') !== 'old';                      // พิทาชิโอ: เวอร์ชันแก้เป็นค่าเริ่มต้น  ปิด = ดั้งเดิมตามเกม
 function setMod(on) { modOn = on; sim.mod = on; store.set('skill', on ? 'new' : 'old'); $('mod').setAttribute('aria-checked', on); $('mod').querySelector('b').textContent = on ? 'เวอร์ชันแก้' : 'ดั้งเดิม'; describe(); }
 const held = () => mode === 'pause' || mode === 'ask', lap = () => Math.floor(sim.x / LENGTH) + 1;     // held = รอบนี้ยังไม่จบ
-function describe() { $('mod').hidden = held() || cookie !== 'ch33'; $('skill').textContent = cookie === 'ch33' && modOn ? 'มีโล่กันชน 1 ครั้ง พุ่งไวและไกลขึ้น ไม่ตกหลุม เก็บใบไม้ในลำแสงได้คะแนนก้อนโต โล่ใหม่มาทุก 40 วินาที' : CAST[cookie][1]; }
+function describe() { $('mod').hidden = mode !== 'ready' || cookie !== 'ch33'; const e = document.querySelector('.item[data-id=ch33] span'); if (e) e.textContent = modOn ? 'มีโล่กันชน พุ่งไวและไกล ไม่ตกหลุม เก็บใบไม้ในลำแสงได้คะแนนก้อนโต' : CAST.ch33[1]; }
 function reset() { sim = new Sim(cookie); sim.bonus = BONUS_ON; sim.mod = modOn; sim.loop = sim.ask = true; sim.auto = auto; swoops = []; record = false; glareAt = -9; broke = null; guardK = 0; blastWas = 0; pillarAt = refillAt = -9; letterAt = { t: -9, n: 0 }; pops = []; shards = []; fx = []; trail = []; flock = []; flames = []; hearts = []; sky = []; show = []; dusk = 0; phase = ''; throwAt = hitAt = -9; shown = 1; big = 1; shake = 0; if (!relay) sim.mateWait = Infinity; }
 function home() {                                            // เลิกรอบนี้ กลับไปเลือกคุกกี้ใหม่
-  if (mode === 'ask') return finish(); if (mode !== 'pause') return;
-  mode = 'ready'; reset(); panel('คุกกี้รัน ตัวอย่างบนเว็บ', 'เริ่มวิ่ง');
+  if (mode === 'ask') return finish(); if (mode !== 'pause' && mode !== 'over') return;
+  mode = 'ready'; reset(); panel('เลือกคุกกี้', 'เริ่มวิ่ง');
 }
 function start() {
   if (locked) return;
@@ -695,8 +696,8 @@ function handle(ev) {
     }
     if (ev.ev === 'swoop') { const [fx, fy] = troopAt(Math.floor(Math.random() * TROOP), sim.troop ? sim.troop.t : 0, sim.y); swoops.push({ x: ev.x, y: ev.y, t: clock, fx, fy, bend: Math.random() * 2 - 1 }); return; }
     if (ev.ev === 'coin') effect(seq('effect06_coin_', 4), 0.07, ev, { k: 1.6 });
-    if (ev.ev === 'ice') effect(art('ch530_effect01_', '50-53'), 0.07, ev);
-    if (ev.ev === 'shatter') { effect(art('ch530_effect01_', '50-53'), 0.075, ev, { k: 1.25 }); effect(art('ch530_effect01_', '45-48'), 0.1, { x: ev.x + 20, y: ev.y + 70 }, { k: 1.4 }); shards.push({ x: ev.x - sim.x + COOKIE_X, y: GROUND - ev.y, t: clock }); shake = Math.max(shake, 2); sound('smash'); }
+    if (ev.ev === 'ice') { effect(art('ch530_effect01_', '50-53'), 0.07, ev); shards.push({ x: ev.x - sim.x + COOKIE_X, y: GROUND - ev.y, t: clock }); }
+    if (ev.ev === 'shatter') { effect(art('ch530_effect01_', '50-53'), 0.075, ev, { k: 1.25 }); effect(art('ch530_effect01_', '45-48'), 0.1, { x: ev.x + 20, y: ev.y + 70 }, { k: 1.4 }); shake = Math.max(shake, 2); sound('smash'); }
     return;
   }
   if (typeof ev !== 'string') return collected(ev);
@@ -706,6 +707,7 @@ function handle(ev) {
   if (ev === 'lit') effect(art('ch529_effect_', '18-22'), 0.08, null, { dx: 40, dy: 70 });
   if (ev === 'change') { flock = []; effect(art('ch529_effect_', '71-74'), 0.12, null, { dy: 90 }); }
   if (ev === 'back') effect(art('ch529_effect_', '75-78'), 0.1, null, { dy: 90 });
+  if (ev === 'pack') { sound('fever'); return; }
   if (ev === 'mad') startShow();
   if (ev === 'tier') effect(seq('effect20_full_', 4), 0.08, null, { k: 1.6 });
   if (ev === 'throw') throwAt = sim.time;
@@ -719,7 +721,7 @@ function handle(ev) {
   if (ev === 'lance') { shake = Math.max(shake, sim.dash ? 6 : 3); if (phase !== 'aim') pillar(); if (sim.dash) effect(seq('effect20_full_', 4), 0.06, null, { dx: 100, dy: 58, k: 2.2 }); }
   if (ev === 'refill') { refillAt = clock; for (const d of [-26, 0, 26]) hearts.push({ x: COOKIE_X + d, y: GROUND - sim.y - 70 - Math.abs(d), t: clock + Math.abs(d) * 0.002 }); effect(seq('effect15_bigbottle1_', 6), 0.06, null, { k: 0.9 }); sound('energy'); return; }
   if (ev === 'swarm') { effect(seq('effect20_full_', 4), 0.08, null, { k: 2.4 }); sound('fever'); sound('mad'); return; }
-  if (ev === 'lap') { pops.push({ say: 'รอบที่ ' + lap(), t: clock }); sound('start'); return; }
+  if (ev === 'lap') { sound('start'); return; }
   if (ev === 'guard') { broke = { x: sim.x, y: sim.y + 66, t: clock }; guardK = 0; sound('giant'); return; }
   if (ev === 'bless') { effect(seq('ch33_effect4_', 5), 0.13, { x: sim.x - 10, y: sim.y + 120 }); hearts.push({ x: COOKIE_X, y: GROUND - sim.y - 60, t: clock }); }
   if (sim.cookie === 'ch33' && (ev === 'rocket' || ev === 'rescued')) { effect(seq('ch33_effect4_', 5), 0.12, null, { dy: 90, k: 1.3 }); if (ev === 'rocket') shake = 4; }
@@ -767,23 +769,50 @@ const CAST = {
   ch37: ['ชีสเค้ก', 'เก็บบัตรเชิญครบ 18 ใบจุดพลุเหรียญ มีลุ้นรอบจดหมายใหญ่ เก็บครบ 10 ใบได้พลุฟินาเล่'],
   ch28: ['เชอร์รี่', 'จุดพลุเชอร์รี่เป็นรูปต่าง ๆ ยิ่งไม่ชนยิ่งอลังการ ตกหลุมได้ขี่จรวด กดค้างเพื่อบินขึ้น'],
   ch529: ['ดอกปุยฝ้าย', 'พาลูกแกะครบ 5 ตัว ได้ขี่แกะยักษ์พุ่งชนทุกอย่าง'],
-  ch530: ['ราชินีน้ำแข็ง', 'แช่แข็งสิ่งกีดขวางครบ 6 ชิ้น เรียกพายุน้ำแข็ง'],
+  ch530: ['ราชินีน้ำแข็ง', 'ปล่อยดาวหิมะแช่แข็งสิ่งกีดขวางให้แตกเป็นกองหิมะ ครบ 6 ครั้งเรียกพายุน้ำแข็ง'],
 };
 function choose(id) {
   if (mode === 'play' || held()) return;           // ระหว่างวิ่ง เปลี่ยนตัวด้วยการเก็บคุกกี้ที่วิ่งอยู่ข้างหน้า
   cookie = id; store.set('cookie', id); if (sim.cookie !== id) { sim.setCookie(id); phase = sim.phase; flock = []; throwAt = -9; }
-  for (const b of $('cast').children) b.setAttribute('aria-pressed', b.dataset.id === id);
-  describe();
+  for (const b of $('cast').children) { const on = b.dataset.id === id; b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? 'เลือกแล้ว' : 'เลือก'; }
+  describe(); glideTo(spotOf(id));
 }
-function next() { const ids = Object.keys(CAST); choose(ids[(ids.indexOf(cookie) + 1) % ids.length]); }
+function next(d = 1) { if (mode !== 'ready') return; const ids = Object.keys(CAST), n = ids.length; choose(ids[(ids.indexOf(cookie) + d + n) % n]); }
+const TONE = { ch33: '#a9cf74', ch37: '#f3bd4a', ch28: '#ee8080', ch529: '#c9b1e0', ch530: '#86c4f0' };
 function buildCast() {
-  for (const [id, [name]] of Object.entries(CAST)) {
-    const b = document.createElement('button'), face = canvas(180, 180), c = face.getContext('2d'), [sx, sy, w, h, , , , , page] = ATLAS[MOVES[id].run[0][0]], k = Math.min(172 / w, 172 / h);
-    c.imageSmoothingQuality = 'high'; c.drawImage(sheets[page], sx, sy, w, h, 90 - w * k / 2, 176 - h * k, w * k, h * k);
-    b.type = 'button'; b.dataset.id = id; b.append(face, name); b.onclick = () => choose(id); $('cast').append(b);
+  for (const [id, [name, skill]] of Object.entries(CAST)) {
+    const b = document.createElement('button'), face = canvas(500, 372), c = face.getContext('2d'), add = (tag, s) => { const e = document.createElement(tag); e.textContent = s; b.append(e); };
+    const put = (art, x, y, k) => { const [sx, sy, w, h, , , , , page] = ATLAS[art]; c.drawImage(sheets[page], sx, sy, w, h, x - w * k / 2, y - h * k / 2, w * k, h * k); };
+    c.imageSmoothingQuality = 'high'; c.globalAlpha = 0.55; put('shop_product_bg_light', 250, 186, 2); c.globalAlpha = 1; put(id + '_shop', 250, 188, 344 / ATLAS[id + '_shop'][3]);
+    b.type = 'button'; b.className = 'item'; b.dataset.id = id; b.style.setProperty('--tone', TONE[id]); b.append(face); add('strong', name); add('span', skill); add('em', 'เลือก'); b.onclick = () => choose(id); $('cast').append(b);
   }
   choose(CAST[store.get('cookie')] ? store.get('cookie') : 'ch33');
 }
+// แถวการ์ดเลื่อนเอง เพราะหน้าเว็บปิดการเลื่อนของเบราว์เซอร์ไว้ และมือถือแนวตั้งหมุนจออยู่  ปัดแล้วไหลต่อตามแรงและหยุดตรงการ์ด
+const shelf = $('cast'); let grab = null, dragged = false, glide = 0;
+const along = e => turned ? e.clientY : e.clientX, limit = () => shelf.scrollWidth - shelf.clientWidth;
+const middle = b => Math.min(limit(), Math.max(0, b.offsetLeft - shelf.offsetLeft + b.offsetWidth / 2 - shelf.clientWidth / 2)), spotOf = id => { const b = [...shelf.children].find(e => e.dataset.id === id); return b ? middle(b) : 0; };
+function edges() { $('back').hidden = shelf.scrollLeft < 4; $('more').hidden = shelf.scrollLeft > limit() - 4; }
+function glideTo(to, time = 320) {
+  const from = shelf.scrollLeft, t0 = performance.now(), run = ++glide; to = Math.min(limit(), Math.max(0, to));
+  const step = now => { if (run !== glide) return; const u = time ? Math.min(1, Math.max(0, (now - t0) / time)) : 1; shelf.scrollLeft = from + (to - from) * (1 - (1 - u) ** 3); edges(); if (u < 1) requestAnimationFrame(step); }; step(t0);
+}
+const page = d => glideTo(shelf.scrollLeft + d * shelf.children[0].offsetWidth * 2);
+shelf.addEventListener('pointerdown', e => { if (e.button || grab) return; glide++; dragged = false; grab = { id: e.pointerId, at: along(e), from: shelf.scrollLeft, last: along(e), t: e.timeStamp, v: 0 }; });
+document.addEventListener('pointermove', e => {
+  if (!grab || e.pointerId !== grab.id) return; const p = along(e), dt = e.timeStamp - grab.t;
+  if (!dragged && Math.abs(p - grab.at) < 8) return; dragged = true; shelf.classList.add('drag'); shelf.scrollLeft = grab.from - (p - grab.at); edges();
+  if (dt > 0) { grab.v += ((p - grab.last) / dt - grab.v) * 0.5; grab.last = p; grab.t = e.timeStamp; }
+});
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => {
+  if (!grab || e.pointerId !== grab.id) return; const v = e.timeStamp - grab.t > 80 ? 0 : grab.v; grab = null; shelf.classList.remove('drag'); if (!dragged) return;
+  const to = shelf.scrollLeft - v * 260, stops = [0, limit(), ...[...shelf.children].map(middle)]; glideTo(stops.reduce((a, b) => Math.abs(b - to) < Math.abs(a - to) ? b : a), 380); setTimeout(() => { dragged = false; });
+});
+shelf.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);     // ปัดแล้วปล่อยบนการ์ดไม่นับเป็นการเลือก
+shelf.addEventListener('dragstart', e => e.preventDefault()); shelf.addEventListener('scroll', edges);
+shelf.addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); glideTo(shelf.scrollLeft + (e.deltaY || e.deltaX) * 1.6, 180); }, { passive: false });
+new ResizeObserver(() => glideTo(spotOf(cookie), 0)).observe(shelf);
+$('back').onclick = () => page(-1); $('more').onclick = () => page(1);
 
 // ---------- ควบคุม
 const input = {
@@ -825,6 +854,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) mode === 'pause' ? start() : pause(); return; }
   if (e.code === 'Enter' || e.code === 'NumpadEnter') { if (e.target.closest?.('.mini') || mode === 'load') return; e.preventDefault(); if (!e.repeat) next(); return; }
   if (e.code === 'Space' && mode !== 'play' && mode !== 'load' && !e.target.closest?.('.mini')) { e.preventDefault(); if (!e.repeat) start(); return; }
+  if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && mode === 'ready') { e.preventDefault(); next(e.code === 'ArrowLeft' ? -1 : 1); return; }
   if (KEYS[e.code] && mode === 'play') { e.preventDefault(); if (!e.repeat) input.press(KEYS[e.code]); }
 });
 addEventListener('keyup', e => { if (KEYS[e.code] && mode === 'play') { e.preventDefault(); input.release(KEYS[e.code]); } });
@@ -868,5 +898,5 @@ const layers = [...THEMES, ...SKIES].flatMap(t => t.layers);
 Promise.all([...PAGES, ...layers.map(b => b.file)].map(n => load(`assets/${n}.png`))).then(all => {
   // แกะภาพลงผืนผ้าใบไว้ตั้งแต่โหลด สลับตัวกลางทางจะได้ไม่สะดุด
   sheets = all.splice(0, PAGES.length).map(i => { const c = canvas(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0); return c; });
-  layers.forEach((b, i) => prepare(b, all[i])); resize(); warm = [...sheets, ...layers.map(b => b.art)]; buildCast(); mode = 'ready'; panel('คุกกี้รัน ตัวอย่างบนเว็บ', 'เริ่มวิ่ง'); requestAnimationFrame(frame);
+  layers.forEach((b, i) => prepare(b, all[i])); resize(); warm = [...sheets, ...layers.map(b => b.art)]; buildCast(); mode = 'ready'; panel('เลือกคุกกี้', 'เริ่มวิ่ง'); requestAnimationFrame(frame);
 }, e => { $('title').textContent = 'โหลดภาพไม่ได้: ' + e.message; });

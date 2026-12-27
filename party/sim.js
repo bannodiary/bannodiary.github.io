@@ -53,11 +53,11 @@ Object.assign(ITEM, {
   u: { score: 9500, r: 32 },                                              // ปุยฝ้าย: กองเยลลี่ตอนเก็บแกะ
   L: { score: 0, r: 66 }, w: { score: 26000, r: 32 },                     // ปุยฝ้าย: ลูกแกะหลับ, เยลลี่ขนแกะ
   C: { score: 2500, r: 32 }, S: { score: 4000, r: 32 }, B: { score: 12000, r: 36 },   // เชอร์รี่: เยลลี่เชอร์รี่ เยลลี่ดาว และเยลลี่พลุ (เก็บแล้วยิงพลุ)
-  l: { score: 7000, r: 28 },                                               // พิทาชิโอเวอร์ชันแก้: เยลลี่ใบไม้หิ่งห้อย
+  l: { score: 7325, r: 28 },                                               // พิทาชิโอเวอร์ชันแก้: เยลลี่ใบไม้หิ่งห้อย
   T: { score: 50000, r: 56 },                                                // พิทาชิโอเวอร์ชันแก้: ไอเทมโล่
   A: { score: 437, r: 36 },                                                // ตัวอักษร BONUSTIME (it.n = ตัวที่เท่าไร)
   J: { score: 50000, energy: 30, power: 'blast', r: 56 },                   // หิ่งห้อย: ฟื้นพลังพร้อมพุ่งทะยาน
-  X: { score: 17500, r: 40 }, Y: { score: 17500, r: 40 },                 // ราชินีน้ำแข็ง: เยลลี่ผลึก
+  X: { score: 12000, r: 40 }, Y: { score: 12000, r: 40 },                 // ราชินีน้ำแข็ง: เยลลี่ผลึก
 });
 
 // คุกกี้: พลังตามระดับ 8 ในตาราง EquipmentDataCookieRun (ผู้กล้า ระดับ 1)
@@ -67,9 +67,10 @@ const COOKIES = {
 };
 // ความสามารถ เวลาเป็นวินาที ระยะเป็นพิกเซล
 // ch28 ch37 ใช้จำนวนและเวลาจากตารางเกม  ch529 ch530 ใช้ค่าจาก ../source/cookie_skill.py
+const SNOW = [[-46, 42], [0, 42], [46, 42], [-23, 84], [23, 84]];                  // ราชินีน้ำแข็ง: กองหิมะ [เยื้อง, สูง]
 const FIREWORK = { P: 5500, 4: 5500, b: 20000 };                          // ชีสเค้ก: เหรียญที่แตกจากพลุได้คะแนนเพิ่มจากเหรียญในด่าน
 const SKILL = {
-  ch37: { need: 18, every: 0.34, party: 5.4, shot: 0.24, fuse: 0.45, size: 104, last: 190,
+  ch37: { need: 18, every: 0.45, party: 5.4, shot: 0.24, fuse: 0.45, size: 104, last: 190,
     rare: 10, fast: 0.4, luck: 0.33, sure: 3, grand: 9.6, wide: 0.62, big: 150, huge: 225, rain: 2.5  },    // เก็บบัตรเชิญครบ 18 ใบ จรวดพุ่งขึ้นแตกเป็นดอกเหรียญ
   // ปาเชอร์รี่ทุก calm วินาที (สุ่ม) ครั้งละ 1 เกจ  ไม่ชนนานขึ้นทุก grow วินาทีเลื่อนหนึ่งขั้น (0-4): ใหญ่ขึ้น หลายลูกขึ้น  shells size เรียงตามขั้น
   // เกจครบ need (ปาเอง หรือเก็บเยลลี่พลุ) ปล่อยพร้อมกัน แล้วปาถี่ทุก rapid อยู่ mad วินาที เยลลี่ในทางเป็นเยลลี่พลุ หมดเวลาแล้วระเบิดกลับเป็นของเดิม
@@ -77,8 +78,8 @@ const SKILL = {
   // เยลลี่พลุช่วงปกติเป็นลูกใหญ่ เก็บแล้วปา spray ลูกกระจายทั่วจอ  ช่วงเกจเต็มสุ่มขนาดเล็กกลางใหญ่ ลูกยักษ์ห่างกันอย่างน้อย lucky วินาที
   // bear = พลุแถมยาปาร์ตี้เยลลี่หมี ห่างกันอย่างน้อยกี่วินาที
   // จรวดดอกไม้ไฟ (เพ็ทคู่หู): พร้อมทุก 20 วินาที ตกหลุมแล้วขี่บินได้ 4000 หน่วย  up down = แรงขับตอนกดค้างและแรงดึงตอนปล่อย
-  ch28: { grow: 6, calm: [2, 3.5], rapid: 0.55, bear: 18, shells: [1, 1, 2, 2, 3], size: [84, 94, 104, 116, 128], huge: 168, small: 62, fuse: 0.5, wide: 100, jelly: 8,
-    need: 5, mad: 5, gap: 0.16, spray: 5, stage: 330, frame: 116, lucky: 1.6, ramp: 30, fast: 0.2, pet: 20, sink: 0.8, full: 40, hole: 6, dash: 0.9, far: 8000, high: 170, up: 2500, down: 1900, most: 560, top: 300, combo: 500 },
+  ch28: { grow: 6, calm: [3, 3], rapid: 0.55, bear: 18, shells: [1, 1, 2, 2, 3], size: [84, 94, 104, 116, 128], huge: 168, small: 62, fuse: 0.5, wide: 100, jelly: 8,
+    need: 6, mad: 5, gap: 0.16, spray: 5, stage: 330, frame: 116, lucky: 1.6, ramp: 30, fast: 0.2, pet: 20, sink: 0.8, full: 40, hole: 6, dash: 0.9, far: 8000, ride: 6000, high: 170, up: 2500, down: 1900, most: 560, top: 300, combo: 500 },
   // พิทาชิโอ: พุ่งทุก every วินาที นาน lance จบแล้วได้พลังสีฟ้า heal หน่วยต่อท้ายหลอด (ถูกใช้ก่อนสีส้ม)  เกราะแข็งเสียพลังตอนชนแค่ hurt เท่า แต่พลังลดเร็วขึ้น drain เท่า (ตารางเกมขั้น 8)
   // หิ่งห้อย: โยนไอเทมฟื้นพลังพร้อมพุ่งทะยาน boost วินาที ให้ทุก item วินาที
   // โบนัสไทม์: ตัวอักษรที่ยังขาดโผล่มาแทนเยลลี่ในทางทุก letter วินาที พลาดแล้วมาใหม่  ครบ 9 ตัวขึ้นไปบินเก็บเยลลี่ time วินาที (up down = ความเร็วขึ้นลงตามเกม)
@@ -87,9 +88,9 @@ const SKILL = {
   // พิทาชิโอเวอร์ชันแก้ (sim.mod): พุ่งเร็วและนานกว่า มีโล่กันชนหนึ่งครั้ง แตกแล้วเพ็ทส่งโล่ใหม่ทุก shield วินาที
   // ระหว่างพุ่งพลังไหลออก burn หน่วยต่อวินาที พอเข้าแสงได้คืนเป็นสีฟ้าเท่าที่เสียไป (refill ต่อวินาที) จบแล้วไม่ขาดทุน
   // แสงส่องลงทางทุก gap พิกเซล กว้าง wide  เยลลี่ใบไม้ในแสงได้คะแนนเพิ่ม lit  ใบไม้ร่วงมาใหม่ทุก rain วินาที
-  mod: { fast: 1.9, lance: 6, shield: 40, gap: 470, wide: 105, lit: 21000, rain: 0.058, burn: 65, refill: 420, show: 6.5, friend: 2500, reach: 190 },
-  ch529: { need: 5, every: 5.6, lit: 0.4, change: 0.65, ride: 9.5, back: 0.7, wool: 10, herd: 12, gift: 24 },
-  ch530: { need: 6, every: 3, fall: 0.5, comets: 4, gap: 0.12, frozen: 0.45, big: 1.1, storm: 5.5, far: 840, snow: 0.034, spike: 1.2 },
+  mod: { every: 16, fast: 2.3, lance: 6, shield: 60, gap: 470, wide: 105, lit: 21127, rain: 0.058, burn: 65, refill: 420, show: 6.5, friend: 2500, reach: 190 },
+  ch529: { need: 5, every: 6, lit: 0.4, change: 0.65, ride: 7.5, back: 0.7, wool: 10, herd: 12, gift: 24 },
+  ch530: { need: 6, every: 3, fall: 0.5, comets: 4, gap: 0.12, frozen: 0.45, chill: 2.5, big: 1.1, storm: 5.5, snow: 0.034, spike: 1.2 },
 };
 
 // รูปพลุเหรียญ [ขวา, ขึ้น, ชนิดเหรียญ] รัศมีเป็น 1  P = ทอง 4 = เงิน
@@ -171,7 +172,7 @@ const BLEND = [[1, 4, 3, 7], [6, 2, 5, 7], [1, 3, 7, 2], [4, 1, 6, 2, 5, 7]];
 const HOOK = { x: 360, y: 245, reach: 440 };                                         // จุดที่เพ็ทบินไปยืนดูดเยลลี่กลางจอ (วัดจากคุกกี้)
 // แรงดูดของเพ็ท: เยลลี่ที่อยู่ข้างหลังได้ความเร็ววิ่งบวกเพิ่ม จึงตามทันเพ็ทเร็วเท่ากับของข้างหน้า
 const tug = (far, dx, speed) => 800 + 400 * Math.max(0, 1 - far / HOOK.reach) + Math.max(0, dx / far) * speed;
-const RELAY = { first: 8, again: 16, missed: 9, lead: 0.25, never: ['ch01'] };
+const RELAY = { first: 20, again: 40, missed: 30, luck: 0.25, sure: 3, weave: 4, stay: 17, never: ['ch01'] };   // ฟินาเล่: โอกาส luck ไม่เกินครั้งที่ sure ต้องได้  weave = แซงกันกลางจอกี่วินาทีก่อนเข้ามาให้เลือก
 const MAGNET_R = 300, pull = (far, late, speed) => Math.max(700 - 450 * far / MAGNET_R, late ? speed + 160 : 0);   // late = เลยตัวไปแล้ว ให้ตามทันเสมอ
 
 function buildLevel() {
@@ -197,7 +198,7 @@ class Sim {
     this.bonus = false; this.have = []; this.letters = 0; this.letter = null; this.letterWait = 3; this.feverIn = 0; this.fever = null; this.fevers = 0;   // bonus = เปิดโบนัสไทม์ไหม (เกมเปิดเสมอ)
     this.loop = false; this.laid = LENGTH; this.ask = this.auto = false;                // loop = วนด่านไม่มีเส้นชัย, ask = พลังหมดแล้วหยุดถามก่อน ไม่ฟื้นเอง (เกมเปิดทั้งคู่)
     this.revive = true;                                                    // ตกหลุมมีจรวดมาช่วย พลังหมดแล้วฟื้นเต็มหลอด ไม่จำกัดครั้ง
-    this.view = 908; this.rand = rand; this.mate = this.rest = null; this.mateWait = RELAY.first; this.petWait = SKILL.ch28.pet; this.petAge = 0; this.holes = new Map(); this.fills = new Map(); this.stages = 0; this.strike = null; this.missed = false; this.strikeWait = 0; this.parties = 0;             // parties = ปาร์ตี้ปกติที่ผ่านมาโดยยังไม่ได้ฟินาเล่, mate = คุกกี้ที่วิ่งอยู่ข้างหน้า, rest = ตัวเก่าที่หยุดพัก
+    this.view = 908; this.rand = rand; this.mate = this.rest = null; this.pack = []; this.packAge = this.turns = 0; this.mateWait = RELAY.first; this.petWait = SKILL.ch28.pet; this.petAge = 0; this.holes = new Map(); this.fills = new Map(); this.stages = 0; this.strike = null; this.missed = false; this.strikeWait = 0; this.parties = 0;             // parties = ปาร์ตี้ปกติที่ผ่านมาโดยยังไม่ได้ฟินาเล่, mate = คุกกี้ที่วิ่งอยู่ข้างหน้า, rest = ตัวเก่าที่หยุดพัก
   }
   get end() { return this.loop ? Infinity : LENGTH; }
   get showing() { return !!this.troop && this.troop.t < SKILL.mod.show; }                        // ฝูงหิ่งห้อยกำลังโชว์
@@ -219,7 +220,7 @@ class Sim {
   get mighty() { return !!(this.blast || this.giant || this.riding || this.modded && this.phase === 'aim' || this.showing || ['storm', 'party', 'mad', 'lance', 'rocket'].includes(this.phase)); }  // ชนอะไรก็พัง
   get speed() { return this.pace * (this.flying ? 1.9 : this.blast || this.phase === 'lance' ? (this.dash ? SKILL.mod.fast : 1.7) : this.riding ? 1.5 : this.hurt ? 0.5 : 1); }
   get pace() { return speedAt(this.x) * (1 + this.rush); }                                       // rush = เชอร์รี่วิ่งเร็วขึ้นเท่าไร
-  resetSkill() { this.rush = 0; this.troop = null; if (this.debt) this.repay(this.debt); this.debt = 0; this.bright = null; this.errand = null; this.beams = []; this.bombs = []; this.clean = this.pop = this.fired = this.luckyWait = 0; this.queue = []; this.marks = []; this.bigNext = false; this.giftTry = this.throwTry = 0; this.bearWait = 8; this.phase = ''; this.kept = null; this.glow = 6; this.timer = 0; this.clock = 0; this.count = 0; this.combo = 0; this.beat = this.cookie === 'ch28' ? 2.5 : 0; this.frozen = []; this.rockets = []; this.spikes = this.flakes = 0; this.herd = []; this.lambWait = 0.4; this.special = this.grand = false; }
+  resetSkill() { this.rush = 0; this.troop = null; if (this.debt) this.repay(this.debt); this.debt = 0; this.bright = null; this.errand = null; this.beams = []; this.bombs = []; this.clean = this.pop = this.fired = this.luckyWait = 0; this.queue = []; this.marks = []; this.bigNext = false; this.giftTry = this.throwTry = 0; this.bearWait = 8; this.phase = ''; this.kept = null; this.glow = 6; this.timer = 0; this.clock = 0; this.count = this.fury = this.chill = 0; this.combo = 0; this.beat = this.cookie === 'ch28' ? 2.5 : 0; this.frozen = []; this.rockets = []; this.spikes = this.flakes = 0; this.herd = []; this.lambWait = 0.4; this.special = this.grand = false; }
   go(phase, timer) { if (phase === 'change') this.gather(); this.phase = phase; this.timer = timer; this.events.push(phase); }
   // เปลี่ยนตัวกลางทาง: พลังเหลือสัดส่วนเดิม ความสามารถเริ่มนับใหม่
   setCookie(id) { const max = this.maxEnergy; this.cookie = id; const k = this.maxEnergy / max; this.energy *= k; this.blue *= k; this.extra = this.extra.filter(i => i.k !== 'L' && i.k !== 'B'); for (const i of this.items) if (i.k === 'B') i.k = i.was; for (const i of this.holes.keys()) if ((i + 1) * TILE > this.x - 60) this.holes.delete(i); this.strike = null; this.resetSkill(); }
@@ -251,13 +252,13 @@ class Sim {
 
   // ตกหลุม: จรวดดำลงไปช่วยแล้วพาบิน  ความสามารถที่ใช้ค้างอยู่หยุดเวลาไว้ ลงจากจรวดแล้วใช้ต่อ
   sink() {
-    if (this.cookie === 'ch28') { this.petWait = SKILL.ch28.pet; this.petAge = 0; this.strike = null; this.missed = false; }
+    if (this.cookie === 'ch28') { this.petWait = SKILL.ch28.pet; this.petAge = 0; this.strike = null; this.missed = false; if (this.phase === 'mad') this.fury = this.timer; }      // ตกหลุมตอนคลั่ง: สกิลเดินต่อบนจรวด
     else this.kept = this.phase && this.phase !== 'lit' ? [this.phase, this.timer] : null;
     this.hurt = 0; this.go('sunk', SKILL.ch28.sink);
   }
   climb() {                                                    // หลุมแคบ ขึ้นมาก่อนชนขอบ
     const s = SKILL.ch28; if (this.timer > 0 && (this.timer >= s.sink - 0.42 || this.pitAt(this.x + 90))) return;
-    this.flyTo = this.x + s.far; this.lift = this.time; this.go('rocket', 0);
+    this.flyTo = this.x + (this.cookie === 'ch28' ? s.ride : s.far); this.lift = this.time; this.go('rocket', 0);
   }
 
   // ตัวอักษรถัดไปแทนที่เยลลี่ธรรมดาที่อยู่ในทางนอกจอ จึงอยู่ในจุดที่วิ่งเก็บได้เสมอ
@@ -413,7 +414,7 @@ class Sim {
       if (o.smash || Math.abs(d) >= o.half + half || (o.pop && !popped(d))) continue;
       const low = o.hang ? hangY(o, d) : 0;
       if (o.hang ? top <= low || feet > low + 900 : feet >= o.top) continue;
-      if (o.freeze && !power) { this.shatter(o); if (this.cookie === 'ch530') this.count = Math.min(SKILL.ch530.need, this.count + 1); continue; }   // ชนตัวที่แช่แข็งแล้ว = เก็บ ไม่เจ็บ
+      if (o.freeze) { this.shatter(o); continue; }                                   // ชนตัวที่แช่แข็งแล้ว = แตก ไม่เจ็บ
       o.hit = this.time;
       if (power) { this.smash(o); continue; }
       if (this.modded && this.shield) { this.shield = false; this.shieldWait = SKILL.mod.shield; this.smash(o); this.lose(HIT_COST * SKILL.ch33.hurt); this.events.push('guard'); this.go('lance', SKILL.mod.lance); this.beams = []; return; }   // โล่แตกแล้วพุ่งทันที พลังที่เสียได้คืนเป็นสีฟ้าในแสงแรก
@@ -421,10 +422,15 @@ class Sim {
       return;
     }
   }
-  // น้ำแข็งแตก: ผลึกกระเด็นออกมาเป็นเยลลี่ 3 ชิ้น
+  // น้ำแข็งแตกเป็นเยลลี่หิมะหนึ่งกอง: ตกอยู่แถวเดิม ถ้าใกล้ตัวเกินไปก็กระเด็นไปข้างหน้าให้เก็บทัน  แตกในพายุได้โบนัส
   shatter(o) {
-    const y = o.hang ? 250 : 75; o.smash = o.ice = true; o.hit = this.time; this.events.push({ ev: 'shatter', x: o.x, y });
-    for (let i = 0; i < 3; i++) this.spawn(i % 2 ? 'X' : 'Y', o.x + 300 + i * 80, 60 + i * 55, { x: o.x, y, t: 0.4 + i * 0.05, arc: 90, free: true });
+    const y = o.hang ? 250 : 75, to = Math.max(o.x, this.x + this.speed * 0.45 + 180); o.smash = o.ice = true; o.hit = this.time; this.events.push({ ev: 'shatter', x: o.x, y });
+    SNOW.forEach(([a, b], i) => this.spawn(i % 2 ? 'X' : 'Y', to + a, b, { x: o.x, y, t: 0.34 + i * 0.03, arc: 90, free: true }));
+  }
+  // แช่แข็งทุกอย่างที่เข้ามาในจอ แล้วแตกทีละชิ้น
+  frost(on) {
+    const s = SKILL.ch530; if (on) for (const o of this.near(60, this.view + 30)) if (!o.freeze) { o.freeze = true; this.frozen.push({ o, t: this.time }); }
+    this.frozen = this.frozen.filter(({ o, t }) => { if (o.smash || o.x < this.x - 300) return false; if (this.time - t < s.frozen) return true; this.shatter(o); return false; });
   }
   smash(o) {
     o.smash = true; o.hit = this.time; this.score += 500 + (this.cookie === 'ch28' ? SKILL.ch28.combo : 0); this.events.push({ ev: 'smash', x: o.x, y: 80 });
@@ -528,38 +534,65 @@ class Sim {
   // ---------- คุกกี้ที่วิ่งอยู่ข้างหน้า: ชนแล้วเปลี่ยนเป็นตัวนั้นพร้อมใช้ความสามารถทันที
   // ตอนกดกระโดด: ตั้งใจหลบคุกกี้ข้างหน้าไหม  ต้องกระโดดสองชั้น (ชั้นเดียว = เก็บเสมอ) และใกล้พอที่จะข้ามได้ = ตั้งใจ  ถ้ามีหลุมหรือสิ่งกีดขวางให้ข้ามอยู่แล้ว ต้องใกล้มากจริง ๆ จึงนับ
   intent() {
-    const m = this.mate; if (!m || m.lead || this.busy || !this.twice) return;
+    if (this.busy || !this.twice) return;
+    for (const m of this.pack.length ? this.pack : this.mate ? [this.mate] : []) {
     const gap = m.x - this.x, must = this.near(-10, 230).some(o => !o.hang) || [60, 120, 180].some(d => this.pitAt(this.x + d));
-    if (gap > -20 && gap < (must ? 120 : 215)) m.under = true;
+    if (gap > -20 && gap < (must ? 120 : 215)) m.under = true; }
   }
-  runMate() {
-    const x = this.x, base = speedAt(x), g = this.gravity, hop = Math.sqrt(2.2 * g * JUMP_H);
-    if (this.rest) { this.rest.y = Math.max(0, this.rest.y - 500 * DT); if (this.rest.x < x - 500) this.rest = null; }
-    const m = this.mate;
-    if (!m) {
-      if ((this.mateWait -= DT) > 0 || this.busy || x > this.end - 9000) return;
-      const ids = Object.keys(COOKIES).filter(id => !RELAY.never.includes(id) && id !== this.cookie);
-      this.mate = { id: ids[Math.floor(this.rand() * ids.length)], x: x + this.view + 92, y: 0, vy: 0, grounded: true, lead: false, slide: false }; return;
-    }
-    m.px = m.x; m.py = m.y;
-    const gap = m.x - x, busy = this.busy;
-    if (m.lead && gap > 760) m.lead = false;
-    // ตั้งใจข้าม: ตัวข้างหน้าผ่อนฝีเท้าพอดีให้เราข้ามพ้นก่อนเท้าแตะพื้น  โดนตัวกันเมื่อไรก็เปลี่ยนตัวเสมอ แม้กระโดดสองชั้น
-    if (this.grounded && gap > 60) m.under = false;
-    const air = this.grounded ? 0 : (this.vy + Math.sqrt(Math.max(0, this.vy ** 2 + 2 * g * this.y))) / g, dodge = Math.max(0, Math.min(base * 0.78, this.speed - (gap + 130) / Math.max(air, 0.05)));
-    m.x += DT * (m.lead ? this.speed + 700 : m.under ? (gap > -80 && air ? dodge : base * 0.3) : busy ? this.speed * (gap < 700 ? 1.3 : 1) : base * (gap > 420 ? 0.6 : 0.78));
+  // วิ่งบนพื้น หลบหนาม ข้ามหลุม  hop = แรงกระโดด
+  trail(m, g, hop) {
     const pit = '0~'.includes(this.tileAt(m.x + 30)), close = this.obstacles.slice(this.firstObstacle, this.firstObstacle + 30).filter(o => !o.smash && Math.abs(o.x - m.x) < 130);
     m.slide = m.grounded && close.some(o => o.hang);
     if (m.grounded && !m.under && (pit || close.some(o => !o.hang && o.x > m.x))) { m.vy = hop; m.grounded = false; }
     if (!m.grounded) { m.y += m.vy * DT; m.vy -= g * DT; if (m.y <= 0) { m.y = 0; if (pit && !m.under) m.vy = hop; else m.grounded = true; } }
+  }
+  meets(m) { return Math.abs(m.x - this.x) < 46 && this.y < m.y + 110 && m.y < this.y + (this.sliding ? SLIDE_H : HEAD); }
+  // ตั้งใจข้าม: ตัวข้างหน้าผ่อนฝีเท้าพอดีให้เราข้ามพ้นก่อนเท้าแตะพื้น
+  dodge(gap, base, g) { const air = this.grounded ? 0 : (this.vy + Math.sqrt(Math.max(0, this.vy ** 2 + 2 * g * this.y))) / g; return gap > -80 && air ? Math.max(0, Math.min(base * 0.78, this.speed - (gap + 130) / Math.max(air, 0.05))) : base * 0.3; }
+  runMate() {
+    const x = this.x, base = speedAt(x), g = this.gravity, hop = Math.sqrt(2.2 * g * JUMP_H);
+    if (this.rest) { this.rest.y = Math.max(0, this.rest.y - 500 * DT); if (this.rest.x < x - 500) this.rest = null; }
+    if (this.pack.length) return this.runPack(base, g, hop);
+    const m = this.mate;
+    if (!m) {
+      if ((this.mateWait -= DT) > 0 || this.busy || x > this.end - 9000) return;
+      const ids = Object.keys(COOKIES).filter(id => !RELAY.never.includes(id) && id !== this.cookie), one = id => ({ id, x: x + this.view + 92, y: 0, vy: 0, grounded: true, lead: false, slide: false });
+      if (++this.turns >= RELAY.sure || this.rand() < RELAY.luck) {           // ฟินาเล่คุกกี้ผลัด: ออกมาพร้อมกันทุกตัว ไม่ซ้ำ
+        this.turns = 0; this.packAge = 0; this.pack = ids.map((id, i) => ({ ...one(id), x: x + this.view + 92 + i * 80, i, wait: 0.5 + this.rand() })); this.events.push('pack'); return;
+      }
+      this.mate = one(ids[Math.floor(this.rand() * ids.length)]); return;
+    }
+    m.px = m.x; m.py = m.y;
+    const gap = m.x - x, busy = this.busy;
+    // โดนตัวกันเมื่อไรก็เปลี่ยนตัวเสมอ แม้กระโดดสองชั้น
+    if (this.grounded && gap > 60) m.under = false;
+    m.x += DT * (m.under ? this.dodge(gap, base, g) : busy ? this.speed * (gap < 700 ? 1.3 : 1) : base * (gap > 420 ? 0.6 : 0.78));
+    this.trail(m, g, hop);
     if (gap < -420) { this.mate = null; this.mateWait = RELAY.missed; }
-    else if (!m.lead && !busy && Math.abs(gap) < 46 && this.y < m.y + 110 && m.y < this.y + (this.sliding ? SLIDE_H : HEAD)) this.swap(m.id);
+    else if (!busy && this.meets(m)) this.swap(m.id);
+  }
+  // ฟินาเล่คุกกี้ผลัด: วิ่งสลับแซงกันกลางจอ แล้วค่อย ๆ เข้ามาใกล้ให้เลือก  เก็บได้ตัวหนึ่ง ที่เหลือ (gone) เร่งหนีออกนอกจอ
+  runPack(base, g, hop) {
+    const n = this.pack.length, busy = this.busy; if (!busy) this.packAge += DT;
+    const t = this.packAge, middle = Math.max(110, 560 - Math.max(0, t - RELAY.weave) * 75);
+    if (t > RELAY.stay && !this.pack[0].gone) { for (const m of this.pack) m.gone = true; this.mateWait = RELAY.missed; }
+    for (const m of this.pack) {
+      m.px = m.x; m.py = m.y; const gap = m.x - this.x;
+      if (gap < -46) m.pass = true; else if (gap > 120) m.pass = false;                    // ถูกข้ามไปแล้ววิ่งแซงกลับขึ้นไป ไม่นับว่าชน
+      if (this.grounded && gap > 60) m.under = false;
+      const want = middle + 210 * Math.sin(this.time * (0.95 + 0.22 * m.i) + m.i * 6.283 / n);
+      m.x += DT * (m.gone ? this.speed + 900 : m.under ? this.dodge(gap, base, g) : Math.max(base * 0.2, this.speed + Math.max(-base * 0.7, Math.min(520, (want - gap) * 2.2))));
+      if (m.grounded && !m.gone && gap > 170 && (m.wait -= DT) <= 0) { m.wait = 0.7 + this.rand() * 1.3; m.vy = hop * (0.6 + 0.45 * this.rand()); m.grounded = false; }
+      this.trail(m, g, hop);
+    }
+    this.pack = this.pack.filter(m => !m.gone || m.x - this.x < this.view + 240);
+    const got = !busy && this.pack.find(m => !m.gone && !m.pass && this.meets(m)); if (got) this.swap(got.id);
   }
   swap(id) {
     const old = { id: this.cookie, x: this.x, px: this.x, y: Math.max(0, this.y), py: Math.max(0, this.y), vy: 0, grounded: false, slide: false, t: this.time };
     this.setCookie(id); this.energy = Math.min(this.maxEnergy, this.energy + ITEM.M.energy);   // ผลัดตัวได้พลังเท่ายาขวดเล็ก
     this.mate = this.rest = null; this.mateWait = RELAY.again; this.safe = Math.max(this.safe, 1); this.hurt = 0;
-    if (this.rand() >= RELAY.lead) this.rest = old; else this.mate = { ...old, lead: true };        // ตัวเก่าหยุดพัก หรือวิ่งนำไปให้เก็บต่อ
+    this.rest = old; for (const m of this.pack) m.gone = true; this.pack = this.pack.filter(m => m.id !== id);   // ตัวเก่าหยุดพัก ตัวที่ไม่ได้เลือกวิ่งหนีออกจอ
     this.events.push({ ev: 'swap', x: this.x, y: this.y + 60, id });
     if (id === 'ch37') { this.go('party', SKILL.ch37.party); this.fired = 0; this.first = Math.floor(this.rand() * 10); }
     if (id === 'ch28') this.release();
@@ -580,12 +613,13 @@ class Sim {
   // พลุรูปทรง: แตกตรงที่มีเยลลี่ของด่านเท่านั้น เยลลี่เรียงเป็นรูปค้างอยู่กลางอากาศ และไม่ซ้อนรูปที่เพิ่งจุด  คืนค่าว่าจุดได้ไหม
   // high = ความสูงที่อยากได้, reach = มองหาเยลลี่ไกลออกไปอีกเท่าไร  ตอนแตกจะอยู่กลางจอค่อนขวา ไม่ใกล้ตัว
   shell(art, size, high, reach = this.view * 0.4, bear = false, skip = 0) {
-    const from = this.x + this.speed * SKILL.ch28.fuse + Math.max(this.view * 0.52, this.speed * 0.42 + size) + skip, style = Math.floor(this.rand() * 4) % 4; let best = null, near = 1e9;
+    const from = this.x + this.speed * SKILL.ch28.fuse + Math.max(this.view * 0.62, this.speed * 0.5 + size) + skip, roll = this.rand(), style = roll < 0.45 ? 0 : roll < 0.75 ? 1 : roll < 0.875 ? 2 : 3; let best = null, near = 1e9;      // เชอร์รี่ออกบ่อยกว่าดาว และรูปใหญ่กว่า
+    if (style < 2) size = Math.min(SKILL.ch28.huge, size * 1.18);
     const dots = trace(art, size, style < 2 ? 21 : 26); if (this.extra.length + this.bombs.reduce((n, b) => n + (b.dots ? b.dots.length : 0), 0) + dots.length > 480) return false;                              // ของบนจอเยอะพอแล้ว
     this.marks = this.marks.filter(m => m.x > this.x - 300);
     for (let i = this.firstItem; i < this.items.length && this.items[i].x < from + reach; i++) {
       const it = this.items[i]; if (it.got || it.x < from || !'13IBa'.includes(it.k)) continue;
-      const y = Math.min(Math.max(it.y, size + 40), Math.max(size + 40, 385 - size)), far = it.x - from + Math.abs(y - high) * 1.5;
+      const y = Math.min(Math.max(high + (it.y - high) * 0.3, size + 40), Math.max(size + 40, 385 - size)), far = it.x - from + Math.abs(y - high) * 1.5;
       if (far < near && this.marks.every(m => Math.hypot(m.x - it.x, m.y - y) > (m.size + size) * 0.95)) { near = far; best = { x: it.x, y }; }
     }
     if (!best) return false;
@@ -666,7 +700,7 @@ class Sim {
     if (k.done && this.x > (k.i + s.hole) * TILE + 60) { this.strike = null; this.missed = true; this.strikeWait = 0.3; }   // ไม่ได้ลงหลุม: โกรธอีกรอบทันทีที่หมดสถานะอมตะ
   }
   cherry() {
-    const s = SKILL.ch28, x = this.x, old = this.tier, mad = this.phase === 'mad';
+    const s = SKILL.ch28, x = this.x, old = this.tier;
     if (this.petWait > 0 && (this.petWait -= DT) <= 0) this.events.push('petReady');
     this.petAge += DT; this.smite();
     if (!this.hurt) { this.rush = Math.min(s.fast, this.rush + s.fast / s.ramp * DT); this.clean += DT; if (this.tier > old) this.events.push('tier'); }
@@ -677,6 +711,10 @@ class Sim {
       b.x = b.sx + (b.to - b.sx) * t; b.y = b.sy + (b.high - b.sy) * t + 170 * Math.sin(t * Math.PI);
     }
     this.bombs = this.bombs.filter(b => !b.done);
+    if (this.fury > 0) {                                                     // fury = เวลาคลั่งที่เหลือระหว่างอยู่กับจรวด ลงแล้วยังเหลือก็คลั่งต่อ
+      if (!this.flying && !this.sunk) { this.phase = 'mad'; this.timer = this.fury; this.fury = 0; this.beat = 0.3; }
+      else if ((this.fury -= DT) > 0.3) this.plant(140, this.view + 40, 99); else if (this.fury <= 0) { this.fury = this.count = 0; this.queue = []; this.revert(); }
+    }
     if (this.sunk) return this.climb();
     const lane = (i, size) => i % 2 ? Math.max(size + 40, 385 - size) : size + 40;                 // สลับแถวล่างกับแถวบน
     this.bearWait -= DT;
@@ -696,7 +734,7 @@ class Sim {
       }
       if (!lit) this.beat = 0.12;                                          // ช่วงนี้ไม่มีเยลลี่ รอจนกว่าจะมี
       else {
-        if (this.bombs.some(b => b.bear && b.born === this.time)) this.bearWait = s.bear; this.fired++; this.beat = this.flying ? 0.5 : this.phase ? s.rapid : calm(); this.events.push(this.phase ? 'throwMad' : 'throw');
+        if (this.bombs.some(b => b.bear && b.born === this.time)) this.bearWait = s.bear; this.fired++; this.beat = this.phase ? s.rapid : calm(); this.events.push(this.phase ? 'throwMad' : 'throw');
         if (!this.phase) { this.count = Math.min(s.need, this.count + 1); this.bigNext = true; this.throwTry = 0; }
       }
     } else if (this.flying && Math.floor(this.time / 0.22) > Math.floor((this.time - DT) / 0.22)) this.lob(1);
@@ -705,7 +743,7 @@ class Sim {
       if (at >= 0) { this.pop = this.queue[at].gap || s.gap; this.queue.splice(at, 1); this.events.push('throwMad'); }
       this.queue = this.queue.filter(q => q.till > this.time);
     }
-    if (mad) { if (this.timer > 0.3) this.plant(140, this.view + 40, 99); else if (this.timer <= 0) { this.phase = ''; this.count = 0; this.queue = []; this.bigNext = false; this.beat = 2 + this.rand(); this.revert(); this.safe = Math.max(this.safe, 0.6); } }
+    if (this.phase === 'mad') { if (this.timer > 0.3) this.plant(140, this.view + 40, 99); else if (this.timer <= 0) { this.phase = ''; this.count = 0; this.queue = []; this.bigNext = false; this.beat = 2 + this.rand(); this.revert(); this.safe = Math.max(this.safe, 0.6); } }
     else if (!this.phase && this.count >= s.need) this.release();
   }
 
@@ -725,7 +763,7 @@ class Sim {
       if (this.modded && !this.shield && (this.shieldWait -= DT) <= 0 && !this.errand && x < this.end - 3000 && this.clear()) { this.shieldWait = SKILL.mod.shield; this.errand = { k: 'T', t: 0, mid: !!this.troop && !this.lure }; }
       const e = this.errand; if (e) { const was = e.t; e.t += DT; if (was < 0.4 && e.t >= 0.4) { this.spawn(e.k, x + 560, 105, e.mid ? { x: x + this.hub, y: 281, t: 0.45, arc: 50 } : undefined); this.events.push('gem'); } if (e.t >= 0.8) this.errand = null; }   // เพ็ทบินไปวางไอเทมข้างหน้าแล้วกลับ  mid = อยู่กลางวงอยู่แล้ว เสกตรงนั้นให้ไอเทมลอยลงมา (hub = ระยะจากคุกกี้ถึงกลางวง)
       if (this.dash) this.glade();
-      if (!this.phase) { if (this.clock >= s.every && !this.blast) go('aim', s.aim); return; }
+      if (!this.phase) { if (this.clock >= (this.mod ? SKILL.mod.every : s.every) && !this.blast) go('aim', s.aim); return; }
       if (this.timer > 0) return;
       if (this.phase === 'aim') { this.beams = []; go('lance', this.mod ? SKILL.mod.lance : s.lance); }
       else if (this.phase === 'lance') { this.energy = Math.min(this.maxEnergy, this.energy + s.heal); this.blue = Math.min(this.energy, this.blue + s.heal); this.safe = Math.max(this.safe, 1.2); this.clock = 0; go('bless', s.bless); }
@@ -769,7 +807,7 @@ class Sim {
         if (this.phase && this.timer <= 0) this.phase = '';
         if (this.count >= s.need) { this.extra = this.extra.filter(i => i.k !== 'L'); go('change', s.change); }
         else if (this.clock >= s.every) { this.clock = 0; go('lit', s.lit); for (let i = 0; i < 2; i++) this.lamb(x + this.view + 52 + 260 * i); }
-        else if ((this.lambWait -= DT) <= 0) { this.lambWait = 2.2 + this.rand() * 1.6; this.lamb(x + this.view + 52); }   // แกะสุ่มโผล่ตามทาง
+        else if ((this.lambWait -= DT) <= 0) { this.lambWait = 4 + this.rand(); this.lamb(x + this.view + 52); }   // แกะสุ่มโผล่ตามทาง
         return;
       }
       if (this.riding) for (const o of this.near(-60, 190)) this.smash(o);
@@ -780,6 +818,7 @@ class Sim {
       return;
     }
     // ch530
+    this.chill -= DT; this.frost(this.chill > 0 || this.phase === 'storm');
     if (!this.phase) {
       if (this.count >= s.need) { go('storm', s.big + s.storm); this.combo = this.beat = this.spikes = this.flakes = 0; }
       else if (this.clock >= s.every) { this.clock = 0; this.comets = Array.from({ length: s.comets }, (_, i) => ({ x: x + 700 + i * 190, y: i % 2 ? 215 : 95, at: this.time + s.fall + i * s.gap })); go('fall', s.fall + (s.comets - 1) * s.gap + 0.02); }
@@ -789,19 +828,15 @@ class Sim {
         for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.52; this.spawn(i % 2 ? 'X' : 'Y', c.x + Math.cos(a) * 66, c.y + Math.sin(a) * 66, { x: c.x, y: c.y, t: 0.28, arc: 0.01 }); }
       }
       if (this.timer > 0) return;
-      this.frozen = this.near(120, s.far).slice(0, 8); for (const o of this.frozen) o.freeze = true;
-      this.phase = 'frozen'; this.timer = s.frozen;
-    } else if (this.phase === 'frozen' && this.timer <= 0) {
-      const list = this.frozen.filter(o => !o.smash); list.forEach(o => this.shatter(o)); this.frozen = [];
-      this.count = Math.min(s.need, this.count + list.length); this.phase = ''; if (list.length) this.events.push('petal');
-    } else if (this.phase === 'storm') {
+      this.phase = 'frozen'; this.timer = s.frozen; this.chill = s.chill; this.count = Math.min(s.need, this.count + 1); this.events.push('petal');   // เกจนับครั้งที่ปล่อยดาวหิมะ
+    } else if (this.phase === 'frozen' && this.timer <= 0) this.phase = '';
+    else if (this.phase === 'storm') {
       if (this.timer > s.storm) return;
       const past = s.storm - this.timer, rows = Math.floor(past / s.spike);
       if (rows >= this.spikes && this.timer > 0.8) {                        // น้ำแข็งพุ่งจากพื้นเป็นระลอก พาเยลลี่กระเด็นขึ้นมา
         this.spikes = rows + 1; this.events.push('spikes');
         for (let i = 0; i < 14; i++) this.spawn(i % 2 ? 'X' : 'Y', x + 520 + i * 52, 60 + i * 0.618 % 1 * 230, { x: x + 700 + i * 24, y: 0, t: 0.4 + i * 0.02, arc: 150 });
       }
-      for (const o of this.near(40, s.far)) { this.shatter(o); this.score += 65000 + (this.combo ? 30000 : 0); this.combo++; }
       for (this.beat += DT / s.snow; this.beat >= 1 && this.timer > 0.5; this.beat--) {           // หิมะโปรยเป็นเยลลี่ผลึกจากฟ้า เต็มความสูงจอ
         const n = ++this.flakes, to = x + 560 + n * 0.618 % 1 * 1000, up = n * 0.755 % 1; this.spawn(n % 2 ? 'X' : 'Y', to, n % 3 ? 40 + up * 210 : 250 + up * 230, { x: to + 160, y: 600, t: 0.8, sway: 30 });
       }
