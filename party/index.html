@@ -51,6 +51,8 @@
   #go:hover { background: #5a9f12; }
   #home { margin-left: calc(1.2 * var(--u)); padding: 1.2cqh calc(3 * var(--u)); font-size: calc(2.8 * var(--u)); color: inherit; background: #f6e3bf; border: calc(.4 * var(--u)) solid #c89a63; border-radius: calc(5 * var(--u)); }
   #home:hover { background: #ffeec9; }
+  .shop #go { padding-left: calc(4 * var(--u)); padding-right: calc(4 * var(--u)); }
+  #raid { margin-left: calc(1 * var(--u)); padding: calc(.9 * var(--u)) calc(3.4 * var(--u)); font-size: calc(3.2 * var(--u)); color: #fff; background: linear-gradient(#f0703a, #b8260f); border: calc(.4 * var(--u)) solid #6d1206; border-radius: calc(5 * var(--u)); } #raid:hover { background: linear-gradient(#ff8450, #cc3218); }
   .row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(1 * var(--u)); margin-top: 1.4cqh; }
   #sound { padding: .6cqh calc(1.4 * var(--u)); color: inherit; background: none; border: 0; text-decoration: underline; }
   #dress { padding: .5cqh calc(1.8 * var(--u)); color: inherit; background: #f6e3bf; border: calc(.25 * var(--u)) solid #c89a63; border-radius: calc(5 * var(--u)); } #dress:hover { background: #ffeec9; } #dress b::after { content: ' ›'; }
@@ -93,7 +95,7 @@
       </div>
       <p id="keys"><kbd>Space</kbd> กระโดด (กดซ้ำ = สองชั้น) <kbd>↓</kbd> กดค้างเพื่อสไลด์ <kbd>P</kbd> หยุดพัก<br>จอสัมผัส: แตะฝั่งซ้ายกระโดด ฝั่งขวาสไลด์<br>วิ่งชนคุกกี้ที่มีลูกศรข้างหน้า เพื่อเปลี่ยนเป็นตัวนั้นและใช้ความสามารถทันที</p>
       <div class="foot">
-        <div class="acts"><button id="go" disabled>เริ่มวิ่ง</button><button id="home" type="button" class="mini" hidden>กลับหน้าหลัก</button></div>
+        <div class="acts"><button id="go" disabled>เริ่มวิ่ง</button><button id="raid" type="button" class="mini" hidden>สู้บอส</button><button id="home" type="button" class="mini" hidden>กลับหน้าหลัก</button></div>
         <div class="row">
           <button id="auto" type="button" class="mini switch" role="switch" aria-checked="false"><i></i>ตายแล้วเล่นต่อทันที: <b></b></button>
           <button id="relay" type="button" class="mini switch" role="switch" aria-checked="true"><i></i>คุกกี้ผลัดอัตโนมัติ: <b></b></button>
@@ -114,6 +116,7 @@
 <script>try { if (localStorage.getItem('cookieweb.pin')) document.getElementById('lock').hidden = true; } catch {}</script>
 <script src="assets/assets.js"></script>
 <script src="assets/costumes.js"></script>
+<script src="assets/bosses.js"></script>
 <script src="level.js"></script>
 <script src="sim.js"></script>
 <script src="game.js"></script>
