@@ -1,0 +1,21 @@
+{
+ "nickname": "เดฟ",
+ "story_type": "camp",
+ "origin": {
+  "name": "YWC"
+ },
+ "camp": {
+  "name": "YWC"
+ },
+ "squad": {
+  "name": "YWC",
+  "size": 50
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ }
+}

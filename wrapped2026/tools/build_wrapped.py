@@ -161,7 +161,7 @@ def build(src, out, prefix):
         if p.get('message'): f['message'] = p['message']
         if p.get('wish_next'): f['wish_next'] = p['wish_next']
         if p.get('origin') and group_size[p['origin']] >= 3: f['squad'] = {'name': p['origin'], 'size': group_size[p['origin']]}
-        if p.get('camp'): f['squad'] = {'name': p['camp'], 'size': sum(p['camp'] in (q.get('universes') or '').split('|') for q in published)}
+        if p.get('camp', '')[-1:].isdigit(): f['squad'] = {'name': p['camp'], 'size': sum(p['camp'] in (q.get('universes') or '').split('|') for q in published)}
         univ = [u.strip() for u in (p.get('universes') or '').split('|') if u.strip()]
         if len(univ) >= 2: f['universes'] = len(univ); priv['universe_names'] = univ[:6]
         # who usually shows up in the same Dump frames; only friends whose own film is published

@@ -308,6 +308,9 @@ def main(base):
     ev = defaultdict(list)
     for e in T['events']:
         for pid in {e['lane'], *lst(e['with'])} & ok: ev[pid].append(e)
+    # friends from the YWC circle with nothing else written down yet (no frame, date or event) are told through YWC as well
+    framed = {q for c in D.cells.values() for who in c.values() for q in who}
+    camp.update({p['id']: 'YWC' for p in people if p['role'] == 'friend' and 'YWC' in lst(p['tags']) and p['id'] not in framed and not p['met'] and not ev[p['id']] and p['id'] not in met})
     def gap(p):                                     # days from drifting apart to the first time we met again this year
         d = lambda y, m, x: datetime.date(int(y), int(m or 1), int(x or 1))
         if not year(p['apart_since']): return ''
@@ -335,7 +338,7 @@ def main(base):
                   'universes': '|'.join(t for t in tags if t not in outside), 'aliases': '|'.join(lst(p['aliases'])),
                   'unexpected': 'yes' if on(p['wrap_unexpected']) or p['story_type'] == 'unexpected' else 'no',
                   'first_met_date': met.get(p['id'], p['met']) if year(p['met']) == YEAR else p['met'],
-                  'met_this_year': met.get(p['id'], ''), 'met_no': order.get(p['id'], ''), 'met_of': len(order), 'avoid': 'yes' if p['apart_reason'] == 'conflict' else 'no', 'family': 'yes' if p['id'] in fam else 'no', 'camp': c, 'house': next(iter(part(p)), '') if c else '',
+                  'met_this_year': met.get(p['id'], ''), 'met_no': order.get(p['id'], ''), 'met_of': len(order), 'avoid': 'yes' if p['apart_reason'] == 'conflict' else 'no', 'family': 'yes' if p['id'] in fam else 'no', 'camp': c, 'house': next(iter(part(p)), '') if p['role'] == 'camper' and c else '',
                   'memorial_ok': was.get('memorial_ok', ''), 'wish_next': was.get('wish_next', ''), 'message': p['message'] or was.get('message', '')})
     def put(name, head, data_):
         with (PRIV / name).open('w', encoding='utf-8-sig', newline='') as fh:
