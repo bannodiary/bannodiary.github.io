@@ -239,7 +239,7 @@
         <div class="rank-badge ${tier}">${Art.crystalStar(tier ? 'gold' : 'ice')}<div class="rank-n num"><span class="rank-med"><small>#</small><span class="slot">?</span></span></div></div>
         <div class="copy">
           <p class="eyebrow en">Dump Chart</p>
-          <p>คุณครองอันดับที่ <b class="num">${r}</b> จาก${f.family ? 'ครอบครัว' : 'ผู้ที่ปรากฏตัวใน Dump '} <b class="num">${f.dump.total_people}</b> คน${!f.family && f.dump.all_rank ? ' ไม่นับครอบครัว' : ''}</p>
+          <p>คุณครองอันดับที่ <b class="num">${r}</b> จาก${f.family ? 'ครอบครัว' : ''} <b class="num">${f.dump.total_people}</b> คน${f.family ? '' : 'ที่พบใน Dump'}</p>
           ${f.dump.all_rank ? `<p class="${f.family ? 'lead' : 'mini'}">นับรวมทุกคน อยู่อันดับ <b class="num">${f.dump.all_rank}</b> จาก ${f.dump.all_people} คน</p>` : ''}
           ${tier ? `<p class="tier">${tier === 'top3' ? 'TOP 3 ของปี!' : 'ติด TOP 10!'}</p>` : ''}
           <p class="mini">อันดับนี้นับจากจำนวนเฟรม ไม่ใช่อันดับความสนิทนะ</p>
