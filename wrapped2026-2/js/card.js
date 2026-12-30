@@ -40,15 +40,25 @@ const Card = (() => {
   }
   // Banno in the picture, in front of a soft light: always behind the clock, the bars or the mountain, never under words
   const fade = (c, a) => c.replace(/[\d.]+\)$/, a + ')');
-  const banno = async (x, C, cx, cy, w, pose) => { const g = x.createRadialGradient(cx, cy, w * .1, cx, cy, w * .66); g.addColorStop(0, C.glow); g.addColorStop(1, fade(C.glow, 0)); x.fillStyle = g; x.fillRect(cx - w, cy - w, w * 2, w * 2); await Rig.paint(x, cx, cy, w, pose); };
+  const banno = async (x, C, cx, cy, w, pose) => { const g = x.createRadialGradient(cx, cy, w * .1, cx, cy, w * .66); g.addColorStop(0, C.glow); g.addColorStop(1, fade(C.glow, 0)); x.fillStyle = g; x.fillRect(cx - w, cy - w, w * 2, w * 2); if (C !== TONES.gold) return Rig.paint(x, cx, cy, w, pose);
+    const im = await load('assets/golden-glory.webp'), k = w * 1.06; if (!im) return Rig.paint(x, cx, cy, w, pose); // the gold card has the gold Banno on it
+    x.save(); x.translate(cx, cy); x.rotate((pose.rot || 0) * Math.PI / 180); x.shadowColor = 'rgba(255,214,90,.75)'; x.shadowBlur = 46; x.drawImage(im, -k * .53, -k * .55, k, k * im.height / im.width); x.restore(); };
+  // the room that is left holds pictures of the year: first the ones not already on the page
+  const extra = async (f, K, n) => { const used = new Set(K.months.map((m) => m.pic?.src)), all = [...f.pics, ...f.cells].filter((p, i, A) => p?.src && A.findIndex((q) => q.src === p.src) === i), now = all.filter((p) => !p.wide && (f.old || !p.ym || p.ym.startsWith('2026'))), fresh = now.filter((p) => !used.has(p.src)), L = [...fresh, ...now.filter((p) => used.has(p.src))].slice(0, n + 5), got = [];
+    // two shots of the same moment look like one picture printed twice, so only one of them is used
+    const look = (im) => { const c = document.createElement('canvas'), y = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = 8; y.drawImage(im, 0, 0, 8, 8); return y.getImageData(0, 0, 8, 8).data; }, far = (a, b) => a.reduce((t, v, i) => t + Math.abs(v - b[i]), 0) / a.length;
+    for (const o of await Promise.all(L.map(async (q) => ({ q, im: await load(q.src) })))) { if (!o.im || got.length === n) continue; o.k = look(o.im); if (got.every((g) => far(g.k, o.k) > 14)) got.push(o); } return got; };
+  const pin = (x, o, cx, cy, w, deg) => { if (!o) return; x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180); print(x, o.im, { x: .5, y: .5 }, w, w * 256 / 216, 10, 30); x.restore(); };
+  // the gold card wears a gold frame
+  const frame = (x, C) => { if (C !== TONES.gold) return; const g = x.createLinearGradient(0, 0, W, H); [[0, '#fff3c0'], [.25, '#d9a520'], [.5, '#fff0b0'], [.75, '#c48f16'], [1, '#ffe9a0']].forEach(([a, c]) => g.addColorStop(a, c)); x.strokeStyle = g; x.lineWidth = 12; x.beginPath(); x.roundRect(24, 24, W - 48, H - 48, 40); x.stroke(); x.lineWidth = 2; x.beginPath(); x.roundRect(42, 42, W - 84, H - 84, 28); x.stroke(); for (const [a, b] of [[34, 34], [W - 34, 34], [34, H - 34], [W - 34, H - 34]]) star(x, a, b, 30); };
   const fit = (x, t, max, size, least = 40, face = T) => { let s = size; do { x.font = `600 ${s}px ${face}`; s -= 4; } while (x.measureText(t).width > max && s > least); return x.font; };
   // a New Year's card: the greeting stands at the foot of every summary
   const WISH = ['ขอให้ปีหน้ามีแต่เรื่องดี ๆ และรอยยิ้มนะ', 'ขอให้สุขภาพแข็งแรง และโชคดีตลอดปี', 'ขอให้ทุกวันของปี 2027 เป็นเฟรมที่น่าจดจำ', 'ขอให้สิ่งที่ตั้งใจไว้ สำเร็จทุกอย่างเลยนะ'];
   function greeting(x, C, f, k) {
     const wish = f.wish_next || WISH[([...(f.token || '')].reduce((a, c) => a + c.charCodeAt(0), 0) + k) % WISH.length];
-    text(x, 'Happy New Year 2027', 540, 1764, fit(x, 'Happy New Year 2027', 900, 74, 40, E), C.num, 900, C === TONES.dawn ? {} : { glow: C.glow });
-    text(x, wish, 540, 1822, `500 36px ${T}`, C.ink, 920); const n = 'from Glory'; x.font = `600 32px ${E}`; const w = x.measureText(n).width / 2; text(x, n, 540, 1876, `600 32px ${E}`, C.num, 400);
-    for (const d of [-1, 1]) { x.fillStyle = C.line; x.fillRect(540 + d * (w + 100) - 60, 1865, 120, 2); star(x, 540 + d * (w + 26), 1866, 11); }
+    text(x, 'Happy New Year 2027', 540, 1748, fit(x, 'Happy New Year 2027', 900, 74, 40, E), C.num, 900, C === TONES.dawn ? {} : { glow: C.glow });
+    text(x, wish, 540, 1804, `500 36px ${T}`, C.ink, 920); const n = 'from Glory'; x.font = `600 32px ${E}`; const w = x.measureText(n).width / 2; text(x, n, 540, 1854, `600 32px ${E}`, C.num, 400);
+    for (const d of [-1, 1]) { x.fillStyle = C.line; x.fillRect(540 + d * (w + 100) - 60, 1843, 120, 2); star(x, 540 + d * (w + 26), 1844, 11); }
   }
   const award = (x, C, aw, y) => { if (!aw) return; x.font = `600 38px ${T}`; const tx = Math.min(800, x.measureText(aw.t).width), l = 540 - (tx + 70) / 2; star(x, l + 26, y - 12, 30); left(x, aw.t, l + 70, y, `600 38px ${T}`, C.ink, 800); };
   // up to three numbers in a row
@@ -62,6 +72,7 @@ const Card = (() => {
     paint(x, C, bank); const drop = (L.length ? 0 : 70) + (aw ? 0 : 40), cy = 884 + drop, R = 312, at = (i, r) => { const a = (i + 1) * Math.PI / 6 - Math.PI / 2; return [540 + Math.cos(a) * r, cy + Math.sin(a) * r]; };
     mid(x, "Banno's Diary 2026 Wrapped", 540, 104, `600 36px ${E}`, C.num);
     // Banno looks over the top of the clock; the clock is a plate of glass in front
+    { const E3 = await extra(f, K, 2); if (E3.length > 1) { pin(x, E3[0], 178, 372 + drop, 216, -9); pin(x, E3[1], 912, 392 + drop, 216, 8); } }
     await banno(x, C, 540, 494 + drop, 660, { e: 'e2', m: 'm2', head: -4, arm: 18 });
     x.save(); x.shadowColor = 'rgba(5,8,40,.4)'; x.shadowBlur = 40; const pl = x.createLinearGradient(0, cy - R, 0, cy + R); pl.addColorStop(0, C.plate[0]); pl.addColorStop(1, C.plate[1]); x.fillStyle = pl; x.beginPath(); x.arc(540, cy, R, 0, 7); x.fill(); x.restore(); x.strokeStyle = C.num; x.lineWidth = 3; x.beginPath(); x.arc(540, cy, R, 0, 7); x.stroke();
     if (moon) x.drawImage(moon, 540 - 176, cy - 176, 352, 352); x.strokeStyle = 'rgba(60,69,144,.55)'; x.lineWidth = 1.6; x.beginPath(); for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, r = i % 5 ? 158 : 150; x.moveTo(540 + Math.cos(a) * 165, cy + Math.sin(a) * 165); x.lineTo(540 + Math.cos(a) * r, cy + Math.sin(a) * r); } x.stroke();
@@ -71,7 +82,7 @@ const Card = (() => {
       if (!K.mixed) { const [p, q] = at(i, 209); mid(x, Data.MON[i], p, q, `${best ? 600 : 500} 25px ${T}`, best ? C.num : C.soft, 90); } });
     // the words, clear of everything
     text(x, f.name, 540, 1366 + drop, fit(x, f.name, 900, 104), C.ink, 900, light ? {} : { glow: 'rgba(255,216,115,.45)' }); if (story) { x.font = `500 35px ${T}`; text(x, story, 540, 1440 + drop, `500 ${x.measureText(story).width > 960 ? 30 : 35}px ${T}`, C.soft, 960); }
-    if (L.length) row(x, C, L, 1536 + drop); award(x, C, aw, 1656); greeting(x, C, f, 0);
+    if (L.length) row(x, C, L, 1536 + drop); award(x, C, aw, 1650); greeting(x, C, f, 0); frame(x, C);
     return x.canvas.toDataURL('image/jpeg', .93);
   }
 
@@ -93,6 +104,7 @@ const Card = (() => {
     const t = String(big[0]), by = 510; x.font = `600 ${t.length > 3 ? 220 : 310}px ${E}`; const q = x.measureText(t); x.fillStyle = C.num; x.fillText(t, M + q.actualBoundingBoxLeft, by);
     const nx = M + q.actualBoundingBoxLeft + q.actualBoundingBoxRight + 44, D = f.dump, rk = D?.slots > 0 && D.rank, two = rk && (G || D.all_rank) ? 48 : 0; left(x, big[1], nx, by - (rk ? 122 + two : 6), `600 44px ${T}`, C.num, 990 - nx);
     if (rk) { const s = G ? [`${G.people} คนในบ้าน`, `จากทั้งหมด ${D.total_slots} เฟรมในปี 2026`, G.most > 2 && `รวมกันเยอะสุด ${G.most} คนในเฟรมเดียว`] : [`อันดับ ${rk}`, Data.group(f), two && `นับรวมทุกคน อันดับ ${D.all_rank} จาก ${D.all_people}`]; left(x, s[0], nx, by - 50 - two, `600 56px ${T}`, C.ink, 990 - nx); left(x, s[1], nx, by - 2 - two, `500 32px ${T}`, C.soft, 990 - nx); if (s[2]) left(x, s[2], nx, by - 2, `500 32px ${T}`, C.soft, 990 - nx); }
+    if (!G) { x.font = `600 96px ${T}`; if (x.measureText(f.name).width < 440) { const E3 = await extra(f, K, 2); if (E3.length > 1) { pin(x, E3[0], 790, 176, 128, -7); pin(x, E3[1], 940, 184, 128, 6); } } }
     // the bars, a picture on each; Banno sits behind them where they are lowest
     const years = G ? G.top.map((p) => [p.me ? f.name : p.name, p.n, p.me]) : months && Y.length > 1 ? Y : [], lists = years.length || who.length, base = 1130, tall = 330, step = B / main.length, bw = Math.min(months ? 46 : 84, step * .62), rad = (i) => (i === bi ? 52 : 34), roof = (i) => (main[i][1] ? tall * main[i][1] / top + (faces[i] ? rad(i) * 2 + 16 : 0) + 46 : 0), X = (i) => M + step * (i + .5);
     { let best = null; for (let c = 240; c <= 850; c += 20) { const over = Math.max(0, ...main.map((_, i) => (Math.abs(X(i) - c) < 150 ? roof(i) : 0))), w = Math.max(270, Math.min(560, (base - over - 560) / .64)); if (!best || w - over * .5 > best.k) best = { c, w, over, k: w - over * .5 }; }
@@ -105,7 +117,7 @@ const Card = (() => {
     if (years.length) list(M, G ? 'ใครอยู่ในเฟรมบ่อยสุด' : 'เฟรมในแต่ละปี', years.map(([l, n, me]) => ({ l, n, hi: me || l === '2026' })));
     if (who.length) list(years.length ? 580 : M, G ? `อยู่เฟรมเดียวกับ${f.name}` : 'ออกเฟรมด้วยกันบ่อยสุด', who.map((p, i) => ({ l: p.name, n: p.n, im: ims[i], q: p.pic, hi: false })));
     if (!lists) { const F = more(f, L.filter((r) => String(r[0])[0] !== '#' || !f.dump?.rank), 6); for (let i = 0; i < F.length; i += 3) row(x, C, F.slice(i, i + 3), y0 + 40 + i / 3 * 150); }
-    award(x, C, aw, 1648); greeting(x, C, f, 1); return x.canvas.toDataURL('image/jpeg', .93);
+    award(x, C, aw, 1642); greeting(x, C, f, 1); frame(x, C); return x.canvas.toDataURL('image/jpeg', .93);
   }
 
   async function peak(f, tone) {
@@ -116,7 +128,9 @@ const Card = (() => {
     const d = P.slice(1).map((p, i) => (p[1] - P[i][1]) / (p[0] - P[i][0])), g = P.map((_, i) => (!i || i === P.length - 1 || d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]))), ridge = (k) => { x.moveTo(P[0][0], base); for (let i = 1; i < P.length; i++) { const [a, u] = P[i - 1], [b, v] = P[i], h = (b - a) / 3, Y = (n) => base - n * tall * k; x.bezierCurveTo(a + h, Y(u + g[i - 1] * h), b - h, Y(v - g[i] * h), b, Y(v)); } };
     const px = X(bi), py = base - tall, rightSide = bi < 6, bx = rightSide ? 790 : 280, bw = 680, h = x.createRadialGradient(px, py, 60, px, py, 330); h.addColorStop(0, C.glow); h.addColorStop(.4, fade(C.glow, .18)); h.addColorStop(1, fade(C.glow, 0)); x.fillStyle = h; x.fillRect(0, py - 330, W, 660); if (moon) x.drawImage(moon, px - 128, py - 128, 256, 256);
     // Banno rises from behind the lower side of the mountain, face clear of every picture
-    const over = Math.max(0, ...m.map((n, i) => (n && Math.abs(X(i) - bx) < bw * .3 ? tall * n / top + 44 : 0))); await banno(x, C, bx, Math.max(130 + bw * .53, Math.min(base - bw * .36, base - over - bw * .13)), bw, { e: 'e2', m: 'm2', head: rightSide ? -5 : 5, arm: 18, rot: rightSide ? -4 : 4 });
+    const over = Math.max(0, ...m.map((n, i) => (n && Math.abs(X(i) - bx) < bw * .3 ? tall * n / top + 44 : 0))), ty = Math.max(130 + bw * .53, Math.min(base - bw * .36, base - over - bw * .13));
+    { const E3 = await extra(f, K, 3), room = ty - bw * .5, w = Math.min(230, (room - 40) / 1.55), fx = (v) => (rightSide ? v : W - v); if (w > 130) [[620, .5, -8], [908, .52, 8], [765, .42, 1]].forEach(([a, b, d], i) => (E3.length > 2 || i < E3.length) && pin(x, E3[i], fx(a), Math.max(70 + w * .75, room * b + 20), w, rightSide ? d : -d)); }
+    x.save(); x.beginPath(); x.rect(0, 0, W, base); x.clip(); await banno(x, C, bx, ty, bw, { e: 'e2', m: 'm2', head: rightSide ? -5 : 5, arm: 18, rot: rightSide ? -4 : 4 }); x.restore();
     const ink = light ? ['#b3a6ec', '#5b4fae'] : tone === 'gold' ? ['#e2b43c', '#5a3f08'] : tone === 'dusk' ? ['#b06cc0', '#3a1f70'] : ['#5f6ee0', '#141f68'], v = x.createLinearGradient(0, py, 0, base); v.addColorStop(0, ink[0]); v.addColorStop(1, ink[1]);
     x.save(); x.shadowColor = 'rgba(5,8,40,.45)'; x.shadowBlur = 30; x.fillStyle = v; x.beginPath(); ridge(1); x.lineTo(1140, base); x.closePath(); x.fill(); x.restore(); x.save(); x.beginPath(); ridge(1); x.lineTo(1140, base); x.closePath(); x.clip(); x.strokeStyle = 'rgba(255,255,255,.13)'; x.lineWidth = 2; for (let k = .85; k > .1; k -= .15) { x.beginPath(); ridge(k); x.stroke(); } x.restore();
     x.fillStyle = ink[1]; x.fillRect(0, base - 1, W, 60); const foot = x.createLinearGradient(0, base + 58, 0, base + 120); foot.addColorStop(0, ink[1]); foot.addColorStop(1, ink[1] + '00'); x.fillStyle = foot; x.fillRect(0, base + 58, W, 64); x.strokeStyle = light ? '#fff' : CREAM; x.lineWidth = 5; x.beginPath(); ridge(1); x.stroke();
@@ -127,7 +141,7 @@ const Card = (() => {
     const say = (t, y, font, col, max) => { x.font = font; const w = Math.min(max, x.measureText(t).width); text(x, t, rightSide ? 80 : 1000 - w, y, font, col, max, { left: true }); }; say("Banno's Diary 2026", 118, `600 34px ${E}`, C.num, 440); say(f.name, 256, fit(x, f.name, 430, 112), C.ink, 430);
     { const t = String(big[0]); x.font = `600 ${t.length > 3 ? 150 : 230}px ${E}`; const q = x.measureText(t), w = q.actualBoundingBoxLeft + q.actualBoundingBoxRight; x.fillStyle = C.num; x.fillText(t, (rightSide ? 80 : 1000 - w) + q.actualBoundingBoxLeft, 490); } say(big[1], 556, `600 40px ${T}`, C.soft, 430);
     const F = more(f, L, 6); for (let i = 0; i < F.length; i += 3) row(x, C, F.slice(i, i + 3), (F.length > 3 ? 1406 : 1470) + i / 3 * 122, 48);
-    award(x, C, aw, 1648); greeting(x, C, f, 2); return x.canvas.toDataURL('image/jpeg', .93);
+    award(x, C, aw, 1642); greeting(x, C, f, 2); frame(x, C); return x.canvas.toDataURL('image/jpeg', .93);
   }
   const sum = (f, tone, style) => ({ stats, peak }[styles(f).includes(style) ? style : ''] || clock)(f, TONES[tone] ? tone : 'night');
 
