@@ -10,9 +10,10 @@ const Stage = (() => {
   S.wait = (ms) => new Promise((ok) => waits.push({ ms: Sky.RM ? ms * .8 : ms, ok, run: S.run }));   // a tap skips it
   S.beat = (ms) => new Promise((ok) => waits.push({ ms, ok, run: S.run, hard: true }));                // a tap does not
   S.tick = (dt) => { if (S.held) return; for (const w of [...waits]) { if (w.run !== S.run) { waits.splice(waits.indexOf(w), 1); continue; } w.ms -= dt * 1000; if (w.ms <= 0) { waits.splice(waits.indexOf(w), 1); w.ok(); } } type(dt); };
-  S.skip = () => { if (typing) { typing.n = typing.g.length; return true; } const w = waits.filter((x) => !x.hard); if (!w.length) return false; waits = waits.filter((x) => x.hard); w.forEach((x) => x.run === S.run && x.ok()); return true; };
+  S.tap = null;                                                                                        // a scene that waits for a touch anywhere
+  S.skip = () => { if (S.tap) { S.tap(); return true; } if (typing) { typing.n = typing.g.length; return true; } const w = waits.filter((x) => !x.hard); if (!w.length) return false; waits = waits.filter((x) => x.hard); w.forEach((x) => x.run === S.run && x.ok()); return true; };
   S.guard = async (p) => { const r = S.run, v = await p; return r === S.run ? v : S.dead(); };
-  S.stop = () => { S.run++; waits = []; typing = null; S.hush(); };
+  S.stop = () => { S.run++; S.tap = null; waits = []; typing = null; S.hush(); };
   // ── speech ──
   const cut = window.Intl?.Segmenter ? ((q) => (s) => [...q.segment(s)].map((x) => x.segment))(new Intl.Segmenter('th')) : (s) => s.match(/[\s\S][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*/g) || [];
   function type(dt) { const T = typing; if (!T) return; T.n = Math.min(T.g.length, T.n + dt * 30); const n = Math.floor(T.n); if (n !== T.at) { T.at = n; T.a.textContent = T.g.slice(0, n).join(''); T.b.textContent = T.g.slice(n).join(''); if (n % 3 === 0) Sound.blip(n); } if (n >= T.g.length) { typing = null; Rig.talking = false; T.ok(); } }

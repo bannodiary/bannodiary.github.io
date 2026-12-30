@@ -131,7 +131,7 @@ async function boot() {
   if (token) {
     try {
       const r = await fetch(`films/${token}.json`, { cache: 'no-cache' }); if (!r.ok) throw 0;
-      film = await r.json();
+      film = await r.json(); { const as = store.get('bw26.as'); if (as?.t === token && as.n) { const was = film.nickname.replace(/\s*\(.*?\)\s*/g, ' ').trim(); film.nickname = as.n; for (const a of [film.achievements, film.hall].flat()) if (was.length > 2 && a?.title) a.title = a.title.replaceAll(was, as.n); } } // spelled the way its owner typed it
       sealed = (async (f) => { for (const k of [f.k, ...linkKey]) if (await openSealed(f, token, k)) break; })(film);
       $('#gateName').textContent = film.nickname;
       show('gate');
@@ -173,7 +173,7 @@ function sha256(m) { // small fallback for http:// previews
       X = G; G = F; F = E; E = (D + t1) | 0; D = C; C = B; B = A; A = (t1 + t2) | 0; }
     [A, B, C, D, E, F, G, X].forEach((v, i) => (H[i] = (H[i] + v) | 0)); }
   const out = new Uint8Array(32), ov = new DataView(out.buffer); H.forEach((v, i) => ov.setUint32(i * 4, v >>> 0)); return out; }
-const openFilm = (t) => { location.href = `?c=${encodeURIComponent(t)}`; };
+const openFilm = (t) => { store.set('bw26.as', { t, n: $('#nick').value.trim() }); location.href = `?c=${encodeURIComponent(t)}`; };
 $('#nameForm').addEventListener('submit', async (e) => {
   e.preventDefault(); Sound.unlock();
   const ks = nameKeys($('#nick').value); if (!ks.length) { $('#nick').focus(); return; }
@@ -184,7 +184,7 @@ $('#nameForm').addEventListener('submit', async (e) => {
   if (hits.length === 1) return openFilm(hits[0].t);
   if (!hits.length) { $('#landMsg').textContent = 'ยังไม่เจอม้วนฟิล์มของชื่อนี้ ลองพิมพ์ชื่อเล่นที่ Banno เรียก หรือสแกนการ์ดเพื่อดูเวอร์ชันทั่วไปได้เลย'; return; }
   $('#landMsg').textContent = `มีหลายคนชื่อ "${$('#nick').value.trim()}" คุณอยู่สังกัดไหน?`;
-  $('#nameHits').innerHTML = hits.map((h, i) => `<button class="cta ghost" data-t="${esc(h.t)}"><b>${esc(h.n)}</b><span>${esc(h.o || `คนที่ ${i + 1}`)}</span></button>`).join('');
+  $('#nameHits').innerHTML = hits.map((h, i) => `<button class="cta ghost" data-t="${esc(h.t)}"><b>${esc(nameKeys(h.n).includes(ks[0]) ? h.n : $('#nick').value.trim())}</b><span>${esc(h.o || `คนที่ ${i + 1}`)}</span></button>`).join('');
   $('#nameHits').hidden = false;
 });
 $('#nameHits').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) openFilm(b.dataset.t); });
@@ -322,7 +322,7 @@ $('#stage').addEventListener('click', (e) => {
   const r = $('#stage').getBoundingClientRect(); tap(e.clientX - r.left < r.width * 0.3 ? -1 : 1);
 });
 let sx = null;
-$('#stage').addEventListener('touchstart', (e) => { sx = e.target.closest('.fin-run') ? null : e.touches[0].clientX; }, { passive: true });
+$('#stage').addEventListener('touchstart', (e) => { sx = e.target.closest('.fin-run,input') ? null : e.touches[0].clientX; }, { passive: true });
 $('#stage').addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60 && !play.held) { e.preventDefault(); busyUntil = 0; dx < 0 ? next() : back(); } });
 document.addEventListener('keydown', (e) => { if (!$('#player').classList.contains('on')) return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); tap(1); } else if (e.key === 'ArrowLeft') tap(-1); else if (e.key === 'Escape') closeModal(); });
 $('#mute').addEventListener('click', (e) => { e.stopPropagation(); Sound.on = !Sound.on; $('#mute').classList.toggle('off', !Sound.on); $('#mute').setAttribute('aria-label', Sound.on ? 'ปิดเสียง' : 'เปิดเสียง'); });
@@ -422,7 +422,7 @@ async function shareCard(f) {
   add(D?.rank, `#${D?.rank}`, `จาก${f.family ? 'ครอบครัว' : ''} ${D?.total_people} คน`, P.rank ? `ปีก่อน #${P.rank}` : '');
   add(pal, pal?.name, 'เพื่อนร่วมเฟรม', `${pal?.n} เฟรมด้วยกัน`);
   add(f.friendship_years >= 1, `${f.friendship_years} ปี`, 'ที่รู้จักกัน', f.first_met_year ? `ตั้งแต่ ${f.first_met_year}` : '');
-  add(F.duo, `${F.duo} เฟรม`, 'ที่มีแค่เราสองคน');
+  add(f.family && D?.all_rank, `#${D?.all_rank}`, `รวมทุกคน ${D?.all_people} คน`);
   add(F.streak, `${F.streak} เดือน`, 'อยู่ใน Dump ติดกัน');
   add(f.met?.date, f.met && Scenes.thDay(f.met.date), 'วันแรกที่เจอปีนี้', f.met?.no ? `คนที่ ${f.met.no} จาก ${f.met.of}` : '');
   add(f.universes >= 2, `${f.universes}`, 'จักรวาลที่เรามีร่วมกัน');

@@ -27,9 +27,9 @@ const Card = (() => {
   // what the moon says, then at most three numbers; nothing is told twice
   function said(f) {
     const D = f.dump?.slots > 0 ? f.dump : null, F = f.facts || {}, pal = F.partner?.who?.[0], fy = f.friendship_years, old = Data.past(f), L = [], add = (ok, v, l) => ok && L.length < 3 && L.push([v, l]);
-    const big = D ? [D.slots, 'เฟรมในปี 2026'] : old ? [old, 'เฟรมที่ผ่านมา'] : fy >= 1 ? [fy, 'ปีที่รู้จักกัน'] : f.newbie ? [f.newbie.no, 'เพื่อนใหม่คนที่'] : f.camp ? [f.camp.name, 'ค่ายของเรา'] : [2026, 'ปีของเรา'];
+    const big = D ? [D.slots, 'เฟรมในปี 2026'] : old ? [old, 'เฟรมที่ผ่านมา'] : fy >= 1 ? [fy, 'ปีที่รู้จักกัน'] : f.newbie ? [f.newbie.no, 'เพื่อนใหม่คนที่'] : f.camp ? [f.camp.name, 'ค่ายที่รู้จักกัน'] : [2026, 'บันทึกประจำปี'];
     add(f.camp?.house, f.camp?.house, 'บ้านของคุณ'); add(f.camp && f.squad?.size > 1, `${f.squad?.size} คน`, `จาก ${f.camp?.name} ในม้วนฟิล์ม`);
-    add(D?.rank, `#${D?.rank}`, D && Data.group(f)); add(pal, pal?.name, `ออกเฟรมด้วยกัน ${pal?.n} ครั้ง`); add((D || old) && fy >= 1, `${fy} ปี`, 'ที่รู้จักกัน'); add(D && f.newbie, `คนที่ ${f.newbie?.no}`, 'เพื่อนใหม่ปี 2026'); add(f.met?.date, f.met && Data.day(f.met.date), 'วันแรกที่เจอปีนี้'); add(F.streak >= 2, `${F.streak} เดือน`, 'อยู่ใน Dump ติดกัน'); add(f.universes >= 2, `${f.universes}`, 'จักรวาลที่เจอกัน'); add(f.card?.collector_number, `#${f.card?.collector_number}`, 'ผู้สะสมการ์ด');
+    add(D?.rank, `#${D?.rank}`, D && Data.group(f)); add(f.family && D?.all_rank, `#${D?.all_rank}`, `รวมทุกคน ${D?.all_people} คน`); add(pal, pal?.name, `ออกเฟรมด้วยกัน ${pal?.n} ครั้ง`); add((D || old) && fy >= 1, `${fy} ปี`, 'ที่รู้จักกัน'); add(D && f.newbie, `คนที่ ${f.newbie?.no}`, 'เพื่อนใหม่ปี 2026'); add(f.met?.date, f.met && Data.day(f.met.date), 'วันแรกที่เจอปีนี้'); add(F.streak >= 2, `${F.streak} เดือน`, 'อยู่ใน Dump ติดกัน'); add(f.universes >= 2, `${f.universes}`, 'จักรวาลที่เจอกัน'); add(f.card?.collector_number, `#${f.card?.collector_number}`, 'ผู้สะสมการ์ด');
     return { big, L };
   }
   function paint(x, C, bank) {
@@ -74,7 +74,7 @@ const Card = (() => {
     const main = months ? m.map((n, i) => [Data.MON[i], n]) : Y, top = Math.max(...main.map((q) => q[1])), bi = main.findIndex((q) => q[1] === top), pic = months && K.months[bi].pic;
     const [bank, face, ...ims] = await Promise.all([load('assets/sky/bank.webp'), load(pic && (pic.crop || pic.src)), ...who.map((w) => load(w.pic && (w.pic.crop || w.pic.src)))]);
     paint(x, C, bank);
-    const years = G ? G.top.map((p) => [p.name, p.n, p.me]) : months && Y.length > 1 ? Y : [], lists = years.length || who.length, rest = lists ? [] : L.filter((r) => r[0][0] !== '#' || !f.dump?.rank), rows = Math.max(years.length, who.length), grow = lists ? 0 : rest.length ? 230 : 330, drop = aw ? 0 : 40;
+    const years = G ? G.top.map((p) => [p.me ? f.name : p.name, p.n, p.me]) : months && Y.length > 1 ? Y : [], lists = years.length || who.length, rest = lists ? [] : L.filter((r) => String(r[0])[0] !== '#' || !f.dump?.rank), rows = Math.max(years.length, who.length), grow = lists ? 0 : rest.length ? 230 : 330, drop = aw ? 0 : 40;
     left(x, "Banno's Diary 2026 Wrapped", M, 190 + drop, `600 34px ${E}`, C.num, B); left(x, G ? 'ครอบครัวของเรา' : f.name, M, 310 + drop, `600 96px ${T}`, C.ink, B);
     // the number, by its ink on the left edge
     const t = String(big[0]), sz = t.length > 3 ? 230 : 330, by = 610 + drop; x.font = `600 ${sz}px ${E}`; const q = x.measureText(t); x.fillStyle = C.num; x.fillText(t, M + q.actualBoundingBoxLeft, by);

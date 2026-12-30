@@ -28,13 +28,13 @@
     Rig.show(false); Sky.liveTo = 1; const c = S.put(`${Story.moon()}<p class="eye">Banno's Diary</p><h1>2026<br>Wrapped</h1><form data-own><input id="nick" maxlength="24" placeholder="พิมพ์ชื่อเล่นของคุณ" aria-label="ชื่อเล่นของคุณ" autocomplete="nickname" enterkeyhint="go"><button class="btn">เปิดเรื่องราวของฉัน</button></form><p class="msg" role="status">${msg}</p><div class="hits"></div><a class="link" href="?c=demo-regular">ดูตัวอย่าง</a>`, 'land'), i = $('input', c), say = $('.msg', c), hits = $('.hits', c); ring($('.moon', c), .75); i.value = store.get('bw26-2.nick') || '';
     i.addEventListener('input', () => { say.textContent = ''; hits.innerHTML = ''; });
     $('form', c).addEventListener('submit', async (e) => { e.preventDefault(); Sound.start(); const nick = i.value.trim(); if (!nick) return i.focus(); store.set('bw26-2.nick', nick); let L = []; try { L = await Data.find(nick); } catch { say.textContent = 'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้งนะ'; return; }
-      if (!L.length) { Sound.soft(); say.textContent = 'ยังไม่เจอชื่อนี้ ลองชื่อเล่นที่ Banno เรียกดูนะ'; return; } i.blur(); if (L.length === 1) return open(L[0].t);
-      say.textContent = `มีคนชื่อนี้ ${L.length} คน คุณคือคนไหน`; hits.innerHTML = L.map((h) => `<button class="btn alt" data-t="${esc(h.t)}">${esc(h.n)}<small>${esc(h.o || '')}</small></button>`).join(''); });
-    hits.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) open(b.dataset.t); });
+      if (!L.length) { Sound.soft(); say.textContent = 'ยังไม่เจอชื่อนี้ ลองชื่อเล่นที่ Banno เรียกดูนะ'; return; } i.blur(); if (L.length === 1) return open(L[0].t, nick);
+      say.textContent = `มีคนชื่อนี้ ${L.length} คน คุณคือคนไหน`; hits.innerHTML = L.map((h) => `<button class="btn alt" data-t="${esc(h.t)}">${esc(Data.spell(nick, h))}<small>${esc(h.o || '')}</small></button>`).join(''); });
+    hits.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) open(b.dataset.t, i.value.trim()); });
   }
-  async function open(t) { try { film = await Data.load(t.replace(/[^\w-]/g, '')); } catch { return land('ไม่เจอเรื่องราวนี้ ลองพิมพ์ชื่อเล่นแทนนะ'); }
+  async function open(t, typed) { if (typed) store.set('bw26-2.as', { t, n: typed }); const as = store.get('bw26-2.as'); try { film = await Data.load(t.replace(/[^\w-]/g, '')); } catch { return land('ไม่เจอเรื่องราวนี้ ลองพิมพ์ชื่อเล่นแทนนะ'); }
     if (film.mode === 'memorial') { location.href = `../wrapped2026/?c=${encodeURIComponent(film.token)}`; return; } // a quiet film stays in the quiet version
-    film.name = film.nickname.replace(/\s*\(.*?\)\s*/g, ' ').trim() || film.nickname; history.replaceState(null, '', `?c=${encodeURIComponent(film.token)}${q.get('at') ? '&at=' + q.get('at') : ''}`); if (q.get('at')) gate(); else scan(); }
+    film.name = (as?.t === film.token && as.n) || film.nickname.replace(/\s*\(.*?\)\s*/g, ' ').trim() || film.nickname; { const was = film.nickname.replace(/\s*\(.*?\)\s*/g, ' ').trim(); for (const a of [film.achievements, film.hall].flat()) if (was.length > 2 && a?.title) a.title = a.title.replaceAll(was, film.name); } history.replaceState(null, '', `?c=${encodeURIComponent(film.token)}${q.get('at') ? '&at=' + q.get('at') : ''}`); if (q.get('at')) gate(); else scan(); }
 
   // ── the postcard: scanning it lets Banno out, whichever card it is ──
   function scan(msg = '') {
