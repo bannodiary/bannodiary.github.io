@@ -154,12 +154,14 @@ def build(src, out, prefix):
         if y0: f['first_met_year'] = y0; f['friendship_years'] = YEAR - y0
         if p.get('origin'): f['origin'] = {'name': p['origin'], 'color': p.get('origin_color') or None}
         if pid in fam: f['family'] = True
-        if not slots.get(pid) and not p.get('met_this_year') and not mems.get(pid): f['away'] = True  # nothing from this year: the film is told with older frames
+        if p.get('camp'): f['camp'] = prune({'name': p['camp'], 'house': p.get('house')})  # a camp's junior: told as someone met through that camp
+        elif not slots.get(pid) and not p.get('met_this_year') and not mems.get(pid): f['away'] = True  # nothing from this year: the film is told with older frames
         if p.get('first_photo'): f['first_photo'] = p['first_photo']
         if toint(p.get('reunion_gap_days')): f['reunion_gap_days'] = toint(p['reunion_gap_days'])
         if p.get('message'): f['message'] = p['message']
         if p.get('wish_next'): f['wish_next'] = p['wish_next']
         if p.get('origin') and group_size[p['origin']] >= 3: f['squad'] = {'name': p['origin'], 'size': group_size[p['origin']]}
+        if p.get('camp'): f['squad'] = {'name': p['camp'], 'size': sum(p['camp'] in (q.get('universes') or '').split('|') for q in published)}
         univ = [u.strip() for u in (p.get('universes') or '').split('|') if u.strip()]
         if len(univ) >= 2: f['universes'] = len(univ); priv['universe_names'] = univ[:6]
         # who usually shows up in the same Dump frames; only friends whose own film is published
@@ -259,7 +261,7 @@ def build(src, out, prefix):
         f = prune(f)
         (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
         written.append(f'{prefix}{token}.json ← {pid}')
-        label = p.get('origin') or next((u for u in (p.get('universes') or '').split('|') if u), '') or             (f"รู้จักกันตั้งแต่ {p['first_met_year']}" if p.get('first_met_year') else '')
+        label = ' '.join(filter(None, (p.get('camp'), p.get('house')))) or p.get('origin') or next((u for u in (p.get('universes') or '').split('|') if u), '') or             (f"รู้จักกันตั้งแต่ {p['first_met_year']}" if p.get('first_met_year') else '')
         if not label:                                  # two people with one nickname: the first year in the Dump tells them apart
             y1 = next((y for y, n in sorted(((priv.get('facts') or {}).get('years') or {}).items()) if n), None)
             label = 'ครอบครัว' if pid in fam else f'อยู่ใน Dump ตั้งแต่ปี {y1}' if y1 else ''

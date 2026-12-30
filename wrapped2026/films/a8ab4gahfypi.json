@@ -1,6 +1,14 @@
 {
  "nickname": "พี่ป๋อม",
  "story_type": "long_time",
+ "origin": {
+  "name": "YWC"
+ },
+ "squad": {
+  "name": "YWC",
+  "size": 39
+ },
+ "universes": 2,
  "dump": {
   "total_slots": 336,
   "slots": 2,
@@ -20,7 +28,8 @@
    "title": "Banno Award: บันโน่ทองคำสาขาพี่ป๋อม สุดยอดเทพเจ้า UX",
    "kind": "gold"
   },
-  "record_breaker"
+  "record_breaker",
+  "multiverse"
  ],
  "card": {
   "editions": [

@@ -6,9 +6,9 @@
  },
  "squad": {
   "name": "YWC",
-  "size": 38
+  "size": 39
  },
- "universes": 2,
+ "universes": 3,
  "dump": {
   "total_slots": 336,
   "slots": 3,

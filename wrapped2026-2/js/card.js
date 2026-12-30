@@ -27,7 +27,8 @@ const Card = (() => {
   // what the moon says, then at most three numbers; nothing is told twice
   function said(f) {
     const D = f.dump?.slots > 0 ? f.dump : null, F = f.facts || {}, pal = F.partner?.who?.[0], fy = f.friendship_years, old = Data.past(f), L = [], add = (ok, v, l) => ok && L.length < 3 && L.push([v, l]);
-    const big = D ? [D.slots, 'เฟรมในปี 2026'] : old ? [old, 'เฟรมที่ผ่านมา'] : fy >= 1 ? [fy, 'ปีที่รู้จักกัน'] : f.newbie ? [f.newbie.no, 'เพื่อนใหม่คนที่'] : [2026, 'ปีของเรา'];
+    const big = D ? [D.slots, 'เฟรมในปี 2026'] : old ? [old, 'เฟรมที่ผ่านมา'] : fy >= 1 ? [fy, 'ปีที่รู้จักกัน'] : f.newbie ? [f.newbie.no, 'เพื่อนใหม่คนที่'] : f.camp ? [f.camp.name, 'ค่ายของเรา'] : [2026, 'ปีของเรา'];
+    add(f.camp?.house, f.camp?.house, 'บ้านของคุณ'); add(f.camp && f.squad?.size > 1, `${f.squad?.size} คน`, `จาก ${f.camp?.name} ในม้วนฟิล์ม`);
     add(D?.rank, `#${D?.rank}`, D && Data.group(f)); add(pal, pal?.name, `ออกเฟรมด้วยกัน ${pal?.n} ครั้ง`); add((D || old) && fy >= 1, `${fy} ปี`, 'ที่รู้จักกัน'); add(D && f.newbie, `คนที่ ${f.newbie?.no}`, 'เพื่อนใหม่ปี 2026'); add(f.met?.date, f.met && Data.day(f.met.date), 'วันแรกที่เจอปีนี้'); add(F.streak >= 2, `${F.streak} เดือน`, 'อยู่ใน Dump ติดกัน'); add(f.universes >= 2, `${f.universes}`, 'จักรวาลที่เจอกัน'); add(f.card?.collector_number, `#${f.card?.collector_number}`, 'ผู้สะสมการ์ด');
     return { big, L };
   }

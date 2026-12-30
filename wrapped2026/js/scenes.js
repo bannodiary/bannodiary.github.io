@@ -27,7 +27,7 @@
     family: ['Family', 'ไม่ว่าจะกี่ซีซัน ก็มีกันและกันอยู่ในทุกตอนของเรื่องราว'],
     closer: ['Finally, Our Episode', 'ได้ยินชื่อกันมานาน รู้จักกันมาก็นาน แต่ปีนี้เพิ่งได้คุยกันจริงจังสักที'],
   };
-  const route = (f) => (f.away ? STORY.no_encounter : null) || KIND[f.story_kind] || STORY[f.story_type];
+  const route = (f) => (f.camp ? [f.camp.name, `รู้จักกันเพราะค่าย ${f.camp.name} ดีใจที่ได้รู้จักนะ${f.camp.house ? ` บ้าน ${f.camp.house}` : ''}`] : f.away ? STORY.no_encounter : null) || KIND[f.story_kind] || STORY[f.story_type];
 
   const ACH = {
     reigning_champion: ['Reigning Champion', 'อันดับ 1 สองปีติด', 'gold'],

@@ -287,6 +287,10 @@ def main(base):
     people = [p for p in T['people'] if p['role'] not in ('self', 'entity')]
     ok = {p['id'] for p in people}
     fam = {p['id'] for p in people if p['role'] == 'family'}   # they are there from 1 January, so they are counted on their own
+    # a camp's juniors (role camper): known through that camp. Their houses, and the word for them, are parts of it, not worlds of their own
+    camp = {p['id']: next((t for t in reversed(lst(p['tags'])) if re.fullmatch(r'[A-Z]+\d+', t)), '') for p in people if p['role'] == 'camper'}
+    part = lambda p: [t for t in lst(p['tags']) if t != 'น้องค่าย' and t != camp[p['id']] and not camp[p['id']].startswith(t)]
+    houses = {t for p in people if p['id'] in camp for t in part(p)}
     old = {r['person_id']: r for r in rows(PRIV / 'people.csv')}
     if (PRIV / 'people.csv').exists():
         b = PRIV / 'backup' / datetime.datetime.now().strftime('%Y%m%d-%H%M'); b.mkdir(parents=True, exist_ok=True)
@@ -311,9 +315,10 @@ def main(base):
         back = sorted(d(e['year'], e['month'], e['day']) for e in ev[p['id']] if e['year'] == str(YEAR))
         back = [x for x in back if x > a]
         return (back[0] - a).days if back else ''
-    KINDS = {'new': 'new', 'new_close': 'new', 'closer': 'long_time', 'reunion': 'reunion', 'long_time': 'long_time', 'family': 'long_time'}
+    KINDS = {'new': 'new', 'new_close': 'new', 'closer': 'long_time', 'reunion': 'reunion', 'long_time': 'long_time', 'family': 'long_time', 'camp': 'camp'}
     def kind(p):
         if p['story_type'] in KINDS: return p['story_type']
+        if camp.get(p['id']): return 'camp'
         m = year(p['met']) or min((int(e['year']) for e in ev[p['id']] if e['year']), default=None)
         if p['role'] == 'family': return 'family'
         if m == YEAR: return 'new_close' if year(p['close_since']) == YEAR else 'new'
@@ -322,7 +327,7 @@ def main(base):
 
     P = []
     for p in people:
-        k = kind(p); tags = lst(p['tags']); was = old.get(p['id'], {})
+        k = kind(p); c = camp.get(p['id'], ''); tags = [c] if c else [t for t in lst(p['tags']) if t not in houses and t != 'น้องค่าย']; was = old.get(p['id'], {})
         P.append({'person_id': p['id'], 'nickname': p['name'], 'first_met_year': year(p['met']) or '', 'origin': p['origin'] or (tags[0] if tags else ''),
                   'origin_color': p['origin_color'], 'story_type': KINDS[k], 'story_kind': k, 'reunion_gap_days': gap(p) if KINDS[k] == 'reunion' else '',
                   'status': 'memorial' if p['died'] else 'active', 'story_mode': 'memorial' if p['died'] else 'normal',
@@ -330,7 +335,7 @@ def main(base):
                   'universes': '|'.join(t for t in tags if t not in outside), 'aliases': '|'.join(lst(p['aliases'])),
                   'unexpected': 'yes' if on(p['wrap_unexpected']) or p['story_type'] == 'unexpected' else 'no',
                   'first_met_date': met.get(p['id'], p['met']) if year(p['met']) == YEAR else p['met'],
-                  'met_this_year': met.get(p['id'], ''), 'met_no': order.get(p['id'], ''), 'met_of': len(order), 'avoid': 'yes' if p['apart_reason'] == 'conflict' else 'no', 'family': 'yes' if p['id'] in fam else 'no',
+                  'met_this_year': met.get(p['id'], ''), 'met_no': order.get(p['id'], ''), 'met_of': len(order), 'avoid': 'yes' if p['apart_reason'] == 'conflict' else 'no', 'family': 'yes' if p['id'] in fam else 'no', 'camp': c, 'house': next(iter(part(p)), '') if c else '',
                   'memorial_ok': was.get('memorial_ok', ''), 'wish_next': was.get('wish_next', ''), 'message': p['message'] or was.get('message', '')})
     def put(name, head, data_):
         with (PRIV / name).open('w', encoding='utf-8-sig', newline='') as fh:
@@ -362,7 +367,8 @@ def main(base):
          for e in T['events'] if e['year'] == str(YEAR) for pid in lst(e['with']) if pid in ok])
 
     # ── each person's own Dump cells
-    out = PRIV / 'dump'; shutil.rmtree(out, ignore_errors=True); out.mkdir()
+    out = PRIV / 'dump'; shutil.rmtree(out, ignore_errors=True); out.mkdir(exist_ok=True)
+    for f in out.iterdir(): f.unlink()              # Windows sometimes lets go of the folder a moment late
     avoid = {p['id'] for p in people if p['apart_reason'] == 'conflict'}
     hist = Counter()
     names = {p['id']: p['name'] for p in people if on(p['wrapped_publish']) and not p['died'] and p['id'] not in avoid}

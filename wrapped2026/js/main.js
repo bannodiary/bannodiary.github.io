@@ -429,6 +429,7 @@ async function shareCard(f) {
   add(f.card?.collector_number, `#${f.card?.collector_number}`, 'ผู้สะสมการ์ด', f.card?.history?.length > 1 ? `สะสม ${f.card.history.length} ปี` : '');
   add(f.memories?.photo_count, `${f.memories?.photo_count}`, 'ภาพร่วมกัน');
   add((f.achievements || []).length > 1 && tiles.length < 6, `${(f.achievements || []).length}`, 'รางวัลปีนี้');
+  add(f.camp?.house, f.camp?.house, 'บ้านของคุณ', f.camp?.name); add(f.camp && f.squad?.size > 1, `${f.squad?.size} คน`, 'ในม้วนฟิล์มปีนี้', `จาก ${f.camp?.name}`);
   const T = tiles.slice(0, 6), split = [[], [1], [2], [3], [2, 2], [3, 2], [3, 3]][T.length], th = chart ? 146 : 176, gap = 16;
   const ACH = Scenes.ACH || {}, chips = (f.achievements || []).map((a) => (typeof a === 'string' ? ACH[a] && ACH[a][0] : (a.title || '').replace(/^Banno Award:\s*/, ''))).filter(Boolean).slice(0, 3);
   x.font = `500 30px ${TH}`; const chipRows = []; { let acc = 0; for (let t of chips) { let w = x.measureText(t).width + 86;

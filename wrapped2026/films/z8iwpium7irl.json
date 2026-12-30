@@ -1,0 +1,22 @@
+{
+ "nickname": "แมน",
+ "story_type": "camp",
+ "origin": {
+  "name": "YWC21"
+ },
+ "camp": {
+  "name": "YWC21",
+  "house": "DEV"
+ },
+ "squad": {
+  "name": "YWC21",
+  "size": 75
+ },
+ "dump": {
+  "total_slots": 336,
+  "slots": 0,
+  "airtime": 0.0,
+  "total_people": 172,
+  "all_people": 200
+ }
+}
