@@ -56,5 +56,8 @@ const Data = (() => {
   // before the new year it is an early greeting, from 1 January 2027 on it is the real one
   const greet = () => (new Date().getFullYear() >= 2027 ? 'สวัสดีปีใหม่' : 'สวัสดีปีใหม่ล่วงหน้า');
   const gold = (f) => f.mode !== 'memorial' && (!!f.gold || f.scan === 'golden-glory');   // holds the all-gold character
-  return { gold, spell, greet, esc, MON, day, ym, store, find, load, page, span, focus, fill, clock, drawn, story, past, group, awards };
+  // the wish for the new year: Banno's own words if there are any, or one of these. The same person always gets the same ones, a different one on each picture
+  const WISH = ['ขอให้สุขภาพแข็งแรง ยิ้มได้ทุกวันเลยนะ', 'ขอให้เจอแต่คนดี ๆ และเรื่องดี ๆ ตลอดปี', 'ขอให้สิ่งที่ตั้งใจไว้ สำเร็จทุกอย่างเลยนะ', 'ขอให้มีความสุขมาก ๆ โชคดีตลอดปีนะ', 'ขอให้การงาน การเรียน ราบรื่นไปทั้งปี', 'ขอให้ปีใหม่นี้ใจดีกับคุณในทุก ๆ วัน', 'ขอให้เงินทองไหลมา สุขภาพดีไม่มีป่วย', 'ขอให้ได้ทำสิ่งที่รัก และภูมิใจในตัวเองนะ', 'ขอให้ทุกความพยายาม ผลิบานในปีใหม่นี้', 'ขอให้หลับสบาย ตื่นมาสดใสทุกเช้า', 'ขอให้มีแรงใจ ผ่านทุกเรื่องไปได้สวย', 'ขอให้ความฝันเข้าใกล้ขึ้นอีกก้าวในทุกวัน'];
+  const wish = (f, k = 0) => f.wish_next || WISH[([...(f.token || f.name || '')].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) + k * 5) % WISH.length];
+  return { gold, spell, greet, wish, esc, MON, day, ym, store, find, load, page, span, focus, fill, clock, drawn, story, past, group, awards };
 })();

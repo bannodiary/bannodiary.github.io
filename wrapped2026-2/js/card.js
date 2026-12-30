@@ -56,9 +56,8 @@ const Card = (() => {
   const frame = (x, C) => { if (C !== TONES.gold) return; const g = x.createLinearGradient(0, 0, W, H); [[0, '#fff3c0'], [.25, '#d9a520'], [.5, '#fff0b0'], [.75, '#c48f16'], [1, '#ffe9a0']].forEach(([a, c]) => g.addColorStop(a, c)); x.strokeStyle = g; x.lineWidth = 12; x.beginPath(); x.roundRect(24, 24, W - 48, H - 48, 40); x.stroke(); x.lineWidth = 2; x.beginPath(); x.roundRect(42, 42, W - 84, H - 84, 28); x.stroke(); for (const [a, b] of [[34, 34], [W - 34, 34], [34, H - 34], [W - 34, H - 34]]) star(x, a, b, 30); };
   const fit = (x, t, max, size, least = 40, face = T) => { let s = size; do { x.font = `600 ${s}px ${face}`; s -= 4; } while (x.measureText(t).width > max && s > least); return x.font; };
   // a New Year's card: the greeting stands at the foot of every summary
-  const WISH = ['ขอให้ปีหน้ามีแต่เรื่องดี ๆ และรอยยิ้มนะ', 'ขอให้สุขภาพแข็งแรง และโชคดีตลอดปี', 'ขอให้ทุกวันของปี 2027 เป็นเฟรมที่น่าจดจำ', 'ขอให้สิ่งที่ตั้งใจไว้ สำเร็จทุกอย่างเลยนะ'];
   function greeting(x, C, f, k) {
-    const wish = f.wish_next || WISH[([...(f.token || '')].reduce((a, c) => a + c.charCodeAt(0), 0) + k) % WISH.length];
+    const wish = Data.wish(f, k);
     text(x, 'Happy New Year 2027', 540, 1748, fit(x, 'Happy New Year 2027', 900, 74, 40, E), C.num, 900, C.pale ? {} : { glow: C.glow });
     text(x, wish, 540, 1804, `500 36px ${T}`, C.ink, 920); const n = 'from Glory'; x.font = `600 32px ${E}`; const w = x.measureText(n).width / 2; text(x, n, 540, 1854, `600 32px ${E}`, C.num, 400);
     for (const d of [-1, 1]) { x.fillStyle = C.line; x.fillRect(540 + d * (w + 100) - 60, 1843, 120, 2); star(x, 540 + d * (w + 26), 1844, 11); }
