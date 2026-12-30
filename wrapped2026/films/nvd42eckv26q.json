@@ -1,6 +1,8 @@
 {
  "nickname": "จาบอน",
  "story_type": "long_time",
+ "first_met_year": 2019,
+ "friendship_years": 7,
  "origin": {
   "name": "YWC"
  },
@@ -29,7 +31,7 @@
    "kind": "gold"
   },
   "record_breaker",
-  "multiverse"
+  "the_og"
  ],
  "card": {
   "editions": [

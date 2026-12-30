@@ -1,6 +1,8 @@
 {
  "nickname": "พี่ซินซิน",
  "story_type": "long_time",
+ "first_met_year": 2016,
+ "friendship_years": 10,
  "origin": {
   "name": "Yorwor"
  },
@@ -19,8 +21,9 @@
   "all_people": 200
  },
  "achievements": [
-  "multiverse",
-  "rare_cameo"
+  "the_og",
+  "anniversary",
+  "multiverse"
  ],
  "sealed": 2,
  "k": "ht4LUDSGgQJ9WYpiQAtzHPtN2UKSyVOh8rP8nGY6yDI"

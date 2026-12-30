@@ -1,6 +1,8 @@
 {
  "nickname": "อาร์ม",
  "story_type": "reunion",
+ "first_met_year": 2020,
+ "friendship_years": 6,
  "origin": {
   "name": "PSU"
  },
@@ -22,6 +24,7 @@
    "title": "Banno Award: รางวัลบันโน่อะวอร์ดสาขาผู้เหลือรอดในหาดใหญ่ สาขาม.อ.",
    "kind": "gold"
   },
+  "the_og",
   "rare_cameo"
  ],
  "card": {

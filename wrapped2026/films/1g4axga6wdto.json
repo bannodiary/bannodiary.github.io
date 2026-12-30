@@ -1,19 +1,14 @@
 {
  "nickname": "ปาร์ค",
- "story_type": "new",
- "first_met_year": 2026,
- "friendship_years": 0,
+ "story_type": "long_time",
+ "first_met_year": 2019,
+ "friendship_years": 7,
  "origin": {
   "name": "PSU"
  },
  "squad": {
   "name": "PSU",
   "size": 59
- },
- "newbie": {
-  "no": 2,
-  "of": 28,
-  "met": "2026-04-07"
  },
  "dump": {
   "total_slots": 336,
@@ -28,7 +23,8 @@
   {
    "title": "Banno Award: รางวัลสาขานานาชาติก้าวไกล V.1",
    "kind": "gold"
-  }
+  },
+  "the_og"
  ],
  "card": {
   "editions": [

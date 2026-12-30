@@ -1,6 +1,8 @@
 {
  "nickname": "ปุณ",
  "story_type": "long_time",
+ "first_met_year": 2012,
+ "friendship_years": 14,
  "origin": {
   "name": "Yorwor"
  },
@@ -29,6 +31,7 @@
   "rank": 52
  },
  "achievements": [
+  "the_og",
   "multiverse"
  ],
  "sealed": 2,

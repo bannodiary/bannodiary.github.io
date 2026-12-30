@@ -1,6 +1,8 @@
 {
  "nickname": "รีกลาง",
  "story_type": "long_time",
+ "first_met_year": 2015,
+ "friendship_years": 11,
  "origin": {
   "name": "Yorwor"
  },
@@ -27,7 +29,7 @@
    "title": "Banno Award: รางวัลสาขานักจองห้องคาราโอเกะ",
    "kind": "gold"
   },
-  "multiverse"
+  "the_og"
  ],
  "card": {
   "editions": [

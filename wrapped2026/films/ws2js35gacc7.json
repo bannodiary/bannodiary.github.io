@@ -1,6 +1,8 @@
 {
  "nickname": "ครูจอย",
  "story_type": "long_time",
+ "first_met_year": 2012,
+ "friendship_years": 14,
  "origin": {
   "name": "Yorwor"
  },
@@ -23,8 +25,8 @@
    "title": "Banno Award: รางวัลบันโน่อะวอร์ดสาขาคุณครู",
    "kind": "gold"
   },
-  "multiverse",
-  "rare_cameo"
+  "the_og",
+  "multiverse"
  ],
  "card": {
   "editions": [

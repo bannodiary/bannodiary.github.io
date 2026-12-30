@@ -311,6 +311,25 @@ def main(base):
     # friends from the YWC circle with nothing else written down yet (no frame, date or event) are told through YWC as well
     framed = {q for c in D.cells.values() for who in c.values() for q in who}
     camp.update({p['id']: 'YWC' for p in people if p['role'] == 'friend' and 'YWC' in lst(p['tags']) and p['id'] not in framed and not p['met'] and not ev[p['id']] and p['id'] not in met})
+    # ── since when (Banno, 2026-12-31): a date written on the person is when we really got to know each other ("known" before "met"), and
+    # anything found from before it (a frame, an event, "met") only counts as passing by. With nothing written: the oldest of the date on
+    # their # and what was found. Family is left alone. by = 'frame' when only a picture says so: the films word it as that, never as "new".
+    since_of = {t['name']: t['since'] for t in T['taglib'] if year(t.get('since'))}   # a half-typed date is not one
+    frame1 = {}
+    for r in D.rows:
+        for who in D.cells[r['id']].values():
+            for q in who: frame1[q] = min(r['month'], frame1.get(q, '9'))
+    def began(p):                                   # -> (date, by, year of passing by)
+        real = p['known'] or p['met']; e1 = min(('-'.join(x.zfill(2) for x in (e['year'], e['month'], e['day']) if x) for e in ev[p['id']] if e['year']), default='')
+        found = [x for x in (frame1.get(p['id'], ''), e1) if x]
+        if p['known'] and p['met'] and p['met'][:4] == p['known'][:4]: real = p['met']   # the same year: the fuller date
+        if p['role'] == 'family': return p['met'], 'typed', ''
+        if real:
+            old_ = min([x[:4] for x in [p['met'], *found] if x], default='')
+            return real, 'typed', old_ if old_ < real[:4] else ''
+        tag = min((since_of[t] for t in lst(p['tags']) if t in since_of), default='')
+        d = min([x for x in (tag, *found) if x], default='')
+        return d, 'tag' if tag and (d == tag or tag[:4] == d[:4]) else 'frame' if d and d == frame1.get(p['id']) else 'event' if d else '', ''
     def gap(p):                                     # days from drifting apart to the first time we met again this year
         d = lambda y, m, x: datetime.date(int(y), int(m or 1), int(x or 1))
         if not year(p['apart_since']): return ''
@@ -322,22 +341,25 @@ def main(base):
     def kind(p):
         if p['story_type'] in KINDS: return p['story_type']
         if camp.get(p['id']): return 'camp'
-        m = year(p['met']) or min((int(e['year']) for e in ev[p['id']] if e['year']), default=None)
+        d, by, passed = began(p)
+        m = None if by == 'frame' and frame1.get(p['id'], '9')[:4] == d[:4] == str(YEAR) and not any(e['year'] for e in ev[p['id']]) else year(d)
         if p['role'] == 'family': return 'family'
+        if passed and p['known'][:4] == str(YEAR): return 'closer'
         if m == YEAR: return 'new_close' if year(p['close_since']) == YEAR else 'new'
         if gap(p) != '': return 'reunion'
         return 'closer' if YEAR in (year(p['known']), year(p['close_since'])) else 'long_time'
 
     P = []
     for p in people:
+        d0, by, passed = began(p); d0 = '' if by == 'frame' and d0.startswith(str(YEAR)) and kind(p) not in ('new', 'new_close') else d0
         k = kind(p); c = camp.get(p['id'], ''); tags = [c] if c else [t for t in lst(p['tags']) if t not in houses and t != 'น้องค่าย']; was = old.get(p['id'], {})
-        P.append({'person_id': p['id'], 'nickname': p['name'], 'first_met_year': year(p['met']) or '', 'origin': p['origin'] or (tags[0] if tags else ''),
+        P.append({'person_id': p['id'], 'nickname': p['name'], 'first_met_year': year(d0) or '', 'met_by': by if d0 else '', 'seen_year': passed, 'origin': p['origin'] or (tags[0] if tags else ''),
                   'origin_color': p['origin_color'], 'story_type': KINDS[k], 'story_kind': k, 'reunion_gap_days': gap(p) if KINDS[k] == 'reunion' else '',
                   'status': 'memorial' if p['died'] else 'active', 'story_mode': 'memorial' if p['died'] else 'normal',
                   'publish': 'yes' if on(p['wrapped_publish']) else 'no', 'access_token': p['wrapped_token'],
                   'universes': '|'.join(t for t in tags if t not in outside), 'aliases': '|'.join(lst(p['aliases'])),
                   'unexpected': 'yes' if on(p['wrap_unexpected']) or p['story_type'] == 'unexpected' else 'no',
-                  'first_met_date': met.get(p['id'], p['met']) if year(p['met']) == YEAR else p['met'],
+                  'first_met_date': met.get(p['id'], d0) if year(d0) == YEAR else d0,
                   'met_this_year': met.get(p['id'], ''), 'met_no': order.get(p['id'], ''), 'met_of': len(order), 'avoid': 'yes' if p['apart_reason'] == 'conflict' else 'no', 'family': 'yes' if p['id'] in fam else 'no', 'camp': c, 'house': next(iter(part(p)), '') if p['role'] == 'camper' and c else '',
                   'memorial_ok': was.get('memorial_ok', ''), 'wish_next': was.get('wish_next', ''), 'message': p['message'] or was.get('message', '')})
     def put(name, head, data_):

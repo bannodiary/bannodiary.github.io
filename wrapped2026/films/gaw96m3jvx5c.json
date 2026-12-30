@@ -1,6 +1,8 @@
 {
  "nickname": "แอนมัม",
  "story_type": "long_time",
+ "first_met_year": 2019,
+ "friendship_years": 7,
  "origin": {
   "name": "PSU"
  },
@@ -21,7 +23,8 @@
   {
    "title": "Banno Award: รางวัลสาขาเกียรติแห่งเรายืนยง",
    "kind": "gold"
-  }
+  },
+  "the_og"
  ],
  "card": {
   "editions": [

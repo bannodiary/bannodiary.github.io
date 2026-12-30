@@ -1,6 +1,8 @@
 {
  "nickname": "อาจารย์ติ๊ก",
  "story_type": "long_time",
+ "first_met_year": 2022,
+ "friendship_years": 4,
  "away": true,
  "dump": {
   "total_slots": 336,

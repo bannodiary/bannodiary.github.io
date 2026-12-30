@@ -1,15 +1,21 @@
 {
  "nickname": "เหน่ง",
- "story_type": "camp",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
  "origin": {
   "name": "YWC"
  },
- "camp": {
-  "name": "YWC"
- },
+ "away": true,
  "squad": {
   "name": "YWC",
   "size": 50
+ },
+ "universes": 2,
+ "newbie": {
+  "no": 37,
+  "of": 37,
+  "met": "2026-12-10"
  },
  "dump": {
   "total_slots": 336,
@@ -17,5 +23,10 @@
   "airtime": 0.0,
   "total_people": 172,
   "all_people": 200
- }
+ },
+ "achievements": [
+  "multiverse"
+ ],
+ "sealed": 1,
+ "k": "7UtUJrvi4wI85yJwKnkXamdJKbBBoM2oz9sr-okW54c"
 }

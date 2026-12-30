@@ -1,6 +1,9 @@
 {
  "nickname": "บอส",
  "story_type": "long_time",
+ "first_met_year": 2023,
+ "friendship_years": 3,
+ "met_by": "frame",
  "origin": {
   "name": "YWC"
  },

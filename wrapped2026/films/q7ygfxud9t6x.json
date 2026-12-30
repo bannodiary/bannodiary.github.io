@@ -1,6 +1,8 @@
 {
  "nickname": "ต๊ะ",
  "story_type": "long_time",
+ "first_met_year": 2016,
+ "friendship_years": 10,
  "origin": {
   "name": "Yorwor"
  },
@@ -23,7 +25,8 @@
    "title": "Banno Award: รางวัลตัวละครหายาก สาขาผู้คุมแท่นเจาะทองคำ",
    "kind": "gold"
   },
-  "multiverse"
+  "the_og",
+  "anniversary"
  ],
  "card": {
   "editions": [

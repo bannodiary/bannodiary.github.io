@@ -1,6 +1,8 @@
 {
  "nickname": "พูพล",
  "story_type": "camp",
+ "first_met_year": 2026,
+ "friendship_years": 0,
  "origin": {
   "name": "YWC21"
  },
@@ -10,7 +12,7 @@
  },
  "squad": {
   "name": "YWC21",
-  "size": 75
+  "size": 80
  },
  "dump": {
   "total_slots": 336,

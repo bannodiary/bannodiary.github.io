@@ -1,12 +1,19 @@
 {
  "nickname": "อาจารย์เมฑา",
- "story_type": "long_time",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
  "origin": {
   "name": "ican"
  },
  "squad": {
   "name": "ican",
   "size": 3
+ },
+ "newbie": {
+  "no": 4,
+  "of": 37,
+  "met": "2026"
  },
  "dump": {
   "total_slots": 336,

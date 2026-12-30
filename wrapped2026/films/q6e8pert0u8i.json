@@ -1,6 +1,8 @@
 {
  "nickname": "หยก",
  "story_type": "long_time",
+ "first_met_year": 2023,
+ "friendship_years": 3,
  "origin": {
   "name": "YWC"
  },

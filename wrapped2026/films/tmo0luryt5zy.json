@@ -1,6 +1,8 @@
 {
  "nickname": "ยีนส์",
  "story_type": "reunion",
+ "first_met_year": 2015,
+ "friendship_years": 11,
  "origin": {
   "name": "Yorwor"
  },
@@ -23,6 +25,7 @@
    "title": "Banno Award: รางวัลสาขา 28 รียูเนี่ยนในรอบกี่ปีเอ่ย สาขาออสเตรเลีย",
    "kind": "gold"
   },
+  "the_og",
   "multiverse"
  ],
  "card": {

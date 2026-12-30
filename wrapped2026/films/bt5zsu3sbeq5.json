@@ -1,6 +1,8 @@
 {
  "nickname": "เฟรซ",
  "story_type": "long_time",
+ "first_met_year": 2021,
+ "friendship_years": 5,
  "origin": {
   "name": "PSU"
  },
@@ -23,7 +25,8 @@
    "title": "Banno Award: รางวัลพิเศษสาขาอดีตน้องค่ายที่โดนหลอกมา",
    "kind": "gold"
   },
-  "multiverse"
+  "the_og",
+  "anniversary"
  ],
  "card": {
   "editions": [

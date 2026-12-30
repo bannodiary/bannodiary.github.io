@@ -1,6 +1,8 @@
 {
  "nickname": "จีจี้",
  "story_type": "long_time",
+ "first_met_year": 2019,
+ "friendship_years": 7,
  "origin": {
   "name": "PSU"
  },
@@ -24,6 +26,7 @@
    "title": "Banno Award: รางวัลทีมยุทธศาสตร์สาว สาขาละครคุณธรรม",
    "kind": "gold"
   },
+  "the_og",
   "multiverse"
  ],
  "card": {

@@ -1,8 +1,9 @@
 {
  "nickname": "พี่พีชพลอย",
  "story_type": "long_time",
- "first_met_year": 2015,
- "friendship_years": 11,
+ "first_met_year": 2016,
+ "friendship_years": 10,
+ "seen_year": 2015,
  "origin": {
   "name": "Yorwor"
  },
@@ -31,7 +32,7 @@
    "kind": "gold"
   },
   "the_og",
-  "multiverse"
+  "anniversary"
  ],
  "card": {
   "editions": [

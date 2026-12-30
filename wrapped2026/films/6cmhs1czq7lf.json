@@ -1,6 +1,8 @@
 {
  "nickname": "สแตมป์",
- "story_type": "long_time",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
  "origin": {
   "name": "YWC"
  },
@@ -9,6 +11,11 @@
   "size": 50
  },
  "universes": 2,
+ "newbie": {
+  "no": 29,
+  "of": 37,
+  "met": "2026-10-31"
+ },
  "dump": {
   "total_slots": 336,
   "slots": 1,

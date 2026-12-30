@@ -1,6 +1,8 @@
 {
  "nickname": "ไซซี",
  "story_type": "long_time",
+ "first_met_year": 2016,
+ "friendship_years": 10,
  "origin": {
   "name": "Yorwor"
  },
@@ -23,6 +25,8 @@
   "rank": 32
  },
  "achievements": [
+  "the_og",
+  "anniversary",
   "multiverse"
  ],
  "sealed": 2,

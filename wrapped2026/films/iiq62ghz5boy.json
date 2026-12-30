@@ -1,6 +1,9 @@
 {
  "nickname": "มิว",
  "story_type": "long_time",
+ "first_met_year": 2024,
+ "friendship_years": 2,
+ "met_by": "frame",
  "away": true,
  "dump": {
   "total_slots": 336,

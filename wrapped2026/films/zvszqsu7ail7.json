@@ -1,6 +1,9 @@
 {
  "nickname": "ก้าว",
  "story_type": "long_time",
+ "first_met_year": 2022,
+ "friendship_years": 4,
+ "met_by": "frame",
  "origin": {
   "name": "คุกกี้รัน"
  },

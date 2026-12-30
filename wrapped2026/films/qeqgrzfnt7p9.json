@@ -1,6 +1,8 @@
 {
  "nickname": "ครูไก่",
  "story_type": "long_time",
+ "first_met_year": 2010,
+ "friendship_years": 16,
  "away": true,
  "dump": {
   "total_slots": 336,
@@ -9,6 +11,9 @@
   "total_people": 172,
   "all_people": 200
  },
+ "achievements": [
+  "the_og"
+ ],
  "sealed": 2,
  "k": "jjdRRvbQuD946YY-vzzRTGbdrenbzIUQUS1BIzsGBhs"
 }

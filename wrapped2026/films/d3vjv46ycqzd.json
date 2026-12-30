@@ -1,6 +1,8 @@
 {
  "nickname": "แพร",
  "story_type": "long_time",
+ "first_met_year": 2020,
+ "friendship_years": 6,
  "origin": {
   "name": "PSU"
  },
@@ -18,6 +20,7 @@
   "all_people": 200
  },
  "achievements": [
+  "the_og",
   "multiverse"
  ],
  "sealed": 2,

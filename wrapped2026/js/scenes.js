@@ -142,9 +142,9 @@
         ${f.first_photo ? `<div class="polaroid tilt-l">${img(f.first_photo, 'ภาพแรก')}<span>${f.first_met_year}</span></div>` : ''}
         <div class="copy">
           <p class="eyebrow en">Your Debut</p>
-          <p>รู้จักกันมาตั้งแต่ปี</p>
+          <p>${f.met_by === 'frame' ? 'เฟรมแรกที่เก็บไว้ของเรา คือปี' : f.seen_year ? 'ได้รู้จักกันจริง ๆ ในปี' : 'รู้จักกันมาตั้งแต่ปี'}</p>
           <div class="year-roll"><span class="big num" data-from="2026" data-plain="1">2026</span></div>
-          <p class="reveal-late">เผลอแป๊บเดียว ก็ <b class="num gold">${n}</b> ปีแล้วนะ</p>
+          <p class="reveal-late">เผลอแป๊บเดียว ก็ <b class="num gold">${n}</b> ปีแล้วนะ${f.seen_year ? `<br><small>แต่เคยเจอกันผ่าน ๆ มาตั้งแต่ปี ${f.seen_year}</small>` : ''}</p>
         </div>
         <div class="timeline">${yrs.map((y, i) => `<div class="tl" style="--i:${i}"><i></i><span>${i === 0 || i === k || k < 6 ? y : ''}</span></div>`).join('')}</div>`; },
       enter: (el, f, api) => { api.sound.tick(); countUp(el.querySelector('.year-roll .big'), f.first_met_year, 1800, 0); later(el, 2600, () => api.sound.sparkle()); } },
@@ -156,7 +156,7 @@
         <div class="copy"><p class="eyebrow en">Welcome to the Cast</p>
           <h2 class="th-h">นักแสดงหน้าใหม่ของปี 2026</h2>
           <p>คุณคือเพื่อนใหม่คนที่ <b class="num">${n.no}</b> จาก <b class="num">${n.of}</b> คน ที่ปีนี้ได้เข้ามาอยู่ในม้วนฟิล์มของฉัน</p>
-          ${n.met ? `<p>เราเจอกันครั้งแรกเมื่อ <b>${thDate(n.met)}</b><br>รู้จักกันมาแล้ว <b class="num">${fmt(days)}</b> วัน</p>` : ''}
+          ${n.met ? `<p>${f.seen_year ? `เคยเจอกันผ่าน ๆ มาตั้งแต่ปี ${f.seen_year}<br>ได้รู้จักกันจริง ๆ เมื่อ` : 'เราเจอกันครั้งแรกเมื่อ'} <b>${thDate(n.met)}</b><br>รู้จักกันมาแล้ว <b class="num">${fmt(days)}</b> วัน</p>` : ''}
           <p class="mini">นี่เพิ่งซีซันแรกเท่านั้นเอง</p></div>`; },
       enter: (el, f, api) => { countUp(el.querySelector('.cnt'), f.newbie.no, 1100); later(el, 1200, () => { api.sound.sparkle(); api.burstAt(el.querySelector('.cast-badge'), { n: 40 }); }); } },
 

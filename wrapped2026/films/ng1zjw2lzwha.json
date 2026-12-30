@@ -1,6 +1,8 @@
 {
  "nickname": "อาร์ม",
  "story_type": "long_time",
+ "first_met_year": 2015,
+ "friendship_years": 11,
  "origin": {
   "name": "Yorwor"
  },
@@ -23,6 +25,7 @@
    "title": "Banno Award: รางวัลผู้เหลือรอดในชีวิต สาขาหาดใหญ่",
    "kind": "gold"
   },
+  "the_og",
   "multiverse"
  ],
  "card": {

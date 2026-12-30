@@ -1,8 +1,9 @@
 {
  "nickname": "เนปจูน",
  "story_type": "long_time",
- "first_met_year": 2016,
- "friendship_years": 10,
+ "first_met_year": 2017,
+ "friendship_years": 9,
+ "seen_year": 2016,
  "origin": {
   "name": "Yorwor"
  },
@@ -27,7 +28,7 @@
    "kind": "gold"
   },
   "the_og",
-  "anniversary"
+  "multiverse"
  ],
  "card": {
   "editions": [

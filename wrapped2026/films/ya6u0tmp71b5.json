@@ -1,6 +1,8 @@
 {
  "nickname": "ไตเติ้ล",
  "story_type": "long_time",
+ "first_met_year": 2019,
+ "friendship_years": 7,
  "origin": {
   "name": "YWC"
  },
@@ -18,6 +20,7 @@
   "all_people": 200
  },
  "achievements": [
+  "the_og",
   "multiverse"
  ],
  "sealed": 2,

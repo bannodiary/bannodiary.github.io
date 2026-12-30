@@ -1,6 +1,8 @@
 {
  "nickname": "ฟ้อนต์",
  "story_type": "long_time",
+ "first_met_year": 2016,
+ "friendship_years": 10,
  "origin": {
   "name": "Yorwor"
  },
@@ -24,8 +26,8 @@
    "title": "Banno Award: รางวัลนักวิจัยดีเด่น สาขาหนีที่ปรึกษา",
    "kind": "gold"
   },
-  "multiverse",
-  "rare_cameo"
+  "the_og",
+  "anniversary"
  ],
  "card": {
   "editions": [

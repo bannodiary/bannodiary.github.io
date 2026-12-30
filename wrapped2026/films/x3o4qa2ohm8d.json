@@ -1,6 +1,8 @@
 {
  "nickname": "นัท",
  "story_type": "long_time",
+ "first_met_year": 2018,
+ "friendship_years": 8,
  "origin": {
   "name": "shiphouse"
  },
@@ -20,6 +22,7 @@
    "title": "Banno Award: รางวัลบันโน่ทองคำสาขา GSB",
    "kind": "gold"
   },
+  "the_og",
   "multiverse"
  ],
  "card": {

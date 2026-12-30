@@ -152,6 +152,8 @@ def build(src, out, prefix):
         if yes(p.get('unexpected')): f['unexpected'] = True  # met by chance, on top of any route  # finer route from Lifeline, e.g. new_close / closer
         if memorial: f['mode'] = 'memorial'
         if y0: f['first_met_year'] = y0; f['friendship_years'] = YEAR - y0
+        if y0 and p.get('met_by') == 'frame': f['met_by'] = 'frame'  # nobody wrote the year down, the oldest frame says it
+        if toint(p.get('seen_year')): f['seen_year'] = toint(p['seen_year'])  # crossed paths before really knowing each other
         if p.get('origin'): f['origin'] = {'name': p['origin'], 'color': p.get('origin_color') or None}
         if pid in fam: f['family'] = True
         if any(c['person_id'] == p['person_id'] and (c.get('edition') == 'golden-glory' or c.get('edition') == 'gold' and c.get('year') == '2025') for c in cards): f['gold'] = True  # was given the all-gold Glory Awards character

@@ -1,6 +1,8 @@
 {
  "nickname": "เบิร์ด",
  "story_type": "long_time",
+ "first_met_year": 2018,
+ "friendship_years": 8,
  "origin": {
   "name": "PSU"
  },
@@ -28,8 +30,8 @@
    "title": "Banno Award: รางวัลพิธีกรมือทองแห่งปี ไปที่ไหนก็เจอแต่พี่เบิร์ด",
    "kind": "gold"
   },
-  "multiverse",
-  "rare_cameo"
+  "the_og",
+  "multiverse"
  ],
  "card": {
   "editions": [

@@ -1,6 +1,8 @@
 {
  "nickname": "ก่อ",
  "story_type": "long_time",
+ "first_met_year": 2018,
+ "friendship_years": 8,
  "origin": {
   "name": "PSU"
  },
@@ -19,6 +21,7 @@
   "all_people": 200
  },
  "achievements": [
+  "the_og",
   "multiverse"
  ],
  "sealed": 2,

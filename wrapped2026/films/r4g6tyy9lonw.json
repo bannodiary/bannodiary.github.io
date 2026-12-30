@@ -1,6 +1,8 @@
 {
  "nickname": "ภูมิ",
  "story_type": "long_time",
+ "first_met_year": 2019,
+ "friendship_years": 7,
  "origin": {
   "name": "YWC"
  },
@@ -23,6 +25,7 @@
   "rank": 25
  },
  "achievements": [
+  "the_og",
   "multiverse"
  ],
  "sealed": 2,

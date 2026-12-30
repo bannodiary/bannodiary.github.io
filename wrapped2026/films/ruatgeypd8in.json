@@ -1,6 +1,8 @@
 {
  "nickname": "ทัต",
  "story_type": "long_time",
+ "first_met_year": 2015,
+ "friendship_years": 11,
  "origin": {
   "name": "Yorwor"
  },
@@ -19,6 +21,7 @@
   "all_people": 200
  },
  "achievements": [
+  "the_og",
   "multiverse",
   "rare_cameo"
  ],

@@ -1,6 +1,8 @@
 {
  "nickname": "ใบพลู",
  "story_type": "long_time",
+ "first_met_year": 2019,
+ "friendship_years": 7,
  "origin": {
   "name": "YWC"
  },
@@ -26,6 +28,7 @@
    "title": "Banno Award: รางวัลแด่ผู้เหลือรอดของ YWC17",
    "kind": "gold"
   },
+  "the_og",
   "multiverse"
  ],
  "card": {

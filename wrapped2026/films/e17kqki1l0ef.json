@@ -1,6 +1,9 @@
 {
  "nickname": "ครูเชาว์",
  "story_type": "long_time",
+ "first_met_year": 2025,
+ "friendship_years": 1,
+ "met_by": "frame",
  "origin": {
   "name": "Teacher"
  },

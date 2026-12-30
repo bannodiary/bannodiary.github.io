@@ -1,6 +1,8 @@
 {
  "nickname": "กิ๊ฟ",
  "story_type": "camp",
+ "first_met_year": 2026,
+ "friendship_years": 0,
  "origin": {
   "name": "YWC"
  },

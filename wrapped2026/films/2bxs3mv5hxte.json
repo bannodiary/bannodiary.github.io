@@ -1,12 +1,16 @@
 {
  "nickname": "ชากริช",
  "story_type": "new",
+ "first_met_year": 2025,
+ "friendship_years": 1,
+ "met_by": "frame",
  "origin": {
   "name": "IQC"
  },
  "newbie": {
-  "no": 28,
-  "of": 28
+  "no": 1,
+  "of": 37,
+  "met": "2025-11"
  },
  "dump": {
   "total_slots": 336,

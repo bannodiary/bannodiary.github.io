@@ -1,10 +1,17 @@
 {
  "nickname": "เจส",
- "story_type": "long_time",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
  "origin": {
   "name": "JWC13"
  },
  "universes": 4,
+ "newbie": {
+  "no": 11,
+  "of": 37,
+  "met": "2026-06-03"
+ },
  "dump": {
   "total_slots": 336,
   "slots": 0,
