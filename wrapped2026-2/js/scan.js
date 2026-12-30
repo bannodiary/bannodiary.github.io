@@ -1,5 +1,5 @@
 // Scanning the postcard: the live camera, "reading the card" drawn over the photo, and the check that a card is really there.
-// Which design it is does not matter here: any of Banno's cards opens the flight.
+// Any of Banno's cards opens the flight; the all-gold one and the camp ones add a scene of their own.
 const Scan = (() => {
   const CARDS = 'gold-wink gold-gentle gold-grin blue-smile blue-excited blue-brave blue-happy ywc-grin ywc-wink glory-awards golden-glory'.split(' '), SEEN = .45; // a real card scores .6 and up, photos without one about .3
   const box = document.createElement('div'); box.id = 'scan'; box.innerHTML = `
@@ -47,8 +47,10 @@ const Scan = (() => {
     read.hidden = false; read.className = 'read'; st.textContent = 'กำลังหาการ์ด'; if (!im.naturalWidth) { read.hidden = true; return null; } const ov = overlay(), t0 = performance.now(); let r = null;
     for (let i = 0; i < 2 && !r; i++) { try { r = await (await ready()).recognize(im, (s) => { st.textContent = s === 'compare' || s === 'refine' ? 'เจอขอบการ์ดแล้ว' : 'กำลังหาการ์ด'; }); } catch (e) { rec = window.StickerRecognizer ? make() : null; rec && rec.catch(() => {}); console.warn('scan', e); } }
     await wait(Math.max(0, 1500 - (performance.now() - t0))); if (!(r && r.results && r.results[0] && r.align >= SEEN)) { ov.stop(); read.hidden = true; return null; }
-    const at = await ov.found(r); st.textContent = 'เจอการ์ดแล้ว'; read.classList.add('locked'); await wait(450); ov.fade(); return { ...at, stop: () => ov.stop() };
+    const at = await ov.found(r); st.textContent = 'เจอการ์ดแล้ว'; read.classList.add('locked'); await wait(450); ov.fade(); return { ...at, card: which(r.results), stop: () => ov.stop() };
   }
+  // yellow light can make a plain card look like the all-gold one, so gold has to win clearly
+  const which = ([a, ...more]) => (a.id === 'golden-glory' && a.score - (more.find((q) => q.id === 'glory-awards')?.score ?? 0) < .2 ? 'glory-awards' : a.id);
   // the photo dives into the card
   const dive = (at) => { const b = $('.in', read), r = b.getBoundingClientRect(); b.style.transformOrigin = `${at.x - r.left}px ${at.y - r.top}px`; read.classList.add('dive'); setTimeout(() => { read.hidden = true; at.stop(); }, 1200); };
   return { ready, shoot, album: () => pick('.f-lib'), look, dive };

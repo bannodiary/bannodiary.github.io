@@ -60,8 +60,9 @@ async function runScan(source, mode) {
     return;
   }
   if (!sure) testKeep(source, r, mode);
-  d = top.design; // designs are handed out at random: the scanned card is the person's card
-  if (mode === 'gate') film.card = { ...(film.card || {}), design_id: d.id };
+  const plain = r.results.find((q) => q.id === 'glory-awards');
+  d = top.id === 'golden-glory' && plain && top.score - plain.score < .2 ? plain.design : top.design; // yellow light can make a plain card look gold · designs are handed out at random: the scanned card is the person's card
+  if (mode === 'gate') { film.card = { ...(film.card || {}), design_id: d.id }; if (!film.camp || film.camp.scan) film.camp = campOf(d.id); } // only campers were given the camp's cards
   setStep('compare'); $('#stageText').textContent = 'กำลังล็อกเป้า…';
   const rect = await an.found(r);
   setStep('found', 'เปิดม้วนฟิล์มได้เลย'); $('#stageText').textContent = 'เจอแล้ว!'; $('#scan').classList.add('locked');
@@ -192,7 +193,8 @@ function renderPick(ds) { $('#cands').innerHTML = ds.map(d => `<button class="ca
 $('#cands').addEventListener('click', async (e) => { const b = e.target.closest('.cand'); if (!b) return; const d = DESIGNS.find(x => x.id === b.dataset.id); Sound.whoosh(); await sky.warpPulse(900); start(genericFilm(d)); });
 $('#pickAll').addEventListener('click', () => renderPick(DESIGNS));
 $('#pickBack').addEventListener('click', () => show(film ? 'gate' : 'land'));
-function genericFilm(d) { return { nickname: $('#nick').value.trim() || 'คุณ', card: { design_id: d.id, printed: d.printed }, generic: true }; }
+function campOf(id) { return /^ywc/.test(id) ? { name: 'YWC21', scan: true } : null; }
+function genericFilm(d) { return { nickname: $('#nick').value.trim() || 'คุณ', card: { design_id: d.id, printed: d.printed }, camp: campOf(d.id), generic: true }; }
 
 // ── the sealed part ────────────────────────────
 async function openSealed(f, tk, k) {

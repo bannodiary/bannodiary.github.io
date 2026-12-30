@@ -154,6 +154,7 @@ def build(src, out, prefix):
         if y0: f['first_met_year'] = y0; f['friendship_years'] = YEAR - y0
         if p.get('origin'): f['origin'] = {'name': p['origin'], 'color': p.get('origin_color') or None}
         if pid in fam: f['family'] = True
+        if any(c['person_id'] == p['person_id'] and (c.get('edition') == 'golden-glory' or c.get('edition') == 'gold' and c.get('year') == '2025') for c in cards): f['gold'] = True  # was given the all-gold Glory Awards character
         if p.get('camp'): f['camp'] = prune({'name': p['camp'], 'house': p.get('house')})  # a camp's junior: told as someone met through that camp
         elif not slots.get(pid) and not p.get('met_this_year') and not mems.get(pid): f['away'] = True  # nothing from this year: the film is told with older frames
         if p.get('first_photo'): f['first_photo'] = p['first_photo']

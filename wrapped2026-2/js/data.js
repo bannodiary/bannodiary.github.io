@@ -55,5 +55,6 @@ const Data = (() => {
   const awards = (f) => (f.achievements || []).map((a) => (typeof a === 'string' ? ACH[a] && { t: ACH[a][0], d: ACH[a][1], gold: !!ACH[a][2] } : { t: (a.title || '').replace(/^Banno Award:\s*/, ''), d: a.desc || '', gold: true, by: true })).filter((a) => a && a.t).sort((a, b) => !!b.by - !!a.by);
   // before the new year it is an early greeting, from 1 January 2027 on it is the real one
   const greet = () => (new Date().getFullYear() >= 2027 ? 'สวัสดีปีใหม่' : 'สวัสดีปีใหม่ล่วงหน้า');
-  return { spell, greet, esc, MON, day, ym, store, find, load, page, span, focus, fill, clock, drawn, story, past, group, awards };
+  const gold = (f) => f.mode !== 'memorial' && (!!f.gold || f.scan === 'golden-glory');   // holds the all-gold character
+  return { gold, spell, greet, esc, MON, day, ym, store, find, load, page, span, focus, fill, clock, drawn, story, past, group, awards };
 })();

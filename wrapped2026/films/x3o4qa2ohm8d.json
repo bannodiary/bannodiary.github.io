@@ -4,6 +4,7 @@
  "origin": {
   "name": "shiphouse"
  },
+ "gold": true,
  "universes": 4,
  "dump": {
   "total_slots": 336,

@@ -5,6 +5,7 @@
  "first_met_year": 2009,
  "friendship_years": 17,
  "family": true,
+ "gold": true,
  "dump": {
   "total_slots": 336,
   "slots": 48,

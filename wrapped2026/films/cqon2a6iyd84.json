@@ -4,6 +4,7 @@
  "origin": {
   "name": "PSU"
  },
+ "gold": true,
  "squad": {
   "name": "PSU",
   "size": 59

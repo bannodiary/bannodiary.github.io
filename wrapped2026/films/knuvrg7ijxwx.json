@@ -6,6 +6,7 @@
  "origin": {
   "name": "PSUIC"
  },
+ "gold": true,
  "universes": 6,
  "hall": [
   {

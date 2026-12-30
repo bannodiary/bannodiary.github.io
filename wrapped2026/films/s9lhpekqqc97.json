@@ -6,6 +6,7 @@
  "origin": {
   "name": "Chula"
  },
+ "gold": true,
  "squad": {
   "name": "Chula",
   "size": 10

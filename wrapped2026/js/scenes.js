@@ -458,6 +458,14 @@
         el.addEventListener('pointermove', (e) => { if (!el.classList.contains('flipped')) return; const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; hc.style.setProperty('--tx', x); hc.style.setProperty('--ty', y); });
       } },
 
+    // only for those who hold the all-gold character
+    { id: 'glory', hold: 9000, ch: 'starlight', when: (f) => f.mode !== 'memorial' && (!!f.gold || f.card?.design_id === 'golden-glory'),
+      html: (f) => `
+        <div class="gl-rain" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i style="left:${(i * 37 + 9) % 100}%;--d:${(-(i * .83) % 6).toFixed(2)}s;--t:${(4.4 + i % 5 * .7).toFixed(1)}s"></i>`).join('')}</div>
+        <div class="gl-idol"><i class="gl-beam"></i><img src="assets/golden-glory.webp" alt="Banno สีทอง"></div>
+        <div class="copy"><h2 class="en-h gl-t">Glory Awards</h2><p>คุณเป็นหนึ่งในไม่กี่คนที่ได้ตัวสีทองนี้ไป</p><p class="lead">เก่งมากเลยนะ ${esc(f.nickname)}<br>ปีหน้าขอให้เปล่งประกายกว่าเดิม</p></div>`,
+      enter: (el, f, api) => { if (window.Mascot) Mascot.hide(); api.sound.whoosh(); const im = el.querySelector('.gl-idol'), o = { n: 90, colors: ['#ffd98a', '#fff3cf', '#f2c81c', '#fff'] }; later(el, 500, () => { api.sound.chime(); api.burstAt(im, o); }); later(el, 2600, () => { api.sound.sparkle(); api.burstAt(im, o); }); } },
+
     { id: 'collector', ch: 'starlight', when: (f) => !!f.card,
       html: (f) => { const c = f.card, d = (window.DESIGNS || []).find(x => x.id === c.design_id), blue = (c.editions || [])[0] === 'blue';
         return `
