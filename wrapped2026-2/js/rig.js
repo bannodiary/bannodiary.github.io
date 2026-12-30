@@ -40,5 +40,12 @@ const Rig = (() => {
     Sky.trail = R.vis ? [R.x + Stage.left, R.y + R.w * .36, Math.hypot(vx, vy)] : null;
   };
   R.show = (v) => { R.vis = v; el.classList.toggle('gone', !v); };
+  // the same layers on a canvas; o = { e, m, head, arm, rot } picks the face and the pose
+  const art = (n) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `assets/mascot/${n}.webp`; });
+  R.paint = async (x, cx, cy, w, { e = 'e2', m = 'm2', head = 0, arm = 0, rot = 0 } = {}) => {
+    const h = w * 1088 / 1025, P = 60, c = document.createElement('canvas'), y = c.getContext('2d'); c.width = w + P * 2; c.height = h + P * 2; y.imageSmoothingQuality = 'high'; const O = { head0: [49, 56, head], hairBack: [49, 56, head], ribbon: [63, 46, head * 1.6], arm: [47, 61, arm], sparkL: [47, 61, arm] }, list = LAYERS.flatMap((l) => (l[0] === 'head0' ? [l, ...FACES.filter((f) => f[0] === e || f[0] === m).map((f) => [...f, 'head0'])] : [l]));
+    const im = await Promise.all(list.map((l) => art(l[0]))); list.forEach((l, i) => { const [ox, oy, a] = O[l[5] || l[0]] || [0, 0, 0], X = P + ox * w / 100, Y = P + oy * h / 100; y.save(); y.translate(X, Y); y.rotate(a * Math.PI / 180); y.translate(-X, -Y); if (im[i]) y.drawImage(im[i], P + l[1] * w / 100, P + l[2] * h / 100, l[3] * w / 100, l[4] * h / 100); y.restore();
+      if (l[0] === 'head0' && e === 'stars') { y.save(); y.translate(X, Y); y.rotate(head * Math.PI / 180); y.translate(-X, -Y); y.translate(P, P); y.scale(w / 1025, w / 1025); for (const [a, b] of [[470, 465], [657, 456]]) { y.save(); y.translate(a, b); const s = new Path2D('M0-46Q7-9 40 0Q7 9 0 46Q-7 9-40 0Q-7-9 0-46Z'); y.lineJoin = 'round'; y.lineWidth = 7; y.strokeStyle = '#160f0a'; y.fillStyle = '#ffd564'; y.fill(s); y.stroke(s); y.restore(); } y.restore(); } });
+    x.save(); x.translate(cx, cy); x.rotate(rot * Math.PI / 180); x.shadowColor = 'rgba(6,10,44,.5)'; x.shadowBlur = 36; x.shadowOffsetY = 14; x.drawImage(c, -w * .512 - P, -w * .53 - P); x.restore(); };
   R.LAYERS = LAYERS; R.PORTRAIT = LAYERS.flatMap((l) => (l[0] === 'head0' ? [l, FACES[0], FACES[5]] : [l])); return R;
 })();

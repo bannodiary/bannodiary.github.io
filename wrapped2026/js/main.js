@@ -183,7 +183,7 @@ $('#nameForm').addEventListener('submit', async (e) => {
   const hits = found.flat().filter((h, i, all) => all.findIndex((x) => x.t === h.t) === i); // exactly as typed comes first
   $('#nameGo').disabled = false;
   if (hits.length === 1) return openFilm(hits[0].t);
-  if (!hits.length) { $('#landMsg').textContent = 'ยังไม่เจอม้วนฟิล์มของชื่อนี้ ลองพิมพ์ชื่อเล่นที่ Banno เรียก หรือสแกนการ์ดเพื่อดูเวอร์ชันทั่วไปได้เลย'; return; }
+  if (!hits.length) { $('#landMsg').textContent = 'ยังไม่เจอชื่อนี้ อาจต้องใช้ชื่อที่โกลรี่ตั้งให้ ลองทักมาที่ DM หน่อยนะ'; return; }
   $('#landMsg').textContent = `มีหลายคนชื่อ "${$('#nick').value.trim()}" คุณอยู่สังกัดไหน?`;
   $('#nameHits').innerHTML = hits.map((h, i) => `<button class="cta ghost" data-t="${esc(h.t)}"><b>${esc(nameKeys(h.n).includes(ks[0]) ? h.n : $('#nick').value.trim())}</b><span>${esc(h.o || `คนที่ ${i + 1}`)}</span></button>`).join('');
   $('#nameHits').hidden = false;

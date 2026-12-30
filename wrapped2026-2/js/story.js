@@ -9,7 +9,7 @@ const Story = (() => {
   async function up(alt, to = 'down') {
     act++; S.hush(); S.clear(); document.body.classList.remove('bare'); Sky.swirl(0); Sky.rise(alt, 1700); Sky.boost(2400, 1.7); Sound.whoosh(1.3); const h = S.spots().home[2], k = turn++ % 3;
     if (!Rig.vis) { Rig.at(W() * .5, H() + h, h); Rig.show(true); } S.at = 'home';
-    await S.guard(Rig.fly(W() * .5, H() * .62, h * 1.12, 700, { ease: 'back', arc: [0, 26, -26][k] })); Rig.squash(5); Rig.feel(['joy', 'wow', 'stars'][k], 1500); await S.beat(180);
+    await S.guard(Rig.fly(...S.spots().fly, 700, { ease: 'back', arc: [0, 26, -26][k] })); Rig.squash(5); Rig.feel(['joy', 'wow', 'stars'][k], 1500); await S.beat(180);
     Sky.constel(turn); if (to === 'down') { duck(680); await S.beat(520); } else { S.at = to; await S.guard(pose(to, 800)); } Rig.squash(2.5);
   }
   // the middle of the screen belongs to the story: Banno dives into the clouds, and comes up again when there is something to say
@@ -157,13 +157,13 @@ const Story = (() => {
       m0.classList.add('boom'); S.flash('#fff1c9', 1300); await S.beat(260);
       const d = S.put(`<p class="lead">${Data.greet()}</p><p class="year">2027</p>${f.wish_next ? `<p class="lead">${esc(f.wish_next)}</p>` : ''}`, 'swap calm'); Sky.dimTo = 0; Sound.win(); Sound.launch(); buzz([30, 40, 60]); Rig.feel('joy'); pop($('.year', d), { n: 60, power: 1.6, stars: 16, paper: 70 });
       for (let i = 0; i < 8; i++) { Sky.firework((i % 2 ? .84 : .16) * innerWidth + (i * 53 % 40) - 20, H() * (i % 4 < 2 ? .1 + (i * 29 % 5) / 100 : .58 + (i * 17 % 6) / 100), i, .62); await S.beat(460); } S.earn?.(); await S.wait(1400); Sky.swirl(0); S.clear();
-      Sky.spell(f.name, (72 + H() - S.spots().home[2] * 1.06 - 84) / 2, Math.min(W() * .8, 420), [innerWidth / 2, H() * .4]); await S.beat(1900); show(); await S.say(f.message || `ขอบคุณที่อยู่ในม้วนฟิล์ม${f.away ? '' : 'ปี 2026 '}นะ ${f.name}`, { stay: true, mood: 'wave' }); await S.wait(6200);
+      const [, sy, sw] = S.spots().stand; S.at = 'stand'; pose('stand', 1100, { ease: 'back' }); Sky.spell(f.name, (sy - sw * .5) * .48, Math.min(W() * .8, 420), [innerWidth / 2, H() * .4]); await S.beat(1900); show(); await S.say(f.message || `ขอบคุณที่อยู่ในม้วนฟิล์ม${f.away ? '' : 'ปี 2026 '}นะ ${f.name}`, { stay: true, mood: 'wave' }); await S.wait(6200);
       // the year's pictures rise, each becomes a star, and the stars come together as next year's character
       S.showOff = true; Sky.unspell(); Rig.feel('wave'); Sound.lift(0); Sky.rise(.96, 1700); Sky.seaTo = .5; await S.say(`${f.pics.length ? 'ภาพความทรงจำ' : 'ดาว'}ของปีนี้ จะส่งต่อให้เพื่อนใหม่ปีหน้านะ`, { mood: 'wave' });
       Rig.feel('stars'); Rig.squash(-7); const met = gather(f); act++; S.at = 'off'; await S.beat(700); const [ox, oy, ow] = S.spots().down; Rig.fly(ox, oy + ow * .3, ow, 850, { ease: 'in' }).then(() => Rig.show(false)); await S.guard(met);
       const q = S.put(`<p class="lead late">Coming Soon</p><p class="year late">2027</p>${coming()}<p class="lead late l2">แล้วเจอกันปีหน้า</p>`, 'teaser'); flutter($('.who2 canvas', q)); S.flash('#ffe7b0', 900); Sound.whoosh(1); await S.beat(120); q.classList.add('told'); Sound.win(); buzz(30); pop($('.next', q), { n: 60, power: 1.5, stars: 10, colors: ['#ff8fb0', '#cfe27a', '#7fd6a0', '#ffd98a', '#fff'] }); await S.wait(6200);
       // the sun comes up behind Banno, little by little, and its light carries us to the pictures
-      S.clear(); Sky.seaTo = 1; Sky.rise(1, 2300); Sky.sunTo = 1; Sound.lift(1); S.at = 'home'; const [hx, hy, hw] = S.spots().home; Rig.at(hx, H() + hw, hw); Rig.show(true); Rig.feel('wave'); await S.beat(350); await S.guard(pose('home', 950)); S.put(`<p class="lead">${Data.greet()}</p><p class="year">2027</p><p class="lead">พระอาทิตย์ขึ้นแล้ว<br>ปีหน้ามาบินเล่นกันอีกนะ</p>`, 'dawn'); Sound.win(); Rig.feel('joy'); await S.wait(4200); S.flash('#fff6dc', 1500); await S.beat(320); } },
+      S.clear(); Sky.seaTo = 1; Sky.rise(1, 2300); Sky.sunTo = 1; Sound.lift(1); S.at = 'sun'; const [hx, , hw] = S.spots().sun; Rig.at(hx, H() + hw * .7, hw * .8); Rig.show(true); Rig.feel('wave'); await S.beat(350); await S.guard(pose('sun', 1100, { ease: 'back' })); S.put(`<p class="lead">${Data.greet()}</p><p class="year">2027</p><p class="lead">พระอาทิตย์ขึ้นแล้ว<br>ปีหน้ามาบินเล่นกันอีกนะ</p>`, 'dawn'); Sound.win(); Rig.feel('joy'); await S.wait(4200); S.flash('#fff6dc', 1500); await S.beat(320); } },
   ];
 
   // mist over a picture, wiped off with a finger. Left alone for a moment, it wipes itself
@@ -217,5 +217,5 @@ const Story = (() => {
   function facts(f) { const F = f.facts || {}, c = f.card, L = [], sum = Object.values(F.years || {}).reduce((a, b) => a + b, 0);
     if (F.first) L.push([ym(F.first), 'เฟรมแรกของคุณใน Dump']); if (F.peak) L.push([ym(F.peak[0]), `เดือนที่ออกเฟรมเยอะสุด ${F.peak[1]} เฟรม`]); if (F.months > 1) L.push([`${F.months} เดือน`, 'ที่มีคุณอยู่ใน Dump']); if (F.streak >= 2) L.push([`${F.streak} เดือนติด`, 'ที่อยู่ใน Dump ไม่ขาดเลย']); if (F.crew >= 3) L.push([`${F.crew} คน`, 'เฟรมที่รวมคนได้เยอะสุด']); if (f.dump?.slots > 0 && sum > f.dump.slots && L.length < 6) L.push([`${sum} เฟรม`, 'รวมทุกปีที่ผ่านมา']);
     if (c?.collector_number && L.length < 6) L.push([`#${c.collector_number}`, `ผู้สะสมการ์ด จาก ${c.total_collectors} คน`]); if (c?.received_date && L.length < 4) L.push([day(c.received_date), 'วันที่ได้รับการ์ดปีนี้']); if (c?.history?.length > 1 && L.length < 4) L.push([`${c.history.length} ปี`, 'ที่สะสมการ์ดมา']); return L.slice(0, 6); }
-  return { STOPS, up, pose, pop, moon, spark };
+  return { STOPS, up, pose, pop, moon, spark, facts };
 })();

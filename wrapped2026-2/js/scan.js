@@ -52,6 +52,6 @@ const Scan = (() => {
   // yellow light can make a plain card look like the all-gold one, so gold has to win clearly
   const which = ([a, ...more]) => (a.id === 'golden-glory' && a.score - (more.find((q) => q.id === 'glory-awards')?.score ?? 0) < .2 ? 'glory-awards' : a.id);
   // the photo dives into the card
-  const dive = (at) => { const b = $('.in', read), r = b.getBoundingClientRect(); b.style.transformOrigin = `${at.x - r.left}px ${at.y - r.top}px`; read.classList.add('dive'); setTimeout(() => { read.hidden = true; at.stop(); }, 1200); };
+  const dive = (at) => { const b = $('.in', read), r = b.getBoundingClientRect(); const X = `${at.x - r.left}px`, Y = `${at.y - r.top}px`; b.style.transformOrigin = `${X} ${Y}`; b.style.setProperty('--x', X); b.style.setProperty('--y', Y); b.style.setProperty('--r2', `${Math.round(at.w * .62)}px`); void b.offsetWidth; read.classList.add('dive'); setTimeout(() => { read.hidden = true; at.stop(); }, 1200); };
   return { ready, shoot, album: () => pick('.f-lib'), look, dive };
 })();
