@@ -1,0 +1,38 @@
+{
+ "nickname": "โอ๊ป",
+ "story_type": "long_time",
+ "mode": "memorial",
+ "first_met_year": 2015,
+ "friendship_years": 11,
+ "origin": {
+  "name": "Yorwor"
+ },
+ "gold": true,
+ "squad": {
+  "name": "Yorwor",
+  "size": 67
+ },
+ "universes": 5,
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลพ่อลูกอ่อน สาขาเอวา สาขาหักลาย",
+   "kind": "gold"
+  },
+  "the_og",
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-02-18",
+  "collector_number": 27,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ },
+ "sealed": 2,
+ "k": "vcYTPKr73rJKK2QaMz1x6zX0ipwKWEuuWWhneGEUoNA"
+}

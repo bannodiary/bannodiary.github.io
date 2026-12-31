@@ -263,7 +263,7 @@ def build(src, out, prefix):
             seals.append({'in': str(tmp / token), 'out': str(out / f'{prefix}{token}.bin'), 'key': key})
             f['sealed'] = 2 if sheet else 1; f['k'] = key  # 2 = there are pictures
         links.append([f['nickname'], pid, f.get('story_type'), len((priv.get('cells') or {}).get('cells', [])),
-                      f'https://bannodiary.github.io/wrapped2026/?c={prefix}{token}'])
+                      f'https://bannodiary.github.io/wrapped2026-2/?c={prefix}{token}'])
         f = prune(f)
         (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
         written.append(f'{prefix}{token}.json ← {pid}')

@@ -181,3 +181,13 @@ form{width:100%;max-width:330px;display:flex;flex-direction:column;gap:12px;marg
 .gather{position:absolute;inset:0;pointer-events:none}.mem{position:absolute;left:0;top:0;width:clamp(74px,21vw,104px);aspect-ratio:216/256;display:grid;place-items:center;will-change:transform}.mem>*{grid-area:1/1}.mem img{width:100%;height:100%;object-fit:cover;border:4px solid #fffdf6;border-radius:8px;box-shadow:0 10px 26px rgba(6,10,44,.5);transition:transform .5s var(--soft),opacity .4s,filter .4s}.mem .spk{width:52px;height:52px;transform:scale(0) rotate(-120deg);transition:transform .6s var(--pop);filter:drop-shadow(0 0 14px var(--gold))}.mem.st img{transform:scale(.1);opacity:0;filter:brightness(2.4)}.mem.st .spk{transform:none}
 @media (prefers-reduced-motion:reduce){.card.land .moon *,.fan::before,.fan img,.piece,.crystal,.gate .btn,.hint,.path,.crew .spin,.next *,.roll,.fan i,.moon img,.arch *{animation:none!important}.card{animation:fade .4s both}.card.leave{animation:fade .4s reverse both}@keyframes fade{from{opacity:0}}}
 @media (max-height:600px){.card.duo{padding-top:70px}.duo .print{margin:16px 0 36px;width:min(48vw,24dvh)}.duo .next2{margin-top:14px}}
+
+/* a friend who has left: no Banno, and the framed picture as it hangs in Lifeline, black sash and candlelight */
+.quiet #rig{display:none}
+.card.keep{padding-bottom:72px;gap:10px;background:radial-gradient(ellipse at 50% 42%,rgba(20,20,34,.72),rgba(6,8,24,.86) 60%,rgba(3,4,14,.94))}
+.candle{position:absolute;left:0;right:0;bottom:0;height:56%;background:radial-gradient(ellipse at 50% 100%,rgba(255,196,120,.32),rgba(255,160,80,.08) 45%,transparent 70%);animation:candle 3.4s ease-in-out infinite;pointer-events:none}@keyframes candle{0%,100%{opacity:.85}18%{opacity:1}42%{opacity:.72}61%{opacity:.96}83%{opacity:.8}}
+.keepframe{position:relative;flex:none;width:min(100%,460px);margin-bottom:18px;padding:13px;border-radius:3px;overflow:hidden;background:linear-gradient(135deg,#6b4c17,#e9cd7e 18%,#9c7428 36%,#f6e2a4 52%,#8a6421 70%,#d8b562 88%,#6b4c17);box-shadow:0 0 0 1px #3d2a0b,inset 0 0 0 2px rgba(255,240,200,.55),inset 0 0 0 5px rgba(90,62,18,.5),0 30px 70px -10px rgba(0,0,0,.9)}
+.keepframe::after{content:"";position:absolute;top:20px;right:-46px;width:160px;height:24px;transform:rotate(45deg);background:linear-gradient(#222,#050505 55%,#1a1a1a);box-shadow:0 3px 8px rgba(0,0,0,.7)}
+.keepframe>div{padding:12px;background:#f3eee2;box-shadow:inset 0 2px 10px rgba(0,0,0,.25)}.keepframe img{display:block;width:100%;aspect-ratio:1000/707;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.keep .name{font-size:32px}.card.far{justify-content:flex-end;padding-bottom:26dvh}
+@media (prefers-reduced-motion:reduce){.candle{animation:none}}

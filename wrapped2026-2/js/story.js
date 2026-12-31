@@ -7,19 +7,20 @@ const Story = (() => {
   let turn = 0;
   let act = 0;
   async function up(alt, to = 'down') {
+    if (S.quiet) { act++; S.hush(); S.clear(); Sky.swirl(0); Sky.rise(alt, 2400); Sound.whoosh(.5); await S.beat(700); Sky.constel(turn++); return; }   // a quiet film: the sky moves, nobody jumps
     act++; S.hush(); S.clear(); document.body.classList.remove('bare'); Sky.swirl(0); Sky.rise(alt, 1700); Sky.boost(2400, 1.7); Sound.whoosh(1.3); const h = S.spots().home[2], k = turn++ % 3;
     if (!Rig.vis) { Rig.at(W() * .5, H() + h, h); Rig.show(true); } S.at = 'home';
     await S.guard(Rig.fly(...S.spots().fly, 700, { ease: 'back', arc: [0, 26, -26][k] })); Rig.squash(5); Rig.feel(['joy', 'wow', 'stars'][k], 1500); await S.beat(180);
     Sky.constel(turn); if (to === 'down') { duck(680); await S.beat(520); } else { S.at = to; await S.guard(pose(to, 800)); } Rig.squash(2.5);
   }
   // the middle of the screen belongs to the story: Banno dives into the clouds, and comes up again when there is something to say
-  const duck = (ms = 900) => { const k = ++act; S.at = 'down'; return Rig.fly(...S.spots().down, ms, { ease: ms < 800 ? 'in' : 'io' }).then(() => { if (k === act) Rig.show(false); }); };
-  const come = (n, mood) => { const k = ++act; S.at = n; if (!Rig.vis) { Rig.at(...S.spots().down); Rig.show(true); } Rig.feel(mood); return Rig.fly(...S.spots()[n], 900, { ease: 'back' }).then(() => k); };
+  const duck = (ms = 900) => { const k = ++act; if (S.quiet) return Promise.resolve(); S.at = 'down'; return Rig.fly(...S.spots().down, ms, { ease: ms < 800 ? 'in' : 'io' }).then(() => { if (k === act) Rig.show(false); }); };
+  const come = (n, mood) => { const k = ++act; if (S.quiet) return Promise.resolve(k); S.at = n; if (!Rig.vis) { Rig.at(...S.spots().down); Rig.show(true); } Rig.feel(mood); return Rig.fly(...S.spots()[n], 900, { ease: 'back' }).then(() => k); };
   const cameo = async (mood, ms = 2600) => { const k = await come('peek', mood), run = S.run; await S.beat(ms); if (k === act && run === S.run) duck(); };
   const chat = async (text, mood = 'joy') => { S.clear(); const k = await S.guard(come('talk', mood)); await S.say(text); if (k === act) duck(); };
   // Banno flies off so nothing stands in front of the pictures
-  const leave = () => { act++; S.at = 'off'; S.hush(); return Rig.fly(W() * .5, -H() * .3, S.spots().home[2] * .8, 1100, { ease: 'in' }).then(() => Rig.show(false)); };
-  const pop = (n, o) => { const [x, y] = S.mid(n); Sky.burst(x, y, o); }, land = (n, o = {}) => { Sound.slam(); buzz(20); n && n.classList.add('land'); n && pop(n, { n: 26, power: 1.05, stars: 6, ...o }); };
+  const leave = () => { act++; if (S.quiet) return Promise.resolve(); S.at = 'off'; S.hush(); return Rig.fly(W() * .5, -H() * .3, S.spots().home[2] * .8, 1100, { ease: 'in' }).then(() => Rig.show(false)); };
+  const pop = (n, o) => { if (S.quiet) return; const [x, y] = S.mid(n); Sky.burst(x, y, o); }, land = (n, o = {}) => { Sound.slam(); buzz(20); n && n.classList.add('land'); n && pop(n, { n: 26, power: 1.05, stars: 6, ...o }); };
   // when nobody touches it, it goes on by itself: fn after `first` ms, then every `every` ms
   const guessOptions = (n, many) => { // the right one can be the lowest, the highest or between, and stand anywhere
     const g = Math.max(1, Math.round(n * (.25 + Math.random() * .3))), low = Math.floor(Math.random() * many), L = [n];
@@ -224,5 +225,23 @@ const Story = (() => {
   function facts(f) { const F = f.facts || {}, c = f.card, L = [], sum = Object.values(F.years || {}).reduce((a, b) => a + b, 0);
     if (F.first) L.push([ym(F.first), 'เฟรมแรกของคุณใน Dump']); if (F.peak) L.push([ym(F.peak[0]), `เดือนที่ออกเฟรมเยอะสุด ${F.peak[1]} เฟรม`]); if (F.months > 1) L.push([`${F.months} เดือน`, 'ที่มีคุณอยู่ใน Dump']); if (F.streak >= 2) L.push([`${F.streak} เดือนติด`, 'ที่อยู่ใน Dump ไม่ขาดเลย']); if (F.crew >= 3) L.push([`${F.crew} คน`, 'เฟรมที่รวมคนได้เยอะสุด']); if (f.dump?.slots > 0 && sum > f.dump.slots && L.length < 6) L.push([`${sum} เฟรม`, 'รวมทุกปีที่ผ่านมา']);
     if (c?.collector_number && L.length < 6) L.push([`#${c.collector_number}`, `ผู้สะสมการ์ด จาก ${c.total_collectors} คน`]); if (c?.received_date && L.length < 4) L.push([day(c.received_date), 'วันที่ได้รับการ์ดปีนี้']); if (c?.history?.length > 1 && L.length < 4) L.push([`${c.history.length} ปี`, 'ที่สะสมการ์ดมา']); return L.slice(0, 6); }
-  return { STOPS, up, pose, pop, moon, spark, facts };
+  // for a friend who has left: the same sky and the same pictures, told softly. No games, no numbers of the year, no fireworks, no wishes for next year
+  const stop = (id) => STOPS.find((s) => s.id === id), QUIET = [
+    { id: 'reel', when: () => true, async run(f) {
+      await up(.06); const pics = f.pics.length ? f.pics : [{ src: Data.drawn(0) }], strip = (o) => { const one = Array.from({ length: 8 }, (_, i) => `<i>${photo(pics[(i + o) % pics.length])}</i>`).join(''); return `<div class="strip"><div class="roll">${one}${one}</div></div>`; };
+      const c = S.put(`<div class="reels">${strip(0)}${strip(Math.ceil(pics.length / 2))}</div><div class="words"><p class="lead">ภาพและเรื่องราวที่มีกัน<br>ยังอยู่ในม้วนฟิล์มนี้เสมอ</p><h2 class="name late">${esc(f.name)}</h2></div>`, 'wide film'); Sound.reel(2.4); await S.beat(1500); c.classList.add('told'); await S.wait(5200); } },
+    { id: 'met', when: (f) => f.first_met_year && f.friendship_years >= 1, async run(f) {
+      await up(.2); const c = S.put(`${moon()}<p class="lead">รู้จักกันมาตั้งแต่ปี</p><p class="huge"><b>2026</b></p><p class="lead late">ขอบคุณสำหรับ <em>${f.friendship_years}</em> ปีที่ได้รู้จักกันนะ</p>`, 'wide'); hands(c, Math.min(10, 3 + f.friendship_years * .5), 3400); await S.beat(500); await S.guard(S.count($('b', c), 2026, f.first_met_year, 2900)); Sound.soft(); c.classList.add('told'); await S.wait(4600); } },
+    // the framed picture Banno gave them, as it hangs in Lifeline
+    { id: 'keep', when: (f) => !!f.frame?.img, async run(f) {
+      await up(.44); const c = S.put(`<i class="candle"></i><div class="keepframe"><div><img src="${esc(f.frame.img)}" alt="กรอบรูปของ${esc(f.name)}"></div></div><h2 class="name late">${esc(f.name)}</h2><p class="lead late l2">${esc(f.frame.title || 'ด้วยรักและอาลัย')}</p>`, 'keep'); Sound.soft(); await S.beat(1500); c.classList.add('told'); await S.wait(8500); } },
+    { ...stop('worlds'), when: (f) => (f.universe_names || []).length >= 2 },
+    { id: 'awards', when: (f) => Data.awards(f).some((a) => a.by) || f.hall?.length, async run(f) {
+      await up(.8); const L = [...Data.awards(f).filter((a) => a.by).map((a) => ({ year: 2026, title: a.t })), ...(f.hall || []).filter((h) => +h.year !== 2026)].slice(0, 5); S.put(`<h2>รางวัลที่ได้จากกัน</h2><ol class="list">${L.map((q, i) => `<li style="--i:${i}"><em>${q.year}</em>${esc(q.title.replace(/^Banno Award:\s*/, ''))}</li>`).join('')}</ol>`, 'wide'); Sound.soft(); await S.wait(4200 + L.length * 700); } },
+    stop('dump'),
+    { id: 'finale', when: () => true, async run(f) {
+      await up(.9); document.body.classList.remove('bare'); const c = S.put(`<p class="lead late">${esc(f.message || 'ด้วยรักและระลึกถึงเสมอ')}</p>`, 'far'); Sky.spell(f.name, H() * .4, Math.min(W() * .8, 420), [innerWidth / 2, H() * .7]); Sound.soft(); await S.beat(2200); c.classList.add('told'); await S.wait(6200); } },
+  ];
+
+  return { STOPS, QUIET, up, pose, pop, moon, spark, facts };
 })();

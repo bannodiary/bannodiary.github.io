@@ -16,16 +16,13 @@
  },
  "dump": {
   "total_slots": 720,
-  "slots": 1,
-  "airtime": 0.1,
-  "rank": 153,
+  "slots": 2,
+  "airtime": 0.3,
+  "rank": 96,
   "total_people": 255,
-  "all_rank": 179,
+  "all_rank": 119,
   "all_people": 283
  },
- "achievements": [
-  "rare_cameo"
- ],
  "sealed": 2,
  "k": "g4Jg45NPGW8g8bo7H0qC9rxYN6OpeVWb4ba8rQO-K-w"
 }

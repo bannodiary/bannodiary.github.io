@@ -113,9 +113,9 @@
         <div class="reel-float">${Art.reel()}</div>${sparkles(7)}
         <div class="copy bottom">
           <p class="eyebrow">Banno's Diary · 2026 Wrapped</p>
-          <h1 class="th-h">สวัสดี ${esc(f.nickname)}!</h1>
-          <p>ดูเหมือนว่าม้วนฟิล์มแห่งปี 2026 ของคุณจะพร้อมฉายแล้วนะ พร้อมย้อนกลับไปดูหรือยัง?</p>
-          <button class="cta" data-act="next">Play My Story</button>
+          <h1 class="th-h">${f.mode === 'memorial' ? `แด่${esc(f.nickname)}` : `สวัสดี ${esc(f.nickname)}!`}</h1>
+          <p>${f.mode === 'memorial' ? "เรื่องราวและภาพที่เก็บไว้ด้วยรักและระลึกถึง" : "ดูเหมือนว่าม้วนฟิล์มแห่งปี 2026 ของคุณจะพร้อมฉายแล้วนะ พร้อมย้อนกลับไปดูหรือยัง?"}</p>
+          <button class="cta" data-act="next">${f.mode === 'memorial' ? "เปิดดูความทรงจำ" : "Play My Story"}</button>
           ${f.card?.serial ? `<p class="mini">การ์ด ${esc(f.card.serial)}</p>` : ''}
         </div>`,
       enter: (el, f, api) => { api.sound.projector(1.2); } },
@@ -144,7 +144,7 @@
           <p class="eyebrow en">Your Debut</p>
           <p>${f.met_by === 'frame' ? 'เฟรมแรกที่เก็บไว้ของเรา คือปี' : f.seen_year ? 'ได้รู้จักกันจริง ๆ ในปี' : 'รู้จักกันมาตั้งแต่ปี'}</p>
           <div class="year-roll"><span class="big num" data-from="2026" data-plain="1">2026</span></div>
-          <p class="reveal-late">เผลอแป๊บเดียว ก็ <b class="num gold">${n}</b> ปีแล้วนะ${f.seen_year ? `<br><small>แต่เคยเจอกันผ่าน ๆ มาตั้งแต่ปี ${f.seen_year}${f.seen_how ? `<br>${esc(f.seen_how)}` : ''}</small>` : ''}</p>
+          <p class="reveal-late">${f.mode === 'memorial' ? "ขอบคุณสำหรับ" : "เผลอแป๊บเดียว ก็"} <b class="num gold">${n}</b> ${f.mode === 'memorial' ? "ปีที่ได้รู้จักกัน" : "ปีแล้วนะ"}${f.seen_year ? `<br><small>แต่เคยเจอกันผ่าน ๆ มาตั้งแต่ปี ${f.seen_year}${f.seen_how ? `<br>${esc(f.seen_how)}` : ''}</small>` : ''}</p>
         </div>
         <div class="timeline">${yrs.map((y, i) => `<div class="tl" style="--i:${i}"><i></i><span>${i === 0 || i === k || k < 6 ? y : ''}</span></div>`).join('')}</div>`; },
       enter: (el, f, api) => { api.sound.tick(); countUp(el.querySelector('.year-roll .big'), f.first_met_year, 1800, 0); later(el, 2600, () => api.sound.sparkle()); } },
@@ -435,8 +435,8 @@
     { id: 'pack', wait: 1, ch: 'starlight', when: (f) => !!f.card,
       html: (f) => `
         <div class="copy"><p class="eyebrow en">Special Film Pack</p>
-          <p>ก่อนที่ภาพยนตร์เรื่องนี้จะจบลง ฉันมีของที่ระลึกจากการผจญภัยครั้งนี้เก็บไว้ให้คุณด้วย</p>
-          <p class="lead">พร้อมเปิดม้วนฟิล์มพิเศษของคุณหรือยัง?</p></div>
+          <p>${f.mode === 'memorial' ? "ของที่ระลึกประจำปี 2026 ใบนี้ ยังเก็บไว้ให้เสมอนะ" : "ก่อนที่ภาพยนตร์เรื่องนี้จะจบลง ฉันมีของที่ระลึกจากการผจญภัยครั้งนี้เก็บไว้ให้คุณด้วย"}</p>
+          ${f.mode === 'memorial' ? "" : `<p class="lead">พร้อมเปิดม้วนฟิล์มพิเศษของคุณหรือยัง?</p>`}</div>
         <div class="pack">${Art.envelope()}</div>
         <button class="cta ghost open-pack">แตะเพื่อเปิดซอง</button>`,
       enter: (el, f, api) => {

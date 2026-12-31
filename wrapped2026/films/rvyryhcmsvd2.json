@@ -1,0 +1,38 @@
+{
+ "nickname": "พี่อิง",
+ "story_type": "long_time",
+ "mode": "memorial",
+ "first_met_year": 2018,
+ "friendship_years": 8,
+ "origin": {
+  "name": "PSU"
+ },
+ "gold": true,
+ "squad": {
+  "name": "PSU",
+  "size": 59
+ },
+ "universes": 2,
+ "achievements": [
+  {
+   "title": "Banno Award: รางวัลสุดยอดนักส่ง Reel ดีเด่น",
+   "kind": "gold"
+  },
+  "the_og",
+  "multiverse"
+ ],
+ "card": {
+  "editions": [
+   "blue"
+  ],
+  "received_date": "2026-01-23",
+  "collector_number": 9,
+  "total_collectors": 144,
+  "history": [
+   2025,
+   2026
+  ]
+ },
+ "sealed": 2,
+ "k": "hPOOY3JjXXte9qS4f6i8frtBH2DOnzW_8tC65nG90bY"
+}

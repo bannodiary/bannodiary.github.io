@@ -16,11 +16,11 @@
  },
  "dump": {
   "total_slots": 720,
-  "slots": 2,
-  "airtime": 0.3,
-  "rank": 95,
+  "slots": 3,
+  "airtime": 0.4,
+  "rank": 51,
   "total_people": 255,
-  "all_rank": 118,
+  "all_rank": 74,
   "all_people": 283
  },
  "sealed": 2,
