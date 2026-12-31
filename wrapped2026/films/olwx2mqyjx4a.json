@@ -12,16 +12,16 @@
  },
  "squad": {
   "name": "YWC21",
-  "size": 81
+  "size": 82
  },
  "dump": {
-  "total_slots": 720,
-  "slots": 5,
-  "airtime": 0.7,
-  "rank": 22,
-  "total_people": 255,
-  "all_rank": 40,
-  "all_people": 283
+  "total_slots": 780,
+  "slots": 7,
+  "airtime": 0.9,
+  "rank": 17,
+  "total_people": 264,
+  "all_rank": 32,
+  "all_people": 292
  },
  "sealed": 2,
  "k": "pMbu2vpRRxizlBBH78WzOInm1nZMHWFh7ZIl7-Tz0sU"

@@ -15,13 +15,13 @@
  },
  "universes": 6,
  "dump": {
-  "total_slots": 720,
+  "total_slots": 780,
   "slots": 56,
-  "airtime": 7.8,
+  "airtime": 7.2,
   "rank": 2,
   "total_people": 28,
   "all_rank": 2,
-  "all_people": 283
+  "all_people": 292
  },
  "prev": {
   "slots": 46,

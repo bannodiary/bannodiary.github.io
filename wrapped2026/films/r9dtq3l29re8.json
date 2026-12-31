@@ -12,13 +12,13 @@
  },
  "universes": 5,
  "dump": {
-  "total_slots": 720,
+  "total_slots": 780,
   "slots": 6,
   "airtime": 0.8,
-  "rank": 19,
-  "total_people": 255,
-  "all_rank": 34,
-  "all_people": 283
+  "rank": 21,
+  "total_people": 264,
+  "all_rank": 36,
+  "all_people": 292
  },
  "achievements": [
   {

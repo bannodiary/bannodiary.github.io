@@ -12,20 +12,17 @@
  },
  "squad": {
   "name": "YWC21",
-  "size": 81
+  "size": 82
  },
  "dump": {
-  "total_slots": 720,
-  "slots": 1,
-  "airtime": 0.1,
-  "rank": 154,
-  "total_people": 255,
-  "all_rank": 180,
-  "all_people": 283
+  "total_slots": 780,
+  "slots": 2,
+  "airtime": 0.3,
+  "rank": 108,
+  "total_people": 264,
+  "all_rank": 131,
+  "all_people": 292
  },
- "achievements": [
-  "rare_cameo"
- ],
  "sealed": 2,
  "k": "5gRy1-s9mD2BB56ffUmwqy3mcLKT_Xk-IcLkIaDZjm0"
 }

@@ -15,13 +15,13 @@
   }
  ],
  "dump": {
-  "total_slots": 720,
+  "total_slots": 780,
   "slots": 7,
-  "airtime": 1.0,
-  "rank": 16,
-  "total_people": 255,
-  "all_rank": 31,
-  "all_people": 283
+  "airtime": 0.9,
+  "rank": 17,
+  "total_people": 264,
+  "all_rank": 32,
+  "all_people": 292
  },
  "prev": {
   "slots": 4,

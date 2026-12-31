@@ -16,13 +16,13 @@
   "met": "2026-06"
  },
  "dump": {
-  "total_slots": 720,
+  "total_slots": 780,
   "slots": 11,
-  "airtime": 1.5,
+  "airtime": 1.4,
   "rank": 7,
-  "total_people": 255,
+  "total_people": 264,
   "all_rank": 17,
-  "all_people": 283
+  "all_people": 292
  },
  "achievements": [
   "rookie"

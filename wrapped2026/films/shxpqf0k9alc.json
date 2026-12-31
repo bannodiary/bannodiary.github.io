@@ -12,13 +12,13 @@
   "size": 7
  },
  "dump": {
-  "total_slots": 720,
-  "slots": 4,
+  "total_slots": 780,
+  "slots": 5,
   "airtime": 0.6,
-  "rank": 32,
-  "total_people": 255,
-  "all_rank": 51,
-  "all_people": 283
+  "rank": 24,
+  "total_people": 264,
+  "all_rank": 42,
+  "all_people": 292
  },
  "prev": {
   "slots": 2,
@@ -26,6 +26,7 @@
   "rank": 32
  },
  "achievements": [
+  "rising_star",
   "record_breaker"
  ],
  "sealed": 2,
