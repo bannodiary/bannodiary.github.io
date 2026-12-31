@@ -13,10 +13,10 @@
   const rnd = (n) => ((Math.sin(n * 127.1) * 43758.5453) % 1 + 1) % 1;
   function paint(dt) {
     for (const [k, a] of Object.entries(wall.to)) { a[2] = Math.min(1, a[2] + dt * 1000 / a[3]); const e = a[2] * a[2] * (3 - 2 * a[2]); wall[k] = a[0] + (a[1] - a[0]) * e; if (a[2] >= 1) delete wall.to[k]; }
-    const k = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight, key = w + 'x' + h + k; if (key !== wall.key) { wall.key = key; cv.width = w * k; cv.height = h * k; }
+    const k = Math.min(3, devicePixelRatio || 1), w = innerWidth, h = innerHeight, key = w + 'x' + h + k; if (key !== wall.key) { wall.key = key; cv.width = w * k; cv.height = h * k; }
     cv.style.opacity = wall.on; if (wall.on < .01) return; wall.t += dt; wall.y += dt * wall.speed * (quiet ? .25 : 1);
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h);
-    const cols = Math.max(5, Math.round(w / 92)), s = w / cols, rows = Math.ceil(h / s) + 1, p = wall.pull, cx = w / 2, cy = h * .5;
+    const cols = Math.max(8, Math.round(w / 56)), s = w / cols, rows = Math.ceil(h / s) + 1, p = wall.pull, cx = w / 2, cy = h * .5;
     for (let c = 0; c < cols; c++) { const off = wall.y * s * (c % 2 ? 1 : -1) * (.8 + rnd(c) * .5), base = Math.floor(off / s), fr = off - base * s;
       for (let r = -1; r < rows; r++) { if (p >= 1) continue; const n = (((r - base) * 7 + c * 31) % N + N) % N, id = n, sh = flat[Math.floor(n / 96)]; if (!sh) continue;
         const q = rnd(id * 3.3 + c), a = wall.lit >= 1 ? 1 : q < wall.lit ? 1 : 0; if (!a) continue;
@@ -34,7 +34,6 @@
   // year, what was made, whose picture (the Banno of that year), the colour of that year
   const A = [[2018, ['Macaron Priority card 14/2/2018'], 2018, '#2f63b8'], [2019, ['Banno New Year Postcard'], 2019, '#c23a34'], [2020, ['2020 Instagram Game Story & Free Stickers', '1st Best of 2020'], 2020, '#1f9a72'], [2021, ['2nd Best of 2021'], 2021, '#3b77cf'], [2022, ['1st Glory Award 2022 ประกาศ 10 รางวัลแห่งปี', '3rd Best of 2022'], 2022, '#a8791c'], [2023, ['4th Best of 2023'], 2022, '#7a4bc0'], [2024, ['1st Best of Dump 2024', 'Banno New year Quiz film of dream 2024'], 2024, '#28408f'], [2025, ['Banno Award\u00a0: Dump Bingo!', 'Best of Dump 2025 + Postcard Award'], 2025, '#6a3fc4']];
   const HOLD = [900, 760, 1150, 640, 1050, 580, 980, 1080];
-  const faceOf = (n) => `background-image:url(${IMG}f${Math.floor(n / 96)}.webp?v=1);background-position:${(n % 96 % 12) / 11 * 100}% ${Math.floor(n % 96 / 12) / 7 * 100}%`;
 
   let playing = false;
   async function play() {
@@ -48,7 +47,7 @@
     // 2. every year, one hard cut each
     Rig.fly(W() / 2, -H() * .5, W() * .6, 260, { ease: 'io' }); Sound.whoosh(.4); await S.beat(230); Rig.show(false);
     for (const [i, [y, L, who, col]] of A.entries()) {
-      go({ speed: 2.4 + i * .8, dim: .12 }); c = put(`<div class="wash" style="--c:${col}"></div><b class="num yr2">${y}</b><img class="who" src="${IMG}b${who}.webp?v=1" alt="" style="--t:${i % 2 ? 5 : -5}deg;--sx:${i % 2 ? 46 : -46}vw"><div class="evt${L.length > 1 ? ' two' : ''}">${L.map((t, k) => `<p style="--i:${k}">${t.replace('&', '&amp;')}</p>`).join('')}</div>`, 'fyr', true);
+      go({ speed: 2.4 + i * .8, dim: .12 }); c = put(`<div class="wash" style="--c:${col}"></div><b class="num yr2">${y}</b><div class="who" style="--c:${col};--t:${i % 2 ? 4 : -4}deg;--sx:${i % 2 ? 46 : -46}vw"><img src="${IMG}b${who}.webp?v=2" alt=""></div><div class="evt${L.length > 1 ? ' two' : ''}">${L.map((t, k) => `<p style="--i:${k}">${t.replace('&', '&amp;')}</p>`).join('')}</div>`, 'fyr', true);
       hit(.8); flash(.5, 180); Sound.note(i + 1); Sky.burst(innerWidth / 2, H() * .3, { n: 14, stars: 6, power: 1.4 }); await S.beat(HOLD[i]);
     }
     // 3. the lights go out. One face, then another, then everybody, and all of them run into one star
@@ -61,12 +60,10 @@
     c = put('<div class="top"><p class="num y26">2026</p><p class="big pop" style="--i:2">Wrapped Banno Award</p><p class="lead2 pop" style="--i:5">Best of Dump 2026 + Postcard Award</p></div>', '', true); go({ on: .55, speed: 1.4, dim: .62 }, 900);
     Rig.at(W() / 2, H() * .5, W() * .2); Rig.show(true); Rig.feel('joy'); Rig.squash(12); Rig.fly(W() / 2, H() * .67, Math.min(W() * .96, H() * .46), 480, { ease: 'back', spin: quiet ? 0 : 1 });
     for (const [x, w] of [[-.3, .25], [.3, .5], [0, .85]]) Sky.firework(innerWidth / 2 + x * Math.min(innerWidth, 520), H() * .16, undefined, .9, w); await S.beat(2100);
-    // 5. whose face is it? The frame runs through everybody and stops on nobody
-    Rig.fly(W() / 2, H() * 1.5, W() * .5, 260, { ease: 'io' }); go({ on: .8, speed: 5, dim: .66 }, 200);
-    c = put(`<p class="big pop" style="margin-top:13vh">ใครออกเฟรมกับคุณ<br>บ่อยที่สุด</p><div class="slotx"><div class="mug" style="${faceOf(5)}"></div></div>`, '', true); Rig.show(false); const f = $('.mug', c); hit(.6);
-    for (let k = 0, d = 55; k < 19; k++) { f.style.cssText = faceOf((k * 53 + 11) % N); Sound.tick(k % 12); await S.beat(d); if (k > 11) d *= 1.24; }
-    f.className = 'mug qq'; f.style.cssText = ''; f.textContent = '?'; Sound.slam(); flash(.35, 200); go({ speed: .5 }); await S.beat(850);
-    c = put('<div class="pcore"><p class="big pop">แล้วคุณได้<br>รางวัลอะไร</p><p class="num q2 pop" style="--i:1">?</p></div>', '', true); hit(.8); go({ speed: 6 }); await S.beat(950);
+    // 5. what is waiting inside
+    Rig.fly(W() / 2, H() * 1.5, W() * .5, 260, { ease: 'io' }); go({ on: .85, speed: 7, dim: .58 }, 200);
+    c = put('<div class="pcore"><p class="big pop">ใครออกเฟรมกับคุณ<br>บ่อยที่สุด</p><p class="num q2 pop" style="--i:1">?</p></div>', '', true); hit(.8); Sound.note(5); await S.beat(1150); Rig.show(false);
+    c = put('<div class="pcore"><p class="big pop">แล้วคุณได้<br>รางวัลอะไร</p><p class="num q2 pop" style="--i:1">?</p></div>', '', true); hit(.8); Sound.note(8); go({ speed: 10 }); await S.beat(1050);
     // 6. go and open yours
     go({ on: .6, speed: .7, dim: .62 }, 300); hit(1.4); flash(.8, 400); Sound.win(); Rig.at(W() / 2, H() * 1.3, W() * .5); Rig.show(true); Rig.feel('wave'); Rig.fly(W() / 2, H() * .47, Math.min(W() * .84, H() * .4), 480, { ease: 'back' });
     c = put(`<div class="top" style="top:11%"><p class="big pop">ของคุณรออยู่ในนี้</p></div><div class="foot"><p class="lead2 pop" style="--i:2">พิมพ์ชื่อเล่นแล้วเปิดดูเลย</p><a class="url" href="${home}">bannodiary.github.io/wrapped2026-2</a></div>`, '', true); Sky.burst(innerWidth / 2, H() * .3, { n: 80, power: 2, stars: 20, paper: 40 });
@@ -75,7 +72,7 @@
   }
   // the first page is quiet: start recording, then tap once everything is here
   put('<p class="lead2" style="margin-top:46vh">รอแป๊บนะ</p>'); let ready = false;
-  Promise.all([...sheets, ...[2018, 2019, 2020, 2021, 2022, 2024, 2025].map((y) => load(`${IMG}b${y}.webp?v=1`)), load('assets/cards/gold-gentle.webp')].map((i) => i.decode().catch(() => {}))).then(() => { sheets.forEach((im, i) => { const q = document.createElement('canvas'); q.width = im.naturalWidth; q.height = im.naturalHeight; q.getContext('2d').drawImage(im, 0, 0); flat[i] = q; }); ready = true; if (!playing) $('.lead2', view).textContent = 'แตะจอเพื่อเริ่ม'; });
+  Promise.all([...sheets, ...[2018, 2019, 2020, 2021, 2022, 2024, 2025].map((y) => load(`${IMG}b${y}.webp?v=2`)), load('assets/cards/gold-gentle.webp')].map((i) => i.decode().catch(() => {}))).then(() => { sheets.forEach((im, i) => { const q = document.createElement('canvas'); q.width = im.naturalWidth; q.height = im.naturalHeight; q.getContext('2d').drawImage(im, 0, 0); flat[i] = q; }); ready = true; if (!playing) $('.lead2', view).textContent = 'แตะจอเพื่อเริ่ม'; });
   addEventListener('click', (e) => { if (ready && !e.target.closest('a')) play(); }); addEventListener('contextmenu', (e) => e.preventDefault()); for (const ev of ['gesturestart', 'dblclick']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
   window.Promo = { play, wall };
 })();
