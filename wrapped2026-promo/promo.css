@@ -1,35 +1,37 @@
-/* one take, about half a minute, made to be recorded from a phone's screen: no buttons, no counters, words kept clear of Instagram's own bars */
-body{cursor:pointer}#view,.sc{position:absolute;inset:0}.r-hit{pointer-events:none!important}
-.sc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 22px;transition:opacity .28s}.sc.out{opacity:0}
+/* one take, about twenty seconds, made to be recorded from a phone's screen: no buttons, no counters, words kept clear of Instagram's own bars */
+body{cursor:pointer;overflow:hidden}#view,.sc{position:absolute;inset:0}.r-hit{pointer-events:none!important}
+#wall{position:fixed;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.sc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px;transition:opacity .18s}.sc.out{opacity:0}
 .sc p{text-wrap:balance}
-.big{font-weight:600;font-size:clamp(30px,9vw,44px);line-height:1.35;text-shadow:0 2px 18px rgba(6,10,44,.8)}
-.num{font-family:Cinzel,serif;font-weight:600;color:var(--gold);line-height:1;text-shadow:0 0 30px rgba(255,216,115,.5),0 3px 20px rgba(6,10,44,.7)}
-.up{animation:up .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i,0)*.12s)}@keyframes up{from{opacity:0;transform:translateY(28px) scale(.94)}to{opacity:1;transform:none}}
+.big{font-weight:600;font-size:clamp(31px,9.4vw,47px);line-height:1.32;text-shadow:0 2px 6px rgba(6,10,44,.75),0 0 30px rgba(6,10,44,.95)}
+.lead2{font-weight:600;font-size:clamp(17px,4.9vw,24px);line-height:1.5;text-shadow:0 1px 5px rgba(6,10,44,.8),0 0 22px rgba(6,10,44,.95)}
+.num{font-family:Cinzel,serif;font-weight:600;color:var(--gold);line-height:1;text-shadow:0 3px 8px rgba(6,10,44,.75),0 0 34px rgba(6,10,44,.9)}
+.pop{animation:pop .3s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i,0)*.11s)}@keyframes pop{from{opacity:0;transform:scale(1.35)}to{opacity:1;transform:none}}
 
-/* the postcards of the new year */
-.cards{position:absolute;left:50%;top:57%;width:min(60%,36vh)}
-.pc{position:absolute;left:0;top:0;width:100%;aspect-ratio:3/4;margin:-66.6% 0 0 -50%;border-radius:14px;background:#fffaf0;padding:5.5%;box-shadow:0 18px 44px rgba(3,6,34,.55);transform:rotate(var(--tilt)) translate(var(--x),var(--y));transition:transform .7s cubic-bezier(.3,1.25,.5,1),opacity .5s;animation:deal .7s cubic-bezier(.2,1.2,.4,1) both;animation-delay:var(--d)}
-@keyframes deal{from{transform:translate(0,120vh) rotate(40deg)}}
-.pic{position:relative;height:81%;border-radius:8px;overflow:hidden;background:linear-gradient(#101c62,#5a62c0 55%,#f0b6c8)}.pc.mint .pic{background:linear-gradient(#58b9ab,#c5ecd6 60%,#ffe8a3)}.pc.gold .pic{background:linear-gradient(#6b4a08,#d3a02c 55%,#fff0b8)}
+/* the postcard that cracks */
+.cards{position:absolute;left:50%;top:54%;width:min(68%,40vh)}
+.pc{position:absolute;left:-50%;top:0;width:100%;aspect-ratio:3/4;margin-top:-66.6%;border-radius:14px;background:#fffaf0;padding:5.5%;box-shadow:0 18px 44px rgba(3,6,34,.55);rotate:-3deg;animation:deal .5s cubic-bezier(.2,1.3,.4,1) both}@keyframes deal{from{transform:translate(0,110vh) rotate(50deg)}}
+.pic{position:relative;height:81%;border-radius:8px;overflow:hidden;background:linear-gradient(#101c62,#5a62c0 55%,#f0b6c8)}
 .pic::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(255,250,220,.95) 0 27%,rgba(255,240,190,.35) 28% 40%,transparent 41%)}
 .pic::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-8%;height:44%;background:url(../wrapped2026-2/assets/sky/bank.webp) center top/100% auto no-repeat}
-.pic img{position:absolute;left:12%;top:15%;width:76%;z-index:1}.empty .pic img{filter:brightness(0) opacity(.3)}
+.pic img{position:absolute;left:12%;top:15%;width:76%;z-index:1}
 .pc b{position:absolute;left:6%;right:6%;bottom:4.2%;font:600 clamp(15px,4.4vw,21px)/1.3 Cinzel,serif;color:#20184a}
-.gone2 .pc{animation:none;transform:rotate(calc(var(--tilt)*3)) translate(calc(var(--x)*7),110vh);transition:transform .8s cubic-bezier(.6,0,.9,.5)}
-.shake{animation:shake .5s linear}@keyframes shake{20%{translate:-7px 3px;rotate:-3deg}40%{translate:7px -3px;rotate:3deg}60%{translate:-6px 2px;rotate:-2deg}80%{translate:6px 0;rotate:2deg}}
+.pc i{position:absolute;inset:0;border-radius:14px;opacity:0;background:radial-gradient(circle at 50% 44%,#fff 0,rgba(255,240,180,.9) 18%,rgba(255,216,115,.45) 45%,transparent 72%);box-shadow:0 0 90px 20px rgba(255,216,115,.8)}.k1 i{opacity:.18}.k2 i{opacity:.45}.k3 i{opacity:.85}
+.shake{animation:shake .26s linear infinite}@keyframes shake{25%{translate:-8px 4px;rotate:-6deg}50%{translate:8px -4px;rotate:2deg}75%{translate:-6px -3px;rotate:-5deg}}.k2.shake{scale:1.05}.k3.shake{scale:1.12;animation-duration:.13s}
 
-/* the film: every year is one frame of it, pulled past as fast as it can still be read */
-.reelf{position:absolute;left:50%;top:0;width:min(88%,52vh);margin-left:calc(min(88%,52vh)/-2);transition:transform .36s cubic-bezier(.3,1.2,.5,1);will-change:transform}
-.reelf::before,.reelf::after{content:"";position:absolute;top:-60vh;bottom:-60vh;width:8.5%;background:repeating-linear-gradient(#f6ecd2 0 15px,transparent 15px 32px);background-clip:content-box;padding:0 2.2%;z-index:1}.reelf::before{left:0}.reelf::after{right:0}
-.strip2{position:absolute;inset:-60vh 0;background:linear-gradient(90deg,#080c30,#141b58 12% 88%,#080c30);box-shadow:0 0 50px rgba(3,6,34,.7);border-inline:1px solid rgba(255,216,115,.35)}
-.fyr{position:absolute;left:10.5%;right:10.5%;height:66vh;height:66dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh}
-.fyr .num{font-size:clamp(80px,min(26vw,15vh),132px)}
-.fyr p{font-weight:600;font-size:clamp(24px,min(7.4vw,4.1vh),38px);line-height:1.3;opacity:0}.fyr p+p{color:#bfe9ff}.fyr p+p::before{content:"";display:block;width:44px;height:2px;margin:0 auto 2.2vh;background:var(--gold)}.fyr.on p{animation:up .36s .1s cubic-bezier(.2,1.3,.4,1) both}.fyr.on p+p{animation-delay:.3s}
-.fyr.on .num{animation:slam .34s cubic-bezier(.2,1.4,.4,1) both}@keyframes slam{from{transform:scale(1.9);opacity:0}}
+/* one hard cut for every year */
+.wash{position:absolute;left:50%;top:0;bottom:0;width:100vw;margin-left:-50vw;background:radial-gradient(120% 60% at 50% 46%,color-mix(in srgb,var(--c) 58%,transparent),color-mix(in srgb,var(--c) 46%,transparent) 60%,color-mix(in srgb,var(--c) 30%,rgba(6,10,44,.6)))}
+.yr2{position:absolute;left:0;right:0;top:9.5%;font-size:clamp(112px,min(39vw,22vh),205px);letter-spacing:-.03em;animation:slam .22s cubic-bezier(.2,1.3,.4,1) both}@keyframes slam{from{transform:scale(2.3);opacity:0}}
+.who{position:absolute;left:50%;top:48.5%;width:min(70vw,37vh,370px);translate:-50% -50%;rotate:var(--t);animation:inn .26s cubic-bezier(.2,1.5,.4,1) both,sway .5s .26s ease-in-out infinite alternate}@keyframes inn{from{transform:translateX(var(--sx)) rotate(calc(var(--t)*5)) scale(.7);opacity:0}}@keyframes sway{to{transform:translateY(-9px) scale(1.03)}}
+.evt{position:absolute;left:16px;right:16px;top:68%;display:grid;gap:8px;justify-items:center}
+.evt p{padding:9px 18px;border-radius:14px;background:#fffaf0;color:#1b1650;font-weight:600;font-size:clamp(22px,6.5vw,33px);line-height:1.28;box-shadow:0 8px 26px rgba(3,6,34,.45);rotate:-1.2deg;animation:pop .24s calc(.05s + var(--i)*.16s) cubic-bezier(.2,1.5,.4,1) both}.evt p+p{background:var(--gold);rotate:1deg}.evt.two p{font-size:clamp(19px,5.5vw,28px)}
 
-/* 2026 */
-.y26{display:flex;font-size:clamp(86px,min(30vw,17vh),150px)}.y26 span{animation:slam .36s cubic-bezier(.2,1.5,.4,1) both}
-.ask{position:absolute;left:22px;right:22px;top:14%}.ask .q{color:var(--gold);font-weight:600;font-size:clamp(54px,17vw,84px);line-height:1.1;font-family:Cinzel,serif}
-.url{display:inline-block;margin-top:12px;padding:12px 18px;white-space:nowrap;border-radius:999px;background:linear-gradient(120deg,var(--cream),var(--gold));color:var(--night);font-weight:600;font-size:clamp(15px,4.25vw,21px);line-height:1.35;text-decoration:none;box-shadow:0 8px 34px rgba(255,216,115,.45);animation:up .5s .3s cubic-bezier(.2,1.3,.4,1) both,beat 1.1s 1s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.045)}}
-.foot{position:absolute;left:14px;right:14px;top:73%}
-@media(prefers-reduced-motion:reduce){.url{animation:none}}
+/* the lights are out */
+.pcore{position:absolute;left:18px;right:18px;top:50%;transform:translateY(-50%)}.veil{padding:44px 0}.veil::before{content:"";position:absolute;inset:0 -40px;z-index:-1;background:radial-gradient(closest-side,rgba(6,10,44,.9) 35%,transparent)}.dark>.big{margin:auto}.still{animation:fade .35s both}@keyframes fade{from{opacity:0}}
+.top{position:absolute;left:12px;right:12px;top:9%}.y26{font-size:clamp(116px,min(41vw,23vh),215px);letter-spacing:-.03em;animation:slam .3s cubic-bezier(.2,1.5,.4,1) both}.top .big{font-size:clamp(28px,8.3vw,43px)}
+.slotx{margin-top:5vh;width:min(66vw,36vh,330px);padding:4.5% 4.5% 15%;background:#fffaf0;border-radius:10px;rotate:-2.5deg;box-shadow:0 22px 60px rgba(3,6,34,.6);animation:pop .3s cubic-bezier(.2,1.5,.4,1) both}
+.mug{aspect-ratio:1;border-radius:5px;background-size:1200% 800%;overflow:hidden}.mug.qq{display:grid;place-items:center;background:linear-gradient(#101c62,#5a62c0);color:var(--gold);font:600 clamp(120px,40vw,210px)/1 Cinzel,serif;animation:slam .24s cubic-bezier(.2,1.5,.4,1) both}
+.sc .q2{font-size:clamp(190px,62vw,320px);margin-top:10px}
+.url{display:inline-block;margin-top:12px;padding:13px 18px;white-space:nowrap;border-radius:999px;background:linear-gradient(120deg,var(--cream),var(--gold));color:var(--night);font-weight:600;font-size:clamp(15px,4.25vw,21px);line-height:1.35;text-decoration:none;box-shadow:0 8px 34px rgba(255,216,115,.45);animation:pop .4s .35s cubic-bezier(.2,1.4,.4,1) both,beat .9s 1s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.05)}}
+.foot{position:absolute;left:12px;right:12px;top:72%}
+@media(prefers-reduced-motion:reduce){.url,.who,.shake{animation:none}}
