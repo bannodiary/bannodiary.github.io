@@ -2,120 +2,42 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Banno's Diary · 2026 Wrapped</title>
-<meta name="description" content="The Film of Unexpected Adventures — สแกนการ์ดของคุณเพื่อเปิดม้วนฟิล์มแห่งปี 2026">
+<meta name="description" content="สแกนโปสการ์ดของคุณ แล้วออกบินไปดูเรื่องราวของปี 2026 ด้วยกัน">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0a0a2c">
+<meta name="theme-color" content="#060b2c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Outfit:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/wrapped.css?v=1235">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fly.css?v=24">
 </head>
-<body data-ch="gateway">
+<body>
 <canvas id="sky" aria-hidden="true"></canvas>
-
-<!-- Landing (no personal link) -->
-<section class="screen land" id="land">
-  <div class="land-in">
-    <p class="eyebrow en">Banno's Diary · 2026 Wrapped</p>
-    <h1 class="en-h">The Film of<br>Unexpected Adventures</h1>
-    <p class="lead">พิมพ์ชื่อเล่นของคุณ เพื่อเปิดม้วนฟิล์มแห่งปี 2026</p>
-    <p class="mini" id="landMsg"></p>
-    <form class="name-go" id="nameForm"><label class="field"><span>ชื่อเล่นของคุณ</span><input id="nick" type="text" maxlength="20" placeholder="เช่น มิว" autocomplete="nickname" enterkeyhint="go"></label>
-      <button class="cta" id="nameGo" type="submit">เปิดม้วนฟิล์มของฉัน</button></form>
-    <div class="name-hits" id="nameHits" hidden></div>
-    <p class="mini or">หรือสแกนการ์ดเพื่อดูเวอร์ชันทั่วไป</p>
-    <button class="cta ghost" id="camBtn">สแกนการ์ดด้วยกล้อง</button><input id="cam" type="file" accept="image/*" capture="environment" hidden>
-    <label class="cta ghost" for="lib">เลือกรูปจากเครื่อง</label><input id="lib" type="file" accept="image/*" hidden>
-    <p class="mini">วางการ์ดบนพื้นเรียบ ถ่ายตรง ๆ ให้เห็นทั้งใบ</p>
-  </div>
-</section>
-
-<!-- Gate (personal link) -->
-<section class="screen gate-screen" id="gate">
-  <div class="land-in">
-    <p class="eyebrow en">A film reel is waiting for</p>
-    <h1 class="th-h" id="gateName"></h1>
-    <p class="lead">สแกนโปสการ์ดของคุณเพื่อเปิดม้วนฟิล์ม</p>
-    <p class="mini warn" id="gateMsg"></p>
-    <button class="cta" id="gateCamBtn">สแกนการ์ดด้วยกล้อง</button><input id="gateCam" type="file" accept="image/*" capture="environment" hidden>
-    <label class="cta ghost" for="gateLib">เลือกรูปจากเครื่อง</label><input id="gateLib" type="file" accept="image/*" hidden>
-    <button class="link" id="gateSkip">ไม่มีการ์ดอยู่ใกล้ตัว? เปิดดูเลย</button>
-  </div>
-</section>
-
-<!-- Live camera -->
-<section class="screen camera" id="camera">
-  <video id="camVideo" playsinline muted autoplay></video>
-  <div class="cam-shade"></div>
-  <div class="cam-guide" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="cam-sweep"></b></div>
-  <p class="cam-hint">วางการ์ดให้อยู่ในกรอบ แล้วกดชัตเตอร์</p>
-  <div class="cam-bar">
-    <button class="cam-side" id="camClose">ยกเลิก</button>
-    <button class="shutter" id="camShutter" aria-label="ถ่ายรูปการ์ด"><i></i></button>
-    <button class="cam-side" id="camAlbum">อัลบั้ม</button>
-  </div>
-</section>
-
-<!-- Scanning -->
-<section class="screen scan" id="scan">
-  <div class="scan-in">
-    <p class="eyebrow en">Reading your card</p>
-    <div class="scan-photo" id="scanBox"><img id="scanImg" alt="รูปการ์ดที่ถ่าย"><canvas aria-hidden="true"></canvas></div>
-    <ol class="scan-steps" aria-hidden="true"><li data-s="search">หาการ์ด</li><li data-s="refine">จัดมุม</li><li data-s="compare">เทียบลาย</li><li data-s="found">เจอแล้ว</li></ol>
-    <p class="th-h small" id="stageText" aria-live="polite">กำลังหาการ์ด…</p>
-    <p class="mini" id="stageSub"></p>
-  </div>
-</section>
-
-<!-- 3D card reveal -->
-<section class="screen reveal" id="reveal">
-  <div class="rv-gl" id="revealGL"></div>
-  <div class="rv-flash"></div>
-  <div class="rv-copy">
-    <p class="eyebrow en" id="revEyebrow">Your 2026 Card</p>
-    <h2 class="en-h" id="revName"></h2>
-    <p class="lead" id="revTh"></p>
-    <p class="mini" id="revMeta"></p>
-    <button class="cta" id="revGo">เปิดม้วนฟิล์ม</button>
-  </div>
-</section>
-
-<!-- Pick design -->
-<section class="screen" id="pick">
-  <div class="land-in">
-    <h2 class="th-h">ใช่ลายไหนนะ?</h2>
-    <p class="mini">แตะลายที่ตรงกับการ์ดของคุณ</p>
-    <div class="cands" id="cands"></div>
-    <div class="row"><button class="cta ghost" id="pickAll">ดูทุกลาย</button><button class="cta ghost" id="pickBack">ถ่ายใหม่</button></div>
-  </div>
-</section>
-
-<!-- Player -->
-<section class="screen player" id="player">
-  <div class="hud">
-    <div class="bars" id="bars"></div>
-    <div class="hud-row"><span class="chapter en" id="chapter"></span>
-      <button class="icon" id="mute" aria-label="ปิดเสียง"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13"/><path class="m" d="M16 9l6 6M22 9l-6 6"/></svg></button>
-      <button class="icon" id="exit" aria-label="ออก"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  </div>
-  <div class="stage" id="stage"></div>
-  <p class="tap-hint">เล่นต่อเองอัตโนมัติ · แตะเพื่อข้าม · แตะค้างเพื่อหยุดดู</p>
-</section>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-body" id="modalBody"></div></div>
-
-<script src="js/designs.js?v=1226g"></script>
-<script src="js/recognizer.js?v=1226g"></script>
-<script src="js/art.js?v=1226g"></script>
-<script src="js/fx.js?v=1226g"></script>
-<script src="js/sound.js?v=1226g"></script>
-<script src="js/scenes.js?v=1237"></script>
-<script src="js/scanfx.js?v=1226g"></script>
-<script src="js/reveal3d.js?v=1226g"></script>
-<script src="js/mascot.js?v=1226g"></script>
-<script src="js/tx.js?v=1226g"></script>
-<script src="js/burst.js?v=1226g"></script>
-<script src="js/main.js?v=1231e"></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gl0" x2="1" y2="1"><stop stop-color="#e9fbff" stop-opacity=".95"/><stop offset=".45" stop-color="#a9dcff" stop-opacity=".7"/><stop offset="1" stop-color="#cdbbff" stop-opacity=".9"/></linearGradient>
+  <linearGradient id="gl1" x2="1" y2="1"><stop stop-color="#fff4fb" stop-opacity=".95"/><stop offset=".5" stop-color="#cdbbff" stop-opacity=".7"/><stop offset="1" stop-color="#9fd8ff" stop-opacity=".9"/></linearGradient>
+  <linearGradient id="gl2" x2="1" y2="1"><stop stop-color="#fffaf0" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc6ea" stop-opacity=".68"/><stop offset="1" stop-color="#b9c8ff" stop-opacity=".9"/></linearGradient>
+</defs></svg>
+<main id="stage">
+  <div id="view"></div>
+  <div id="say" aria-live="polite"><p></p></div>
+  <div id="rig" class="gone"></div>
+  <header id="hud" hidden>
+    <ol id="stars" aria-label="ดาวที่เก็บได้"></ol>
+    <button id="mute" class="ic" aria-label="เปิดหรือปิดเสียง"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/><path class="m" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+    <button id="quit" class="ic" aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+</main>
+<div id="grain" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+<script src="js/data.js?v=26"></script>
+<script src="js/sky.js?v=5"></script>
+<script src="js/sound.js?v=8"></script>
+<script src="js/stage.js?v=16"></script>
+<script src="js/rig.js?v=18"></script>
+<script src="js/card.js?v=23"></script>
+<script src="js/story.js?v=28"></script>
+<script src="js/scan.js?v=15"></script>
+<script src="js/main.js?v=24"></script>
 </body>
 </html>

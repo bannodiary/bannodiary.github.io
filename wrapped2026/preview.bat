@@ -17,7 +17,7 @@ if defined WANT_PHONE set BIND=0.0.0.0
 echo.
 echo  Banno Wrapped 2026 - local preview
 echo  ----------------------------------
-echo  This computer : http://localhost:%PORT%/wrapped2026/?test
+echo  This computer : http://localhost:%PORT%/wrapped2026/
 if not defined WANT_PHONE goto :serve
 for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do call :show_ip %%a
 echo.
@@ -29,11 +29,11 @@ echo  which can still open the camera.
 echo.
 echo  Close this window to stop.
 echo.
-start "" "http://localhost:%PORT%/wrapped2026/?test"
+start "" "http://localhost:%PORT%/wrapped2026/"
 python -m http.server %PORT% --bind %BIND%
 pause
 goto :eof
 
 :show_ip
-echo  Phone, same Wi-Fi : http://%1:%PORT%/wrapped2026/?test
+echo  Phone, same Wi-Fi : http://%1:%PORT%/wrapped2026/
 goto :eof

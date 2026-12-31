@@ -263,7 +263,7 @@ def build(src, out, prefix):
             seals.append({'in': str(tmp / token), 'out': str(out / f'{prefix}{token}.bin'), 'key': key})
             f['sealed'] = 2 if sheet else 1; f['k'] = key  # 2 = there are pictures
         links.append([f['nickname'], pid, f.get('story_type'), len((priv.get('cells') or {}).get('cells', [])),
-                      f'https://bannodiary.github.io/wrapped2026-2/?c={prefix}{token}'])
+                      f'https://bannodiary.github.io/wrapped2026/?c={prefix}{token}'])
         f = prune(f)
         (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
         written.append(f'{prefix}{token}.json ← {pid}')
@@ -278,7 +278,7 @@ def build(src, out, prefix):
     if not prefix and mine_.exists():
         M = json.loads(mine_.read_text(encoding='utf-8')); lf = Path(src) / 'me-link.txt'
         token = lf.read_text(encoding='utf-8').strip().split('?c=')[-1] if lf.exists() else ''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz0123456789') for _ in range(12))
-        lf.write_text(f'https://bannodiary.github.io/wrapped2026-2/?c={token}', encoding='utf-8')
+        lf.write_text(f'https://bannodiary.github.io/wrapped2026/?c={token}', encoding='utf-8')
         f = {'nickname': M['name'], 'mode': 'self', 'gold': True, 'dump': {'total_slots': total, 'slots': M['slots'], 'airtime': round(M['slots'] / total * 100, 1)},
              'achievements': [{'title': f"มอบ Banno Award ไปทั้งหมด {M['awards']} รางวัล", 'desc': '', 'kind': 'gold'}],
              'me': {'people': len(slots), 'fresh': sum(toint(p.get('first_met_year')) == YEAR for p in people), 'dumps': M['dumps'], 'awards': M['awards'], 'cards': M['cards'], 'films': len(written)}}

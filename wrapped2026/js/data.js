@@ -1,6 +1,6 @@
-// Whose flight it is. The people's data is the first version's: ../wrapped2026/films, so one build feeds both.
+// Whose flight it is. The people's data is in films/, made by tools/build_wrapped.py.
 const Data = (() => {
-  const ROOT = '../wrapped2026/films/', esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ROOT = 'films/', esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MON = 'ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split(' '), EN = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
   const day = (s) => { const [, m, d] = String(s).split('-').map(Number); return `${d || ''} ${MON[m - 1] || ''}`.trim(); }, ym = (s) => `${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };

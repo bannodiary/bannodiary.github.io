@@ -1,7 +1,7 @@
 // One take, cut fast: Banno Award 2026 is back → the face of everyone who got one → they become one card → it cracks and Banno bursts out → the years run backwards to the first → the link.
 // Behind it all is a wall of the friends who were in the Dumps.
 (() => {
-  const S = Stage, view = S.view, W = () => S.W, H = () => S.H, home = 'https://bannodiary.github.io/wrapped2026-2/', IMG = '../wrapped2026-promo/img/', quiet = Sky.RM;
+  const S = Stage, view = S.view, W = () => S.W, H = () => S.H, home = 'https://bannodiary.github.io/wrapped2026/', IMG = '../wrapped2026-promo/img/', quiet = Sky.RM;
   S.size(); Rig.at(W() / 2, H() * .5, W() * .6); Rig.show(false);
   const load = (s) => { const i = new Image(); i.src = s; return i; }, sheets = [0, 1].map((n) => load(`${IMG}f${n}.webp?v=1`)), N = 192, T = 132, flat = [], got = load(`${IMG}r0.webp?v=2`), G = 169, GT = 112;   // got: everyone who was handed a card this year, in the order they got it
 
@@ -67,7 +67,7 @@
     c = put('', '', true); go({ speed: -9, dim: 0 }, 250); await S.beat(260); Sky.swirl(1, innerWidth / 2, H() * .5); go({ pull: 1 }, 800); Sound.whoosh(.9); await S.beat(820); go({ on: 0, pull: 0 }); Sound.lift(2); Sky.rise(.9, 900); Sound.boom(); Sky.swirl(0); await S.beat(60);
     // 4. go and open yours
     go({ on: .6, speed: .7, dim: .62 }, 300); hit(1.4); flash(.8, 400); Sound.win(); Rig.at(W() / 2, H() * 1.3, W() * .5); Rig.show(true); Rig.feel('wave'); Rig.fly(W() / 2, H() * .47, Math.min(W() * .84, H() * .4), 480, { ease: 'back' });
-    c = put(`<div class="top" style="top:11%"><p class="big pop">ของคุณรออยู่ในนี้</p><p class="lead2 pop" style="--i:2">Wrapped Banno Award 2026</p></div><div class="foot"><p class="lead2 pop" style="--i:2">พิมพ์ชื่อเล่นแล้วเปิดดูเลย</p><a class="url" href="${home}">bannodiary.github.io/wrapped2026-2</a></div>`, '', true); Sky.burst(innerWidth / 2, H() * .3, { n: 80, power: 2, stars: 20, paper: 40 });
+    c = put(`<div class="top" style="top:11%"><p class="big pop">ของคุณรออยู่ในนี้</p><p class="lead2 pop" style="--i:2">Wrapped Banno Award 2026</p></div><div class="foot"><p class="lead2 pop" style="--i:2">พิมพ์ชื่อเล่นแล้วเปิดดูเลย</p><a class="url" href="${home}">bannodiary.github.io/wrapped2026</a></div>`, '', true); Sky.burst(innerWidth / 2, H() * .3, { n: 80, power: 2, stars: 20, paper: 40 });
     for (let k = 0; k < 6; k++) { Sky.firework(innerWidth / 2 + (k % 2 ? 1 : -1) * Math.min(innerWidth, 520) * (.26 + Math.random() * .14), H() * (.1 + Math.random() * .16), k, .85); await S.beat(800); }
     playing = false;
   }
