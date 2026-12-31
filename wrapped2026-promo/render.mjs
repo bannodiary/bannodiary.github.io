@@ -28,7 +28,7 @@ const CLOCK = () => { let seed = 26; Math.random = () => { seed = (seed + 0x6D2B
 try {
   await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Emulation.setDeviceMetricsOverride', { width: 432, height: 768, deviceScaleFactor: 2.5, mobile: false }); await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(${CLOCK})()` });
   await cdp('Page.navigate', { url: `http://127.0.0.1:${PORT}/wrapped2026-promo/play.html` }); await run('new Promise(ok => document.readyState === "complete" ? ok() : addEventListener("load", ok))');
-  await run(`(async () => { await Promise.all(['600 40px Cinzel', '500 40px Cinzel', '400 20px "IBM Plex Sans Thai"', '600 20px "IBM Plex Sans Thai"'].map(f => document.fonts.load(f, 'กลับมา Banno 2026'))); await REAL(1500); for (let i = 0; i < 60; i++) await STEP(1000 / 60); })()`);
+  await run(`(async () => { await Promise.all(['900 40px Cinzel', '600 40px Cinzel', '500 40px Cinzel', '400 20px "IBM Plex Sans Thai"', '600 20px "IBM Plex Sans Thai"'].map(f => document.fonts.load(f, 'กลับมา Banno 2026'))); await REAL(1500); for (let i = 0; i < 60; i++) await STEP(1000 / 60); })()`);
   if (!(await run('document.body.innerText')).includes('แตะจอเพื่อเริ่ม')) throw Error('the page did not get ready');
   await run('window.T0 = performance.now() / 1000; Promo.play().then(() => { window.DONE = 1; }); REAL(2500)');
   const shot = async () => Buffer.from((await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 98, optimizeForSpeed: true })).data, 'base64');
