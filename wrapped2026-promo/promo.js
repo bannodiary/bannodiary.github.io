@@ -3,7 +3,7 @@
 (() => {
   const S = Stage, view = S.view, W = () => S.W, H = () => S.H, home = 'https://bannodiary.github.io/wrapped2026-2/', IMG = '../wrapped2026-promo/img/', quiet = Sky.RM;
   S.size(); Rig.at(W() / 2, H() * .5, W() * .6); Rig.show(false);
-  const load = (s) => { const i = new Image(); i.src = s; return i; }, sheets = [0, 1].map((n) => load(`${IMG}f${n}.webp?v=1`)), N = 192, T = 132, flat = [], got = load(`${IMG}r0.webp?v=1`), G = 162, GT = 112;   // got: everyone who was handed a card this year, in the order they got it
+  const load = (s) => { const i = new Image(); i.src = s; return i; }, sheets = [0, 1].map((n) => load(`${IMG}f${n}.webp?v=1`)), N = 192, T = 132, flat = [], got = load(`${IMG}r0.webp?v=2`), G = 169, GT = 112;   // got: everyone who was handed a card this year, in the order they got it
 
   // ── the wall of friends ──
   // on: how much of it shows · speed: columns running up and down · lit: share of the faces that are lit · pull: 0 the wall … 1 all of them in the middle
@@ -28,7 +28,7 @@
   // this year's cards, one small square each, in the order they were given
   function paintGot() {
     const w = innerWidth, h = innerHeight, k = Math.min(3, devicePixelRatio || 1); let cols = Math.ceil(Math.sqrt(G * w / h)); while (cols * Math.ceil(h * cols / w) < G) cols++; if (Math.ceil(h * (cols - 1) / w) * (cols - 1) >= G) cols--;
-    const s = w / cols, rows = Math.ceil(h / s), oy = (h - rows * s) / 2, p = wall.pull; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); cv.style.opacity = wall.on; wall.slots = cols * rows;
+    const s = w / cols, rows = Math.ceil(h / s), oy = 0, p = wall.pull; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); cv.style.opacity = wall.on; wall.slots = cols * rows;
     for (let i = 0; i < Math.min(wall.slots, Math.ceil(wall.n)); i++) { const m = i % G, born = Math.min(1, (wall.n - i) / 7), q = rnd(i * 3.3); let x = (i % cols + .5) * s, y = oy + (Math.floor(i / cols) + .5) * s, z = s * (1 + (1 - born) * .9), f = 0;
       if (p) { f = Math.min(1, Math.max(0, p * 1.5 - q * .5)) ** 2; const d = 1 - f, an = f * 2.4, dx = (x - w / 2) * d, dy = (y - h * wall.cy) * d; x = w / 2 + dx * Math.cos(an) - dy * Math.sin(an); y = h * wall.cy + dx * Math.sin(an) + dy * Math.cos(an); z = s * (1 - f * .6); if (f >= 1) continue; }
       g.drawImage(got, (m % 14) * GT + 1, Math.floor(m / 14) * GT + 1, GT - 2, GT - 2, x - z / 2 + .75, y - z / 2 + .75, z - 1.5, z - 1.5); if (born < 1) { g.globalAlpha = (1 - born) * .8; g.fillStyle = '#fff6da'; g.fillRect(x - z / 2, y - z / 2, z, z); g.globalAlpha = 1; } }
