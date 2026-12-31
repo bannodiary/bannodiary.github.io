@@ -413,17 +413,23 @@ def main(base):
     avoid = {p['id'] for p in people if p['apart_reason'] == 'conflict'}
     hist = Counter()
     names = {p['id']: p['name'] for p in people if on(p['wrapped_publish']) and not p['died'] and p['id'] not in avoid}
+    # the photo taken when this year's card was handed over: private/cards/cards.csv (person_id, file, date), written once by hand
+    cdir = PRIV / 'cards'; given = {}
+    if (cdir / 'cards.csv').exists():
+        with (cdir / 'cards.csv').open(encoding='utf-8-sig', newline='') as fh: given = {c['person_id']: c for c in csv.DictReader(fh) if (cdir / c['file']).exists()}
     for p in people + [{**q, 'wrapped_publish': '1'} for q in T['people'] if q['role'] == 'self']:   # and Banno's own year
         if not on(p['wrapped_publish']): continue
         L, seen = D.pick(p, avoid - {p['id']})
         facts = D.facts(p, L, avoid - {p['id']}, names, fam) if L else {}
         n = sum('more' not in o for o in L)
         hist[f'{n} cells' if n in (24, 48) else '0' if not L else '1-5' if n < 6 else '6-23'] += 1
+        if p['id'] in given: c = given[p['id']]; L.append({'pic': cdir / c['file'], 'ym': c['date'][:7], 'at': (.5, .4), 'more': 0 if p['died'] else 2})   # last, so the numbers in facts stay right; a friend who left has only the Dump page, so it stands there
         if not L: continue
         W, H, C = 216, 256, 6
         # every picture has one upright place; a wide one also has its whole self after them, on two places side by side
         put_, end = [], len(L)
         for k, o in enumerate(L):
+            if 'pic' in o: put_.append((Image.open(o['pic']).convert('RGB').resize((W, H), Image.LANCZOS), k)); o['wide'] = 0; continue
             im, at, o['wide'] = D.cut_whole(o), o['at'] or (.5, .4), 0
             (x, y, w, h), v = o['fr'], D.clean(o['r'], o['i'], p['id'])
             if v:                                   # zoom past the "add yours" card

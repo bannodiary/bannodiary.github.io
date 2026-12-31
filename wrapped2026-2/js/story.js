@@ -49,7 +49,8 @@ const Story = (() => {
   const STOPS = [
     // the reel opens: pictures of the year run past
     { id: 'reel', when: () => true, async run(f) {
-      await up(.06); const pics = f.pics.length ? f.pics : Array.from({ length: 6 }, (_, i) => ({ src: Data.drawn(i) })), strip = (o) => { const one = Array.from({ length: 8 }, (_, i) => `<i>${photo(pics[(i + o) % pics.length])}</i>`).join(''); return `<div class="strip"><div class="roll">${one}${one}</div></div>`; };
+      await up(.06); const sky = (n) => Array.from({ length: n }, (_, i) => ({ src: Data.drawn(i) })), pics = f.pics.length > 1 ? f.pics : f.pics.length ? [f.pics[0], ...sky(2)] : sky(6),   // a single picture is not repeated down the whole strip
+        strip = (o) => { const one = Array.from({ length: 8 }, (_, i) => `<i>${photo(pics[(i + o) % pics.length])}</i>`).join(''); return `<div class="strip"><div class="roll">${one}${one}</div></div>`; };
       const c = S.put(`<div class="reels">${strip(0)}${strip(Math.ceil(pics.length / 2))}</div><div class="words"><p class="lead">${f.away ? 'ปี 2026 ผ่านไปไวมาก<br>แต่ม้วนฟิล์มเก่ายังเก็บไว้ครบ' : 'ปี 2026 พาเราไปเจอผู้คน<br>สถานที่ และเรื่องราวมากมาย'}</p><p class="late">${f.me ? 'และทุกเฟรม คุณเป็นคนเก็บไว้' : `และ${f.away ? 'ใน' : 'หนึ่งใน'}นั้น มีคุณอยู่ด้วย`}</p><h2 class="name late l2">${esc(f.name)}</h2></div>`, 'wide film'); Sound.reel(2.4);
       await S.wait(1500); c.classList.add('told'); cameo('wave', 3400); await S.beat(420); Sound.win(); pop($('.name', c), { n: 22, stars: 6, power: .8 }); await S.wait(4200); } },
 

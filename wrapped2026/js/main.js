@@ -217,7 +217,8 @@ async function openSealed(f, tk, k) {
 }
 function addCells(f, all) {
   f.cells = all.filter((c) => !c.more); f.seen = f.seen || f.cells.length;   // the Dump page mixes the years
-  const now = all.filter((c) => c.ym.startsWith('2026'));                    // everywhere else: this year, older only when there is none
+  const old = all.filter((c) => c.more !== 2), now = old.some((c) => c.ym.startsWith('2026')) || !old.length ? all.filter((c) => c.ym.startsWith('2026')) : [];   // more = 2: the photo with this year's card
+                    // everywhere else: this year, older only when there is none
   const from = now.length ? now : all.slice(-14), n = Math.min(14, from.length);
   f.pics = Array.from({ length: n }, (_, i) => ({ src: from[Math.floor((i + .5) * from.length / n)].src }));
   if (f.facts?.partner) f.partner_photo = all[f.facts.partner.photo]?.src;
