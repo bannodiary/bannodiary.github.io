@@ -290,6 +290,10 @@ def main(base):
     T = {n: rows(data / f'{n}.csv') for n in ('people', 'events', 'awards', 'collectibles', 'design_prints', 'taglib')}
     people = [p for p in T['people'] if p['role'] not in ('self', 'entity')]
     ok = {p['id'] for p in people}
+    # years Banno told me outside Lifeline (private/known.csv). A date written on the person in Lifeline always wins
+    told = {r['person_id']: r['known'] for r in rows(PRIV / 'known.csv')} if (PRIV / 'known.csv').exists() else {}
+    for p in people:
+        if p['id'] in told and not p['known'] and not p['met']: p['known'] = told[p['id']]
     fam = {p['id'] for p in people if p['role'] == 'family'}   # they are there from 1 January, so they are counted on their own
     # a camp's juniors (role camper): known through that camp. Their houses, and the word for them, are parts of it, not worlds of their own
     camp = {p['id']: next((t for t in reversed(lst(p['tags'])) if re.fullmatch(r'[A-Z]+\d+', t)), '') for p in people if p['role'] == 'camper'}
@@ -355,6 +359,14 @@ def main(base):
         if gap(p) != '': return 'reunion'
         return 'closer' if YEAR in (year(p['known']), year(p['close_since'])) else 'long_time'
 
+    def hints(p, c, origin):                        # where they are from, the most exact first: YWC20 and not YWC, PSUIC DM5 and not PSU
+        T_ = [t for t in lst(p['tags']) if t != 'น้องค่าย']
+        if p['role'] == 'camper' and c: return [' '.join(filter(None, (c, next(iter(part(p)), ''))))]
+        T_ = ([origin] if origin and origin not in T_ else []) + T_
+        T_ = [t for t in T_ if not any(u != t and u.startswith(t) for u in T_)]                      # YWC goes when YWC20 is there
+        first = sorted((t for t in T_ if origin and t.startswith(origin)), key=lambda t: not re.search(r'\d', t))
+        return first + [t for t in T_ if t not in first]
+
     P = []
     for p in people:
         d0, by, passed = began(p); d0 = '' if by == 'frame' and d0.startswith(str(YEAR)) and kind(p) not in ('new', 'new_close') else d0
@@ -366,7 +378,7 @@ def main(base):
                   'universes': '|'.join(t for t in tags if t not in outside), 'aliases': '|'.join(lst(p['aliases'])),
                   'unexpected': 'yes' if on(p['wrap_unexpected']) or p['story_type'] == 'unexpected' else 'no',
                   'first_met_date': met.get(p['id'], d0) if year(d0) == YEAR else d0,
-                  'met_this_year': met.get(p['id'], ''), 'met_no': order.get(p['id'], ''), 'met_of': len(order), 'avoid': 'yes' if p['apart_reason'] == 'conflict' else 'no', 'family': 'yes' if p['id'] in fam else 'no', 'camp': c, 'house': next(iter(part(p)), '') if p['role'] == 'camper' and c else '',
+                  'met_this_year': met.get(p['id'], ''), 'met_no': order.get(p['id'], ''), 'met_of': len(order), 'avoid': 'yes' if p['apart_reason'] == 'conflict' else 'no', 'family': 'yes' if p['id'] in fam else 'no', 'hints': '|'.join(hints(p, c, p['origin'] or (tags[0] if tags else ''))), 'camp': c, 'house': next(iter(part(p)), '') if p['role'] == 'camper' and c else '',
                   'memorial_ok': was.get('memorial_ok', ''), 'wish_next': was.get('wish_next', ''), 'message': p['message'] or was.get('message', '')})
     def put(name, head, data_):
         with (PRIV / name).open('w', encoding='utf-8-sig', newline='') as fh:

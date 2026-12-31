@@ -1,9 +1,8 @@
 {
  "nickname": "เฟิร์ส",
  "story_type": "long_time",
- "first_met_year": 2025,
- "friendship_years": 1,
- "met_by": "frame",
+ "first_met_year": 2019,
+ "friendship_years": 7,
  "origin": {
   "name": "YWC"
  },
@@ -29,7 +28,7 @@
  "achievements": [
   "rising_star",
   "record_breaker",
-  "multiverse"
+  "the_og"
  ],
  "sealed": 2,
  "k": "WiNgCJv3ieY3INSnWFGlWHT8P8IOKL7xh2Ba-s7oqWE"

@@ -133,7 +133,7 @@ def build(src, out, prefix):
     out.mkdir(parents=True, exist_ok=True)
     keys = {r['access_token']: r['key'] for r in read(src, 'keys.csv')}
     seals, links, tmp = [], [], Path(tempfile.mkdtemp(prefix='bw26-'))
-    written, skipped, by_name = [], [], defaultdict(list)
+    written, skipped, by_name, entries = [], [], defaultdict(list), []
     for p in people:
         pid = p['person_id']
         if not yes(p.get('publish')):
@@ -267,12 +267,17 @@ def build(src, out, prefix):
         f = prune(f)
         (out / f'{prefix}{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
         written.append(f'{prefix}{token}.json ← {pid}')
-        label = ' '.join(filter(None, (p.get('camp'), p.get('house')))) or p.get('origin') or next((u for u in (p.get('universes') or '').split('|') if u), '') or             (f"รู้จักกันตั้งแต่ {p['first_met_year']}" if p.get('first_met_year') else '')
+        hint = [h for h in (p.get('hints') or '').split('|') if h]
+        label = (hint[0] if hint else '') or ' '.join(filter(None, (p.get('camp'), p.get('house')))) or p.get('origin') or next((u for u in (p.get('universes') or '').split('|') if u), '') or             (f"รู้จักกันตั้งแต่ {p['first_met_year']}" if p.get('first_met_year') else '')
         if not label:                                  # two people with one nickname: the first year in the Dump tells them apart
             y1 = next((y for y, n in sorted(((priv.get('facts') or {}).get('years') or {}).items()) if n), None)
             label = 'ครอบครัว' if pid in fam else f'อยู่ใน Dump ตั้งแต่ปี {y1}' if y1 else ''
+        # what else tells two people apart when even that is the same
+        y1 = next((y for y, n in sorted(((priv.get('facts') or {}).get('years') or {}).items()) if n), None)
+        more = [h for h in hint[1:] if h != label] + [x for x in (f"รู้จักกันตั้งแต่ {p['first_met_year']}" if p.get('first_met_year') else '', f'อยู่ใน Dump ตั้งแต่ปี {y1}' if y1 else '') if x and x != label]
+        entry = {'t': f'{prefix}{token}', 'n': p.get('nickname') or '', 'o': label}; entries.append((pid, entry, more))
         for nm in {k for x in [p.get('nickname', '')] + re.split(r'[|,]', p.get('aliases') or '') for q in index_keys(x) for k in (q, '~' + re.sub('[็-์]', '', q))}:   # ~ = without tone marks, for ก๊อต / ก็อต
-            by_name[nm].append({'t': f'{prefix}{token}', 'n': p.get('nickname') or '', 'o': label})
+            by_name[nm].append(entry)
     # Banno's own year. Opened by its link only (private/me-link.txt): it is never in the name lookup
     mine_ = Path(src) / 'me.json'
     if not prefix and mine_.exists():
@@ -302,6 +307,19 @@ def build(src, out, prefix):
     if not prefix:
         shutil.rmtree(nd, ignore_errors=True)
     nd.mkdir(exist_ok=True)
+    # two people under one name who would still look the same: each gets the first thing the other does not have
+    extra = {id(e): m for _, e, m in entries}; change = {}
+    for hits in by_name.values():
+        for e in hits:
+            twins = [x for x in hits if x is not e and x['o'] == e['o']]
+            if twins and id(e) not in change:
+                x = next((h for h in extra[id(e)] if all(h not in extra[id(t)] for t in twins)), '')
+                if x: change[id(e)] = (e, x)
+    for e, x in change.values(): e['o'] = ', '.join(filter(None, (e['o'], x)))
+    same = sorted({e['n'] + ' = ' + e['o'] for hits in by_name.values() for e in hits if sum(x['o'] == e['o'] for x in hits) > 1})
+    if same: print('still the same label:', same)
+    if not prefix:
+        with (Path(src) / 'labels.csv').open('w', encoding='utf-8-sig', newline='') as fh: w = csv.writer(fh); w.writerow(['person_id', 'label']); w.writerows((pid, e['o']) for pid, e, _ in entries)
     for nm, hits in by_name.items():
         (nd / f'{name_hash(nm)}.json').write_text(json.dumps(hits, ensure_ascii=False), encoding='utf-8')
     dup = [h for h in by_name.values() if len(h) > 1]
