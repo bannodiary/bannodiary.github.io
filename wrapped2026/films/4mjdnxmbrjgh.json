@@ -12,17 +12,17 @@
  },
  "newbie": {
   "no": 2,
-  "of": 37,
+  "of": 45,
   "met": "2026"
  },
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 2,
-  "airtime": 0.6,
-  "rank": 58,
-  "total_people": 172,
-  "all_rank": 81,
-  "all_people": 200
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 255,
+  "all_rank": 118,
+  "all_people": 283
  },
  "sealed": 2,
  "k": "jtnrK_bpbfTkda7wQdA6vx1VGjo3w2QUqpDZfpq54Ro"

@@ -1,14 +1,21 @@
 {
  "nickname": "โบว์",
- "story_type": "long_time",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
+ "newbie": {
+  "no": 43,
+  "of": 45,
+  "met": "2026-11-08"
+ },
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 1,
-  "airtime": 0.3,
-  "rank": 103,
-  "total_people": 172,
-  "all_rank": 129,
-  "all_people": 200
+  "airtime": 0.1,
+  "rank": 153,
+  "total_people": 255,
+  "all_rank": 179,
+  "all_people": 283
  },
  "achievements": [
   {

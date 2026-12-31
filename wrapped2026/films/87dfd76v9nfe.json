@@ -1,6 +1,8 @@
 {
  "nickname": "บิ๊กแบงค์",
- "story_type": "long_time",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
  "origin": {
   "name": "JWC14"
  },
@@ -8,21 +10,25 @@
   "name": "JWC14",
   "size": 5
  },
+ "newbie": {
+  "no": 16,
+  "of": 45,
+  "met": "2026-06-03"
+ },
  "dump": {
-  "total_slots": 336,
-  "slots": 1,
+  "total_slots": 720,
+  "slots": 2,
   "airtime": 0.3,
-  "rank": 103,
-  "total_people": 172,
-  "all_rank": 129,
-  "all_people": 200
+  "rank": 95,
+  "total_people": 255,
+  "all_rank": 118,
+  "all_people": 283
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสาขาแล้วพบกันอีกนะ",
    "kind": "gold"
-  },
-  "rare_cameo"
+  }
  ],
  "card": {
   "editions": [

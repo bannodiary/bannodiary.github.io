@@ -11,13 +11,13 @@
   "size": 31
  },
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 11,
-  "airtime": 3.3,
-  "rank": 10,
+  "airtime": 1.5,
+  "rank": 11,
   "total_people": 28,
-  "all_rank": 16,
-  "all_people": 200
+  "all_rank": 17,
+  "all_people": 283
  },
  "prev": {
   "slots": 1,

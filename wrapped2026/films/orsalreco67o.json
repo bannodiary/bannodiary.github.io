@@ -1,9 +1,9 @@
 {
  "nickname": "โจอี้",
  "story_type": "long_time",
- "first_met_year": 2022,
- "friendship_years": 4,
- "met_by": "frame",
+ "first_met_year": 2019,
+ "friendship_years": 7,
+ "seen_year": 2018,
  "origin": {
   "name": "PSU"
  },
@@ -13,19 +13,20 @@
  },
  "universes": 3,
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 4,
-  "airtime": 1.2,
-  "rank": 23,
-  "total_people": 172,
-  "all_rank": 42,
-  "all_people": 200
+  "airtime": 0.6,
+  "rank": 32,
+  "total_people": 255,
+  "all_rank": 51,
+  "all_people": 283
  },
  "achievements": [
   {
    "title": "Banno Award: บันโน่อะวอร์ดสาขาผู้บริหารแห่งอิ้งค์แลนด์",
    "kind": "gold"
   },
+  "the_og",
   "multiverse"
  ],
  "card": {

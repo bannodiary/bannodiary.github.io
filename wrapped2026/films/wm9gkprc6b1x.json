@@ -6,11 +6,11 @@
  "met_by": "frame",
  "away": true,
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 172,
-  "all_people": 200
+  "total_people": 255,
+  "all_people": 283
  },
  "sealed": 2,
  "k": "yb8lYcw9wBb-Ddzh_z5N1f1v32Ja33bAZkjaBHxLQ2E"

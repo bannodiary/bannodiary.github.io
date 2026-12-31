@@ -1,9 +1,8 @@
 {
  "nickname": "บอส",
  "story_type": "long_time",
- "first_met_year": 2023,
- "friendship_years": 3,
- "met_by": "frame",
+ "first_met_year": 2019,
+ "friendship_years": 7,
  "origin": {
   "name": "YWC"
  },
@@ -19,13 +18,13 @@
   }
  ],
  "dump": {
-  "total_slots": 336,
-  "slots": 2,
-  "airtime": 0.6,
-  "rank": 58,
-  "total_people": 172,
-  "all_rank": 81,
-  "all_people": 200
+  "total_slots": 720,
+  "slots": 3,
+  "airtime": 0.4,
+  "rank": 51,
+  "total_people": 255,
+  "all_rank": 74,
+  "all_people": 283
  },
  "prev": {
   "slots": 2,
@@ -33,6 +32,8 @@
   "rank": 32
  },
  "achievements": [
+  "record_breaker",
+  "the_og",
   "multiverse"
  ],
  "sealed": 2,

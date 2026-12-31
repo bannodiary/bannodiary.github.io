@@ -3,6 +3,7 @@
  "story_type": "long_time",
  "first_met_year": 2015,
  "friendship_years": 11,
+ "seen_year": 2014,
  "origin": {
   "name": "Yorwor"
  },
@@ -12,13 +13,13 @@
  },
  "universes": 2,
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 5,
-  "airtime": 1.5,
-  "rank": 18,
-  "total_people": 172,
-  "all_rank": 35,
-  "all_people": 200
+  "airtime": 0.7,
+  "rank": 22,
+  "total_people": 255,
+  "all_rank": 40,
+  "all_people": 283
  },
  "achievements": [
   {

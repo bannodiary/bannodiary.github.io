@@ -1,8 +1,10 @@
 {
  "nickname": "ปาร์ค",
  "story_type": "long_time",
- "first_met_year": 2019,
- "friendship_years": 7,
+ "story_kind": "closer",
+ "first_met_year": 2026,
+ "friendship_years": 0,
+ "seen_year": 2019,
  "origin": {
   "name": "PSU"
  },
@@ -11,20 +13,19 @@
   "size": 59
  },
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 2,
-  "airtime": 0.6,
-  "rank": 58,
-  "total_people": 172,
-  "all_rank": 81,
-  "all_people": 200
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 255,
+  "all_rank": 118,
+  "all_people": 283
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสาขานานาชาติก้าวไกล V.1",
    "kind": "gold"
-  },
-  "the_og"
+  }
  ],
  "card": {
   "editions": [

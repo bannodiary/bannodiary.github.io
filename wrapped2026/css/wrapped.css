@@ -869,6 +869,13 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 .dend{position:absolute!important;left:22px;right:22px;bottom:max(38px,calc(env(safe-area-inset-bottom) + 28px));opacity:0}
 .dend .th-h{font-size:clamp(23px,6.6vw,30px);color:#fff}
 .scene.on .dend{animation:rise .8s 2.8s both}
+/* a friend who has left: the frame as it hangs in Lifeline, with the black sash and candlelight from below */
+.keepframe{position:relative;flex:none;height:auto;width:min(100%,460px);margin:0 auto;padding:13px;border-radius:3px;overflow:hidden;background:linear-gradient(135deg,#6b4c17,#e9cd7e 18%,#9c7428 36%,#f6e2a4 52%,#8a6421 70%,#d8b562 88%,#6b4c17);box-shadow:0 0 0 1px #3d2a0b,inset 0 0 0 2px rgba(255,240,200,.55),inset 0 0 0 5px rgba(90,62,18,.5),0 30px 70px -10px rgba(0,0,0,.9);animation:fadeIn 1.8s both}
+.keepframe::after{content:"";position:absolute;top:20px;right:-46px;width:160px;height:24px;transform:rotate(45deg);background:linear-gradient(#222,#050505 55%,#1a1a1a);box-shadow:0 3px 8px rgba(0,0,0,.7)}
+.mf-mat{padding:13px;background:#f3eee2;box-shadow:inset 0 2px 10px rgba(0,0,0,.25)}.mf-mat img{display:block;width:100%;aspect-ratio:1000/707;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.mf-plate{position:relative;width:min(100%,360px);margin:26px auto 0;padding:14px 20px 16px;border-radius:3px;background:linear-gradient(#1e1e20,#0d0d0e);box-shadow:inset 0 0 0 1px rgba(220,210,190,.35),0 10px 30px -10px #000;text-align:center;animation:fadeIn 1.6s .9s both}.mf-plate .th-h{font-size:25px;color:#f1ede4}.mf-plate p{margin:2px 0 0;color:#e6e2da;font-size:16px;text-wrap:balance}
+.sc-memoframe{background:radial-gradient(ellipse at 50% 40%,rgba(42,42,45,.94),rgba(13,13,15,.96) 55%,#000)}.mf-light{position:absolute;left:0;right:0;bottom:-8%;height:60%;background:radial-gradient(ellipse at 50% 100%,rgba(255,196,120,.3),rgba(255,160,80,.07) 45%,transparent 70%);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.keepframe,.mf-plate{animation:none}}
 /* one to five cells: prints hanging in the sky */
 .prints{position:relative;width:min(100%,330px);height:min(50vh,400px);margin:0 auto 14px;flex:none}
 .pr{position:absolute;margin:0;width:var(--w,46%);left:var(--l);top:var(--t);rotate:var(--rot);padding:7px 7px 5px;background:#fbf8ff;border-radius:5px;box-shadow:0 14px 34px rgba(0,0,0,.45);opacity:0}
@@ -954,7 +961,7 @@ body[data-ch=beyond] .bars b{background:rgba(40,30,90,.2)}body[data-ch=beyond] .
 @media (max-height:700px){.awards .award.wide,.awards.n1 .award.wide{height:96px}.aw-back,.award.wide .aw-back{padding:6px 9px;gap:2px}.aw-back b{font-size:13px;line-height:1.25}.aw-back span{font-size:11.5px;line-height:1.3}.aw-star{display:none}.award.wide small{display:none}}
 
 /* the all-gold character's scene */
-.sc-glory{background:radial-gradient(90% 60% at 50% 38%,rgba(130,92,10,.75),rgba(40,26,2,.55) 70%)}.gl-idol{position:relative;width:min(76vw,42vh,340px);margin:0 auto;animation:glIn .9s cubic-bezier(.3,1.35,.5,1) both}.gl-idol img{position:relative;display:block;width:100%;filter:drop-shadow(0 0 22px rgba(255,214,90,.75))}@keyframes glIn{from{transform:scale(.4);opacity:0}}
+.sc-glory{background:radial-gradient(90% 60% at 50% 38%,rgba(130,92,10,.75),rgba(40,26,2,.55) 70%)}.gl-idol{position:relative;width:min(76vw,42vh,340px);margin:0 auto;animation:glIn .9s cubic-bezier(.3,1.35,.5,1) both}.gl-idol img{position:relative;display:block;width:100%}.gl-idol .gl-aura{position:absolute;left:-20%;top:-20%;width:140%;height:140%}@keyframes glIn{from{transform:scale(.4);opacity:0}}
 .gl-beam{position:absolute;inset:-40%;border-radius:50%;background:repeating-conic-gradient(rgba(255,224,120,.42) 0 7deg,transparent 7deg 22.5deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);animation:glTurn 46s linear infinite}@keyframes glTurn{to{transform:rotate(1turn)}}
 .gl-t{text-shadow:none!important;background:linear-gradient(100deg,#fff6d2,#f6cf52 45%,#fff0b4 60%,#e0a92b);-webkit-background-clip:text;background-clip:text;color:transparent}.gl-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}.gl-rain i{position:absolute;top:-24px;width:8px;height:12px;border-radius:2px;background:linear-gradient(120deg,#fff3c4,#f0c23a);animation:glFall var(--t) var(--d) linear infinite}@keyframes glFall{to{transform:translate(26px,110vh) rotate3d(1,.6,.2,900deg)}}
 @media (prefers-reduced-motion:reduce){.gl-beam,.gl-idol{animation:none}.gl-rain{display:none}}

@@ -1,9 +1,9 @@
 {
  "nickname": "ซิม",
  "story_type": "long_time",
- "first_met_year": 2025,
- "friendship_years": 1,
- "met_by": "frame",
+ "first_met_year": 2020,
+ "friendship_years": 6,
+ "seen_year": 2018,
  "origin": {
   "name": "โบสถ์พระสิริ"
  },
@@ -12,13 +12,13 @@
   "size": 12
  },
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 1,
-  "airtime": 0.3,
-  "rank": 103,
-  "total_people": 172,
-  "all_rank": 129,
-  "all_people": 200
+  "airtime": 0.1,
+  "rank": 153,
+  "total_people": 255,
+  "all_rank": 179,
+  "all_people": 283
  },
  "prev": {
   "slots": 1,
@@ -30,6 +30,7 @@
    "title": "Banno Award: รางวัลแด่ศิลปินมือหนึ่ง สาขาซูชิโร่",
    "kind": "gold"
   },
+  "the_og",
   "rare_cameo"
  ],
  "card": {

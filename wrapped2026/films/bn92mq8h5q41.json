@@ -7,18 +7,19 @@
  "origin": {
   "name": "YWC"
  },
- "away": true,
  "squad": {
   "name": "YWC",
   "size": 50
  },
  "universes": 2,
  "dump": {
-  "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 172,
-  "all_people": 200
+  "total_slots": 720,
+  "slots": 8,
+  "airtime": 1.1,
+  "rank": 13,
+  "total_people": 255,
+  "all_rank": 26,
+  "all_people": 283
  },
  "prev": {
   "slots": 4,
@@ -26,6 +27,8 @@
   "rank": 20
  },
  "achievements": [
+  "rising_star",
+  "record_breaker",
   "multiverse"
  ],
  "sealed": 2,

@@ -1,9 +1,10 @@
 {
  "nickname": "เหนือ",
  "story_type": "long_time",
- "first_met_year": 2025,
- "friendship_years": 1,
- "met_by": "frame",
+ "story_kind": "closer",
+ "first_met_year": 2026,
+ "friendship_years": 0,
+ "seen_year": 2025,
  "origin": {
   "name": "YWC"
  },
@@ -13,13 +14,13 @@
  },
  "universes": 3,
  "dump": {
-  "total_slots": 336,
-  "slots": 1,
-  "airtime": 0.3,
-  "rank": 103,
-  "total_people": 172,
-  "all_rank": 129,
-  "all_people": 200
+  "total_slots": 720,
+  "slots": 3,
+  "airtime": 0.4,
+  "rank": 51,
+  "total_people": 255,
+  "all_rank": 74,
+  "all_people": 283
  },
  "prev": {
   "slots": 1,
@@ -31,8 +32,8 @@
    "title": "Banno Award: รางวัลประธานค่ายสาว สาขาเวียนรถอีกรอบ",
    "kind": "gold"
   },
-  "multiverse",
-  "rare_cameo"
+  "record_breaker",
+  "multiverse"
  ],
  "card": {
   "editions": [

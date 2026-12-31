@@ -1,8 +1,8 @@
 {
  "nickname": "เจอาร์",
  "story_type": "long_time",
- "first_met_year": 2011,
- "friendship_years": 15,
+ "first_met_year": 2012,
+ "friendship_years": 14,
  "origin": {
   "name": "Yorwor"
  },
@@ -19,13 +19,13 @@
   }
  ],
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 2,
-  "airtime": 0.6,
-  "rank": 58,
-  "total_people": 172,
-  "all_rank": 81,
-  "all_people": 200
+  "airtime": 0.3,
+  "rank": 95,
+  "total_people": 255,
+  "all_rank": 118,
+  "all_people": 283
  },
  "prev": {
   "slots": 2,
@@ -38,7 +38,7 @@
    "kind": "bronze"
   },
   "the_og",
-  "anniversary"
+  "multiverse"
  ],
  "card": {
   "editions": [

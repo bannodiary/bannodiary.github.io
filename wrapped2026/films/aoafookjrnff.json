@@ -3,7 +3,6 @@
  "story_type": "long_time",
  "first_met_year": 2024,
  "friendship_years": 2,
- "met_by": "frame",
  "hall": [
   {
    "year": 2025,
@@ -11,13 +10,13 @@
   }
  ],
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 1,
-  "airtime": 0.3,
-  "rank": 103,
-  "total_people": 172,
-  "all_rank": 129,
-  "all_people": 200
+  "airtime": 0.1,
+  "rank": 153,
+  "total_people": 255,
+  "all_rank": 179,
+  "all_people": 283
  },
  "prev": {
   "slots": 2,

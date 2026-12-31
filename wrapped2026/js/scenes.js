@@ -144,7 +144,7 @@
           <p class="eyebrow en">Your Debut</p>
           <p>${f.met_by === 'frame' ? 'เฟรมแรกที่เก็บไว้ของเรา คือปี' : f.seen_year ? 'ได้รู้จักกันจริง ๆ ในปี' : 'รู้จักกันมาตั้งแต่ปี'}</p>
           <div class="year-roll"><span class="big num" data-from="2026" data-plain="1">2026</span></div>
-          <p class="reveal-late">เผลอแป๊บเดียว ก็ <b class="num gold">${n}</b> ปีแล้วนะ${f.seen_year ? `<br><small>แต่เคยเจอกันผ่าน ๆ มาตั้งแต่ปี ${f.seen_year}</small>` : ''}</p>
+          <p class="reveal-late">เผลอแป๊บเดียว ก็ <b class="num gold">${n}</b> ปีแล้วนะ${f.seen_year ? `<br><small>แต่เคยเจอกันผ่าน ๆ มาตั้งแต่ปี ${f.seen_year}${f.seen_how ? `<br>${esc(f.seen_how)}` : ''}</small>` : ''}</p>
         </div>
         <div class="timeline">${yrs.map((y, i) => `<div class="tl" style="--i:${i}"><i></i><span>${i === 0 || i === k || k < 6 ? y : ''}</span></div>`).join('')}</div>`; },
       enter: (el, f, api) => { api.sound.tick(); countUp(el.querySelector('.year-roll .big'), f.first_met_year, 1800, 0); later(el, 2600, () => api.sound.sparkle()); } },
@@ -156,7 +156,7 @@
         <div class="copy"><p class="eyebrow en">Welcome to the Cast</p>
           <h2 class="th-h">นักแสดงหน้าใหม่ของปี 2026</h2>
           <p>คุณคือเพื่อนใหม่คนที่ <b class="num">${n.no}</b> จาก <b class="num">${n.of}</b> คน ที่ปีนี้ได้เข้ามาอยู่ในม้วนฟิล์มของฉัน</p>
-          ${n.met ? `<p>${f.seen_year ? `เคยเจอกันผ่าน ๆ มาตั้งแต่ปี ${f.seen_year}<br>ได้รู้จักกันจริง ๆ เมื่อ` : 'เราเจอกันครั้งแรกเมื่อ'} <b>${thDate(n.met)}</b><br>รู้จักกันมาแล้ว <b class="num">${fmt(days)}</b> วัน</p>` : ''}
+          ${n.met ? `<p>${f.seen_year ? `เคยเจอกันผ่าน ๆ มาตั้งแต่ปี ${f.seen_year}${f.seen_how ? `<br>${esc(f.seen_how)}` : ''}<br>ได้รู้จักกันจริง ๆ เมื่อ` : 'เราเจอกันครั้งแรกเมื่อ'} <b>${thDate(n.met)}</b><br>รู้จักกันมาแล้ว <b class="num">${fmt(days)}</b> วัน</p>` : ''}
           <p class="mini">นี่เพิ่งซีซันแรกเท่านั้นเอง</p></div>`; },
       enter: (el, f, api) => { countUp(el.querySelector('.cnt'), f.newbie.no, 1100); later(el, 1200, () => { api.sound.sparkle(); api.burstAt(el.querySelector('.cast-badge'), { n: 40 }); }); } },
 
@@ -273,6 +273,14 @@
       enter: (el, f, api) => later(el, 1200, () => api.sound.sparkle()) },
 
     // ── Memory Library ───────────────────────────────────────
+    // a friend who has left: the framed picture Banno gave them, from Lifeline, before their Dump
+    { id: 'memoframe', ch: 'library', hold: 11000, when: (f) => f.mode === 'memorial' && !!f.frame?.img,
+      html: (f) => `
+        <i class="mf-light"></i>
+        <div class="keepframe"><div class="mf-mat"><img src="${esc(f.frame.img)}" alt="กรอบรูปของ${esc(f.nickname)}"></div></div>
+        <div class="mf-plate"><h2 class="th-h">${esc(f.nickname)}</h2><p>${esc(f.frame.title || 'ด้วยรักและอาลัย')}</p></div>`,
+      enter: (el, f, api) => { if (window.Mascot) Mascot.hide(); } },
+
     // Our Dump: the person's own cells, full screen like an IG story. 24 make a 4 x 6 page, 48 make two pages,
     // 6-23 fill the screen in rows that fit, 1-5 are too few to fill it and hang as prints in the sky.
     ...[0, 1].map((pg) => ({ id: pg ? 'ourdump2' : 'ourdump', ch: 'library', hold: 9500, bleed: 1, when: (f) => dumpPage(f, pg).length > 0,
@@ -462,7 +470,7 @@
     { id: 'glory', hold: 9000, ch: 'starlight', when: (f) => f.mode !== 'memorial' && (!!f.gold || f.card?.design_id === 'golden-glory'),
       html: (f) => `
         <div class="gl-rain" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i style="left:${(i * 37 + 9) % 100}%;--d:${(-(i * .83) % 6).toFixed(2)}s;--t:${(4.4 + i % 5 * .7).toFixed(1)}s"></i>`).join('')}</div>
-        <div class="gl-idol"><i class="gl-beam"></i><img src="assets/golden-glory.webp" alt="Banno สีทอง"></div>
+        <div class="gl-idol"><i class="gl-beam"></i><img class="gl-aura" src="assets/gold-glow.webp" alt=""><img src="assets/gold-banno.webp" alt="Banno สีทอง"></div>
         <div class="copy"><h2 class="en-h gl-t">Glory Awards</h2><p>คุณเป็นหนึ่งในไม่กี่คนที่ได้ตัวสีทองนี้ไป</p><p class="lead">เก่งมากเลยนะ ${esc(f.nickname)}<br>ปีหน้าขอให้เปล่งประกายกว่าเดิม</p></div>`,
       enter: (el, f, api) => { if (window.Mascot) Mascot.hide(); api.sound.whoosh(); const im = el.querySelector('.gl-idol'), o = { n: 90, colors: ['#ffd98a', '#fff3cf', '#f2c81c', '#fff'] }; later(el, 500, () => { api.sound.chime(); api.burstAt(im, o); }); later(el, 2600, () => { api.sound.sparkle(); api.burstAt(im, o); }); } },
 

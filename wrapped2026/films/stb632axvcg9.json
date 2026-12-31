@@ -15,13 +15,13 @@
   }
  ],
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 4,
-  "airtime": 1.2,
-  "rank": 23,
-  "total_people": 172,
-  "all_rank": 42,
-  "all_people": 200
+  "airtime": 0.6,
+  "rank": 32,
+  "total_people": 255,
+  "all_rank": 51,
+  "all_people": 283
  },
  "prev": {
   "slots": 2,
@@ -33,8 +33,8 @@
    "title": "Banno Award: รางวัลผู้เหลือรอดในชีวิต สาขาศิลปินมือทอง",
    "kind": "gold"
   },
-  "rising_star",
-  "record_breaker"
+  "record_breaker",
+  "the_og"
  ],
  "card": {
   "editions": [

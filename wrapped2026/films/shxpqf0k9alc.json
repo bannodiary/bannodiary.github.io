@@ -7,23 +7,27 @@
  "origin": {
   "name": "เพื่อนพี่มะมุก"
  },
- "away": true,
  "squad": {
   "name": "เพื่อนพี่มะมุก",
   "size": 7
  },
  "dump": {
-  "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 172,
-  "all_people": 200
+  "total_slots": 720,
+  "slots": 4,
+  "airtime": 0.6,
+  "rank": 32,
+  "total_people": 255,
+  "all_rank": 51,
+  "all_people": 283
  },
  "prev": {
   "slots": 2,
   "airtime": 0.56,
   "rank": 32
  },
+ "achievements": [
+  "record_breaker"
+ ],
  "sealed": 2,
  "k": "PverR2FG7wHKLN-yGt68HYQsMjeuUVAXwq9eh2j2K4s"
 }

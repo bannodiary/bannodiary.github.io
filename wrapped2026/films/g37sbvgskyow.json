@@ -19,13 +19,13 @@
   }
  ],
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 3,
-  "airtime": 0.9,
-  "rank": 33,
-  "total_people": 172,
-  "all_rank": 56,
-  "all_people": 200
+  "airtime": 0.4,
+  "rank": 51,
+  "total_people": 255,
+  "all_rank": 74,
+  "all_people": 283
  },
  "prev": {
   "slots": 1,
@@ -37,8 +37,8 @@
    "title": "Banno Award: รางวัลมิสอัน สุดยอดทีเชอร์แห่งปี",
    "kind": "gold"
   },
-  "rising_star",
-  "record_breaker"
+  "record_breaker",
+  "the_og"
  ],
  "card": {
   "editions": [

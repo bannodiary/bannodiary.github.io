@@ -1,6 +1,8 @@
 {
  "nickname": "กานน",
- "story_type": "long_time",
+ "story_type": "new",
+ "first_met_year": 2026,
+ "friendship_years": 0,
  "origin": {
   "name": "YWC"
  },
@@ -8,15 +10,23 @@
   "name": "YWC",
   "size": 50
  },
- "dump": {
-  "total_slots": 336,
-  "slots": 4,
-  "airtime": 1.2,
-  "rank": 23,
-  "total_people": 172,
-  "all_rank": 42,
-  "all_people": 200
+ "newbie": {
+  "no": 10,
+  "of": 45,
+  "met": "2026-06"
  },
+ "dump": {
+  "total_slots": 720,
+  "slots": 11,
+  "airtime": 1.5,
+  "rank": 7,
+  "total_people": 255,
+  "all_rank": 17,
+  "all_people": 283
+ },
+ "achievements": [
+  "rookie"
+ ],
  "sealed": 2,
  "k": "tc8ZCSDC7i24H0c7Odh8gg_vnIzKZrvGfx5tah2k6e0"
 }

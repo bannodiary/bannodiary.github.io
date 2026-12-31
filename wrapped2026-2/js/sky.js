@@ -36,12 +36,14 @@ const Sky = (() => {
   document.getElementById('grain').style.backgroundImage = `url(${canvas(160, 160, (x) => { const d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > .5 ? 255 : 0; d.data[i + 3] = Math.abs(v - .5) * 44; } x.putImageData(d, 0, 0); }).toDataURL()})`;
 
   const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v) => Math.max(0, Math.min(1, v));
+  const touch = matchMedia('(pointer: coarse)').matches; let last = '';
   function size() {
-    S.W = innerWidth; S.H = Math.max(innerHeight, S.H && Math.abs(innerHeight - S.H) < 120 && innerWidth === S.lastW ? S.H : 0); S.lastW = innerWidth; // the address bar coming and going is not a new screen
+    S.H = Math.max(innerHeight, S.H && (touch || Math.abs(innerHeight - S.H) < 120) && innerWidth === S.lastW ? S.H : 0); S.W = S.lastW = innerWidth; // the address bar or the keyboard coming and going is not a new screen
+    const now = [S.W, S.H, S.q, devicePixelRatio].join(); if (now === last) return; last = now;
     const k = Math.min(devicePixelRatio || 1, S.q > .7 ? 1.6 : S.q > .5 ? 1.3 : 1); cv.width = Math.round(S.W * k); cv.height = Math.round(S.H * k); cv.style.height = S.H + 'px'; S.dpr = k; back.width = Math.ceil(S.W / 3); back.height = Math.ceil(S.H / 3); painted = -9;
     if (!stars.length) stars = Array.from({ length: 250 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), p: rnd(0, 6.3), s: Math.random() }));
   }
-  addEventListener('resize', size); size();
+  addEventListener('resize', size); window.visualViewport?.addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 400)); size();
 
   const add = (o) => { if (P.length < 1500 * S.q) P.push(o); };
   const GOLD = ['#ffd98a', '#fff3cf', '#a9d8ff'], ALL = ['#ffc14d', '#ff7ab8', '#56d2ff', '#ffe08a', '#7a94ff', '#b78bff', '#6fe8c4'];

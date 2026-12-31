@@ -1,0 +1,31 @@
+{
+ "nickname": "นัทโย",
+ "story_type": "camp",
+ "first_met_year": 2026,
+ "friendship_years": 0,
+ "origin": {
+  "name": "YWC21"
+ },
+ "camp": {
+  "name": "YWC21",
+  "house": "CNF"
+ },
+ "squad": {
+  "name": "YWC21",
+  "size": 81
+ },
+ "dump": {
+  "total_slots": 720,
+  "slots": 1,
+  "airtime": 0.1,
+  "rank": 153,
+  "total_people": 255,
+  "all_rank": 179,
+  "all_people": 283
+ },
+ "achievements": [
+  "rare_cameo"
+ ],
+ "sealed": 2,
+ "k": "Pf0LtcN3w_YDqlhlVqlLsZ--VyeO2MC_zBrcy2OFi0Q"
+}

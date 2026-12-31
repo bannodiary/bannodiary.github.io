@@ -11,7 +11,7 @@ import csv, json, re, shutil, sys, datetime
 from collections import Counter, defaultdict
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 PRIV = ROOT / 'private'
@@ -228,23 +228,27 @@ class Dumps:
         for o in more: o['more'] = 1
         return out + more, len(L)
 
-    def facts(s, p, picked, avoid, names):
+    def facts(s, p, picked, avoid, names, kin=()):
         """Small true stories from every Dump: who shares their frames, the busiest month, a streak, and so on.
         Only what is there is told. names = {id: nickname} of friends who may be named (their own film is published)."""
         L = [(r, i, who) for r in s.rows for i, who in s.cells[r['id']].items() if p['id'] in who and not avoid & set(who)]
         f, months = {}, Counter(r['month'] for r, _, _ in L)
         co = Counter(q for _, _, who in L for q in who if q in names and q != p['id'])
-        top = [(q, n) for q, n in co.most_common(3) if n > 1]
-        if top:
+        def along(ids):                             # the three they share most frames with, each with their own picture of the two together
             who, used = [], set()
-            for q, n in top:                        # each of them with their own picture of the two together
+            for q, n in [(q, n) for q, n in co.most_common() if n > 1 and q in ids][:3]:
                 both = [c for c in L if q in c[2]]
                 r, i, _ = max([c for c in both if (c[0]['id'], s.frames(c[0])[c[1]]) not in used] or both, key=lambda c: min(s.score(c[0], c[1], p['id'])[0], s.score(c[0], c[1], q)[0]) - .03 * len(c[2]))
                 used.add((r['id'], s.frames(r)[i]))
                 o = next((o for o in picked if o['r'] is r and o['fr'] == s.frames(r)[i]), None)
                 if not o: o = s.whole(r, i, {'at': s.score(r, i, p['id'])[1], 'more': 1}); picked.append(o)
                 who.append({'name': names[q], 'n': n, 'photo': picked.index(o)})
-            f['partner'] = {'photo': who[0]['photo'], 'who': who}
+            return who
+        who = along(names)
+        if who: f['partner'] = {'photo': who[0]['photo'], 'who': who}
+        if p['id'] in kin:                          # the family's own page names only the family
+            who = along(kin)
+            if who: f['kin'] = who
         # for the charts: every tagged frame, by month of this year and by year
         every = [r['month'] for r in s.rows for who in s.cells[r['id']].values() if p['id'] in who]
         f['m26'] = [every.count(f'{YEAR}-{m:02d}') for m in range(1, 13)]
@@ -330,6 +334,8 @@ def main(base):
         tag = min((since_of[t] for t in lst(p['tags']) if t in since_of), default='')
         d = min([x for x in (tag, *found) if x], default='')
         return d, 'tag' if tag and (d == tag or tag[:4] == d[:4]) else 'frame' if d and d == frame1.get(p['id']) else 'event' if d else '', ''
+    def seen_how(p, y):                             # how we first crossed paths: Banno's own words, or a # that began that very year (any other # may have come later)
+        return p.get('seen_how', '')[:80] or next((t for t in lst(p['tags']) if y and t != 'น้องค่าย' and since_of.get(t, '')[:4] == y), '')
     def gap(p):                                     # days from drifting apart to the first time we met again this year
         d = lambda y, m, x: datetime.date(int(y), int(m or 1), int(x or 1))
         if not year(p['apart_since']): return ''
@@ -353,7 +359,7 @@ def main(base):
     for p in people:
         d0, by, passed = began(p); d0 = '' if by == 'frame' and d0.startswith(str(YEAR)) and kind(p) not in ('new', 'new_close') else d0
         k = kind(p); c = camp.get(p['id'], ''); tags = [c] if c else [t for t in lst(p['tags']) if t not in houses and t != 'น้องค่าย']; was = old.get(p['id'], {})
-        P.append({'person_id': p['id'], 'nickname': p['name'], 'first_met_year': year(d0) or '', 'met_by': by if d0 else '', 'seen_year': passed, 'origin': p['origin'] or (tags[0] if tags else ''),
+        P.append({'person_id': p['id'], 'nickname': p['name'], 'first_met_year': year(d0) or '', 'met_by': by if d0 else '', 'seen_year': passed, 'seen_how': seen_how(p, passed) if passed else '', 'origin': p['origin'] or (tags[0] if tags else ''),
                   'origin_color': p['origin_color'], 'story_type': KINDS[k], 'story_kind': k, 'reunion_gap_days': gap(p) if KINDS[k] == 'reunion' else '',
                   'status': 'memorial' if p['died'] else 'active', 'story_mode': 'memorial' if p['died'] else 'normal',
                   'publish': 'yes' if on(p['wrapped_publish']) else 'no', 'access_token': p['wrapped_token'],
@@ -391,6 +397,16 @@ def main(base):
         [[pid, '-'.join(x.zfill(2) for x in (e['year'], e['month'], e['day']) if x), e['id'], '', e['title'], 'yes' if on(e['highlight']) else 'no']
          for e in T['events'] if e['year'] == str(YEAR) for pid in lst(e['with']) if pid in ok])
 
+    # ── the framed picture given to a friend who has left (Lifeline's media/กรอบรูป, "name [id].jpg" and its words)
+    fdir = PRIV / 'frame'; fdir.mkdir(exist_ok=True)
+    for f in fdir.iterdir(): f.unlink()
+    for p in people:
+        got = [f for f in (base / 'media' / 'กรอบรูป').glob('*') if p['died'] and f"[{p['id']}]" in f.name and f.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp')]
+        if not got: continue
+        ImageOps.exif_transpose(Image.open(got[-1])).convert('RGB').resize((1000, 707), Image.LANCZOS).save(fdir / f"{p['id']}.webp", quality=84, method=6)
+        words = got[-1].with_suffix('.txt'); L = words.read_text(encoding='utf-8-sig').splitlines() if words.exists() else []
+        (fdir / f"{p['id']}.txt").write_text(next((t.strip() for t in L if t.strip() and not re.match(r'\s*(โอกาส|วันที่|มอบเมื่อ)\s*[:：]', t)), ''), encoding='utf-8')
+
     # ── each person's own Dump cells
     out = PRIV / 'dump'; shutil.rmtree(out, ignore_errors=True); out.mkdir(exist_ok=True)
     for f in out.iterdir(): f.unlink()              # Windows sometimes lets go of the folder a moment late
@@ -400,7 +416,7 @@ def main(base):
     for p in people:
         if not on(p['wrapped_publish']): continue
         L, seen = D.pick(p, avoid - {p['id']})
-        facts = D.facts(p, L, avoid - {p['id']}, names) if L else {}
+        facts = D.facts(p, L, avoid - {p['id']}, names, fam) if L else {}
         n = sum('more' not in o for o in L)
         hist[f'{n} cells' if n in (24, 48) else '0' if not L else '1-5' if n < 6 else '6-23'] += 1
         if not L: continue

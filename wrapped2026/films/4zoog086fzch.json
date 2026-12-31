@@ -6,18 +6,19 @@
  "origin": {
   "name": "YWC"
  },
- "away": true,
  "squad": {
   "name": "YWC",
   "size": 50
  },
  "universes": 2,
  "dump": {
-  "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 172,
-  "all_people": 200
+  "total_slots": 720,
+  "slots": 1,
+  "airtime": 0.1,
+  "rank": 153,
+  "total_people": 255,
+  "all_rank": 179,
+  "all_people": 283
  },
  "prev": {
   "slots": 2,
@@ -25,7 +26,8 @@
   "rank": 32
  },
  "achievements": [
-  "multiverse"
+  "multiverse",
+  "rare_cameo"
  ],
  "sealed": 2,
  "k": "MqQwfZ4qTHTrzpsdnMVDUtt9z2nhGkzU4Ly9Rt1WoxA"

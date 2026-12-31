@@ -154,6 +154,7 @@ def build(src, out, prefix):
         if y0: f['first_met_year'] = y0; f['friendship_years'] = YEAR - y0
         if y0 and p.get('met_by') == 'frame': f['met_by'] = 'frame'  # nobody wrote the year down, the oldest frame says it
         if toint(p.get('seen_year')): f['seen_year'] = toint(p['seen_year'])  # crossed paths before really knowing each other
+        if p.get('seen_year') and p.get('seen_how'): priv['seen_how'] = p['seen_how']
         if p.get('origin'): f['origin'] = {'name': p['origin'], 'color': p.get('origin_color') or None}
         if pid in fam: f['family'] = True
         if any(c['person_id'] == p['person_id'] and (c.get('edition') == 'golden-glory' or c.get('edition') == 'gold' and c.get('year') == '2025') for c in cards): f['gold'] = True  # was given the all-gold Glory Awards character
@@ -252,6 +253,8 @@ def build(src, out, prefix):
         cj = Path(src) / 'dump' / f'{pid}.json'
         sheet = b''
         if cj.exists(): priv['cells'] = json.loads(cj.read_text(encoding='utf-8')); sheet = cj.with_suffix('.webp').read_bytes(); priv['facts'] = priv['cells'].pop('facts', None)
+        fr = Path(src) / 'frame' / f'{pid}.webp'
+        if memorial and fr.exists(): priv['frame'] = {'img': 'data:image/webp;base64,' + base64.b64encode(fr.read_bytes()).decode(), 'title': fr.with_suffix('.txt').read_text(encoding='utf-8')}
         priv = prune(priv)
         if priv:
             key = keys.setdefault(token, secrets.token_urlsafe(32))

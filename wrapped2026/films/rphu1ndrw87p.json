@@ -1,6 +1,10 @@
 {
  "nickname": "มนัส",
  "story_type": "long_time",
+ "story_kind": "closer",
+ "first_met_year": 2026,
+ "friendship_years": 0,
+ "seen_year": 2025,
  "origin": {
   "name": "YWC"
  },
@@ -10,13 +14,13 @@
  },
  "universes": 3,
  "dump": {
-  "total_slots": 336,
-  "slots": 2,
-  "airtime": 0.6,
-  "rank": 58,
-  "total_people": 172,
-  "all_rank": 81,
-  "all_people": 200
+  "total_slots": 720,
+  "slots": 5,
+  "airtime": 0.7,
+  "rank": 22,
+  "total_people": 255,
+  "all_rank": 40,
+  "all_people": 283
  },
  "achievements": [
   {

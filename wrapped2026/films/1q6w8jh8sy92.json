@@ -1,8 +1,10 @@
 {
  "nickname": "วี",
- "story_type": "new",
+ "story_type": "long_time",
+ "story_kind": "closer",
  "first_met_year": 2026,
  "friendship_years": 0,
+ "seen_year": 2025,
  "origin": {
   "name": "YWC"
  },
@@ -11,27 +13,21 @@
   "size": 50
  },
  "universes": 3,
- "newbie": {
-  "no": 9,
-  "of": 37,
-  "met": "2026-06-03"
- },
  "dump": {
-  "total_slots": 336,
-  "slots": 1,
-  "airtime": 0.3,
-  "rank": 103,
-  "total_people": 172,
-  "all_rank": 129,
-  "all_people": 200
+  "total_slots": 720,
+  "slots": 3,
+  "airtime": 0.4,
+  "rank": 51,
+  "total_people": 255,
+  "all_rank": 74,
+  "all_people": 283
  },
  "achievements": [
   {
    "title": "Banno Award: รางวัลสุดยอดสตาฟแห่ง JWC14 สาขาไม่ได้นอน",
    "kind": "gold"
   },
-  "multiverse",
-  "rare_cameo"
+  "multiverse"
  ],
  "card": {
   "editions": [

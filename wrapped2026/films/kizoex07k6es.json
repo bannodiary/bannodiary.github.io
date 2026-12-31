@@ -13,16 +13,16 @@
  },
  "universes": 2,
  "newbie": {
-  "no": 33,
-  "of": 37,
+  "no": 39,
+  "of": 45,
   "met": "2026-11-07"
  },
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 0,
   "airtime": 0.0,
-  "total_people": 172,
-  "all_people": 200
+  "total_people": 255,
+  "all_people": 283
  },
  "achievements": [
   {

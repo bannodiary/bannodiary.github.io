@@ -1,21 +1,27 @@
 {
  "nickname": "ต้น",
- "story_type": "camp",
+ "story_type": "long_time",
  "origin": {
-  "name": "YWC"
- },
- "camp": {
   "name": "YWC"
  },
  "squad": {
   "name": "YWC",
   "size": 50
  },
+ "universes": 2,
  "dump": {
-  "total_slots": 336,
-  "slots": 0,
-  "airtime": 0.0,
-  "total_people": 172,
-  "all_people": 200
- }
+  "total_slots": 720,
+  "slots": 1,
+  "airtime": 0.1,
+  "rank": 153,
+  "total_people": 255,
+  "all_rank": 179,
+  "all_people": 283
+ },
+ "achievements": [
+  "multiverse",
+  "rare_cameo"
+ ],
+ "sealed": 2,
+ "k": "hhPkIRSqRQ_jmDc2HhFq5If_5YAgKCEtZ7NQkBYw2ZQ"
 }

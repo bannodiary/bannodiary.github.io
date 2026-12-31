@@ -1,9 +1,8 @@
 {
  "nickname": "อู๋",
  "story_type": "long_time",
- "first_met_year": 2022,
- "friendship_years": 4,
- "met_by": "frame",
+ "first_met_year": 2018,
+ "friendship_years": 8,
  "origin": {
   "name": "PSU"
  },
@@ -20,13 +19,13 @@
   }
  ],
  "dump": {
-  "total_slots": 336,
+  "total_slots": 720,
   "slots": 12,
-  "airtime": 3.6,
+  "airtime": 1.7,
   "rank": 6,
-  "total_people": 172,
-  "all_rank": 15,
-  "all_people": 200
+  "total_people": 255,
+  "all_rank": 16,
+  "all_people": 283
  },
  "prev": {
   "slots": 13,
@@ -39,7 +38,7 @@
    "kind": "gold"
   },
   "consistent",
-  "multiverse"
+  "the_og"
  ],
  "card": {
   "editions": [
