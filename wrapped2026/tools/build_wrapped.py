@@ -271,8 +271,22 @@ def build(src, out, prefix):
         if not label:                                  # two people with one nickname: the first year in the Dump tells them apart
             y1 = next((y for y, n in sorted(((priv.get('facts') or {}).get('years') or {}).items()) if n), None)
             label = 'ครอบครัว' if pid in fam else f'อยู่ใน Dump ตั้งแต่ปี {y1}' if y1 else ''
-        for nm in {k for x in [p.get('nickname', '')] + re.split(r'[|,]', p.get('aliases') or '') for k in index_keys(x)}:
+        for nm in {k for x in [p.get('nickname', '')] + re.split(r'[|,]', p.get('aliases') or '') for q in index_keys(x) for k in (q, '~' + re.sub('[็-์]', '', q))}:   # ~ = without tone marks, for ก๊อต / ก็อต
             by_name[nm].append({'t': f'{prefix}{token}', 'n': p.get('nickname') or '', 'o': label})
+    # Banno's own year. Opened by its link only (private/me-link.txt): it is never in the name lookup
+    mine_ = Path(src) / 'me.json'
+    if not prefix and mine_.exists():
+        M = json.loads(mine_.read_text(encoding='utf-8')); lf = Path(src) / 'me-link.txt'
+        token = lf.read_text(encoding='utf-8').strip().split('?c=')[-1] if lf.exists() else ''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz0123456789') for _ in range(12))
+        lf.write_text(f'https://bannodiary.github.io/wrapped2026-2/?c={token}', encoding='utf-8')
+        f = {'nickname': M['name'], 'mode': 'self', 'gold': True, 'dump': {'total_slots': total, 'slots': M['slots'], 'airtime': round(M['slots'] / total * 100, 1)},
+             'achievements': [{'title': f"มอบ Banno Award ไปทั้งหมด {M['awards']} รางวัล", 'desc': '', 'kind': 'gold'}],
+             'me': {'people': len(slots), 'fresh': sum(toint(p.get('first_met_year')) == YEAR for p in people), 'dumps': M['dumps'], 'awards': M['awards'], 'cards': M['cards'], 'films': len(written)}}
+        cj = Path(src) / 'dump' / f"{M['id']}.json"; priv, sheet = {}, b''
+        if cj.exists(): priv['cells'] = json.loads(cj.read_text(encoding='utf-8')); sheet = cj.with_suffix('.webp').read_bytes(); priv['facts'] = priv['cells'].pop('facts', None)
+        meta = json.dumps(prune(priv), ensure_ascii=False).encode('utf-8'); key = keys.setdefault(token, secrets.token_urlsafe(32))
+        (tmp / token).write_bytes(len(meta).to_bytes(4, 'big') + meta + sheet); seals.append({'in': str(tmp / token), 'out': str(out / f'{token}.bin'), 'key': key}); f['sealed'] = 2 if sheet else 1; f['k'] = key
+        (out / f'{token}.json').write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding='utf-8')
     for old in out.glob(f'{prefix}*.bin'):
         if prefix or not old.name.startswith('demo-'): old.unlink()
     try:

@@ -66,7 +66,7 @@
 
   // ── the flight ──
   async function play(at) {
-    S.stop(); const run = S.run; Sky.clear(); Sky.liveTo = .4; S.at = 'home'; list = Story[S.quiet ? 'QUIET' : 'STOPS'].filter((s) => { try { return s.when(film); } catch { return false; } }); got = 0; hud.hidden = false; $('#stars').innerHTML = list.map(() => `<li>${Story.spark('#fff')}</li>`).join('');
+    S.stop(); const run = S.run; Sky.clear(); Sky.liveTo = .4; S.at = 'home'; list = Story[S.quiet ? 'QUIET' : film.mode === 'self' ? 'SELF' : 'STOPS'].filter((s) => { try { return s.when(film); } catch { return false; } }); got = 0; hud.hidden = false; $('#stars').innerHTML = list.map(() => `<li>${Story.spark('#fff')}</li>`).join('');
     let i = at ? Math.max(0, at === 'end' ? list.length : list.findIndex((s) => s.id === at)) : 0; for (let k = 0; k < i; k++) star(k, true);
     if (!i && !S.quiet) await S.guard(launch(run)); if (run !== S.run) return;
     for (; i < list.length; i++) { S.at = 'home'; S.earn = () => { S.earn = null; star(i); }; await list[i].run(film); if (run !== S.run) return; S.earn?.(); } // a stop may light its star before it ends

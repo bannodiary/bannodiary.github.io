@@ -1,0 +1,27 @@
+{
+ "nickname": "โกลรี่",
+ "mode": "self",
+ "gold": true,
+ "dump": {
+  "total_slots": 780,
+  "slots": 391,
+  "airtime": 50.1
+ },
+ "achievements": [
+  {
+   "title": "มอบ Banno Award ไปทั้งหมด 150 รางวัล",
+   "desc": "",
+   "kind": "gold"
+  }
+ ],
+ "me": {
+  "people": 292,
+  "fresh": 128,
+  "dumps": 23,
+  "awards": 150,
+  "cards": 144,
+  "films": 438
+ },
+ "sealed": 2,
+ "k": "In7sCG3VNoGtPTb_OcTQWk8LmhRiBuUzBmK7k0VgftI"
+}

@@ -30,6 +30,7 @@ const Card = (() => {
   function said(f) {
     const D = f.dump?.slots > 0 ? f.dump : null, F = f.facts || {}, pal = F.partner?.who?.[0], fy = f.friendship_years, old = Data.past(f), L = [], add = (ok, v, l) => ok && L.length < 3 && L.push([v, l]);
     const big = D ? [D.slots, 'เฟรมในปี 2026'] : old ? [old, 'เฟรมที่ผ่านมา'] : fy >= 1 ? [fy, 'ปีที่รู้จักกัน'] : f.newbie ? [f.newbie.no, 'เพื่อนใหม่คนที่'] : f.camp ? [f.camp.name, 'ค่ายที่รู้จักกัน'] : [2026, 'บันทึกประจำปี'];
+    if (f.me) { add(f.me.people, `${f.me.people} คน`, 'ที่อยู่ใน Dump ปีนี้'); add(f.me.fresh, `${f.me.fresh} คน`, 'เพื่อนใหม่ปี 2026'); add(f.me.cards, `${f.me.cards} คน`, 'ที่ได้รับการ์ด'); return { big, L }; }
     add(f.camp?.house, f.camp?.house, 'บ้านของคุณ'); add(f.camp && f.squad?.size > 1, `${f.squad?.size} คน`, `จาก ${f.camp?.name} ในม้วนฟิล์ม`);
     add(D?.rank, `#${D?.rank}`, D && Data.group(f)); add(f.family && D?.all_rank, `#${D?.all_rank}`, `รวมทุกคน ${D?.all_people} คน`); add(pal, pal?.name, `ออกเฟรมด้วยกัน ${pal?.n} ครั้ง`); add((D || old) && fy >= 1, `${fy} ปี`, 'ที่รู้จักกัน'); add(D && f.newbie, `คนที่ ${f.newbie?.no}`, 'เพื่อนใหม่ปี 2026'); add(f.met?.date, f.met && Data.day(f.met.date), 'วันแรกที่เจอปีนี้'); add(F.streak >= 2, `${F.streak} เดือน`, 'อยู่ใน Dump ติดกัน'); add(f.universes >= 2, `${f.universes}`, 'จักรวาลที่เจอกัน'); add(f.card?.collector_number, `#${f.card?.collector_number}`, 'ผู้สะสมการ์ด');
     return { big, L };
@@ -59,7 +60,7 @@ const Card = (() => {
   function greeting(x, C, f, k) {
     const mem = f.mode === 'memorial', big = mem ? 'In Loving Memory' : 'Happy New Year 2027', wish = mem ? 'ด้วยรักและระลึกถึงเสมอ' : Data.wish(f, k);
     text(x, big, 540, 1748, fit(x, big, 900, 74, 40, E), C.num, 900, C.pale ? {} : { glow: C.glow });
-    text(x, wish, 540, 1804, `500 36px ${T}`, C.ink, 920); const n = 'from Glory'; x.font = `600 32px ${E}`; const w = x.measureText(n).width / 2; text(x, n, 540, 1854, `600 32px ${E}`, C.num, 400);
+    text(x, wish, 540, 1804, `500 36px ${T}`, C.ink, 920); const n = f.me ? 'from Banno' : 'from Glory'; x.font = `600 32px ${E}`; const w = x.measureText(n).width / 2; text(x, n, 540, 1854, `600 32px ${E}`, C.num, 400);
     for (const d of [-1, 1]) { x.fillStyle = C.line; x.fillRect(540 + d * (w + 100) - 60, 1843, 120, 2); star(x, 540 + d * (w + 26), 1844, 11); }
   }
   const award = (x, C, aw, y) => { if (!aw) return; x.font = `600 38px ${T}`; const tx = Math.min(800, x.measureText(aw.t).width), l = 540 - (tx + 70) / 2; star(x, l + 26, y - 12, 30); left(x, aw.t, l + 70, y, `600 38px ${T}`, C.ink, 800); };

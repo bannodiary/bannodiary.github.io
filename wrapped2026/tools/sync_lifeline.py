@@ -413,7 +413,7 @@ def main(base):
     avoid = {p['id'] for p in people if p['apart_reason'] == 'conflict'}
     hist = Counter()
     names = {p['id']: p['name'] for p in people if on(p['wrapped_publish']) and not p['died'] and p['id'] not in avoid}
-    for p in people:
+    for p in people + [{**q, 'wrapped_publish': '1'} for q in T['people'] if q['role'] == 'self']:   # and Banno's own year
         if not on(p['wrapped_publish']): continue
         L, seen = D.pick(p, avoid - {p['id']})
         facts = D.facts(p, L, avoid - {p['id']}, names, fam) if L else {}
@@ -442,6 +442,12 @@ def main(base):
         sheet.save(out / f"{p['id']}.webp", quality=80, method=4)
         info = {'cols': C, 'w': W, 'h': H, 'seen': seen, 'facts': facts, 'cells': [[o['ym'], *(o['at'] or (.5, .4)), o.get('more', 0), o['wide']] for o in L]}
         (out / f"{p['id']}.json").write_text(json.dumps(info), encoding='utf-8')
+    # ── Banno's own film: how much of the year, and what was given away
+    me = next((p for p in T['people'] if p['role'] == 'self'), None)
+    if me:
+        gave = [a for a in T['awards'] if a['kind'] == 'special' and a['category'] and a['year'] == str(YEAR)]
+        (PRIV / 'me.json').write_text(json.dumps({'id': me['id'], 'name': me['name'], 'slots': sum(me['id'] in who for r in year_rows(YEAR) for who in D.cells[r['id']].values()),
+            'dumps': len(year_rows(YEAR)), 'awards': sum(len(set(lst(a['people'])) & ok) for a in gave), 'cards': len({c['person'] for c in T['collectibles'] if c['year'] == str(YEAR) and c['person'] in ok})}, ensure_ascii=False), encoding='utf-8')
     print(f'{len(P)} people, {len(year_rows(YEAR))} Dumps in {YEAR}; own Dump cells per film: {dict(hist)}')
 
 

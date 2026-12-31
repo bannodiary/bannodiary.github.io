@@ -50,7 +50,7 @@ const Story = (() => {
     // the reel opens: pictures of the year run past
     { id: 'reel', when: () => true, async run(f) {
       await up(.06); const pics = f.pics.length ? f.pics : Array.from({ length: 6 }, (_, i) => ({ src: Data.drawn(i) })), strip = (o) => { const one = Array.from({ length: 8 }, (_, i) => `<i>${photo(pics[(i + o) % pics.length])}</i>`).join(''); return `<div class="strip"><div class="roll">${one}${one}</div></div>`; };
-      const c = S.put(`<div class="reels">${strip(0)}${strip(Math.ceil(pics.length / 2))}</div><div class="words"><p class="lead">${f.away ? 'ปี 2026 ผ่านไปไวมาก<br>แต่ม้วนฟิล์มเก่ายังเก็บไว้ครบ' : 'ปี 2026 พาเราไปเจอผู้คน<br>สถานที่ และเรื่องราวมากมาย'}</p><p class="late">และ${f.away ? 'ใน' : 'หนึ่งใน'}นั้น มีคุณอยู่ด้วย</p><h2 class="name late l2">${esc(f.name)}</h2></div>`, 'wide film'); Sound.reel(2.4);
+      const c = S.put(`<div class="reels">${strip(0)}${strip(Math.ceil(pics.length / 2))}</div><div class="words"><p class="lead">${f.away ? 'ปี 2026 ผ่านไปไวมาก<br>แต่ม้วนฟิล์มเก่ายังเก็บไว้ครบ' : 'ปี 2026 พาเราไปเจอผู้คน<br>สถานที่ และเรื่องราวมากมาย'}</p><p class="late">${f.me ? 'และทุกเฟรม คุณเป็นคนเก็บไว้' : `และ${f.away ? 'ใน' : 'หนึ่งใน'}นั้น มีคุณอยู่ด้วย`}</p><h2 class="name late l2">${esc(f.name)}</h2></div>`, 'wide film'); Sound.reel(2.4);
       await S.wait(1500); c.classList.add('told'); cameo('wave', 3400); await S.beat(420); Sound.win(); pop($('.name', c), { n: 22, stars: 6, power: .8 }); await S.wait(4200); } },
 
     // when it began: the clock runs back
@@ -244,5 +244,15 @@ const Story = (() => {
       await up(.9); document.body.classList.remove('bare'); const c = S.put(`<p class="lead late">${esc(f.message || 'ด้วยรักและระลึกถึงเสมอ')}</p>`, 'far'); Sky.spell(f.name, H() * .4, Math.min(W() * .8, 420), [innerWidth / 2, H() * .7]); Sound.soft(); await S.beat(2200); c.classList.add('told'); cameo('wave', 5200); await S.wait(6200); } },
   ];
 
-  return { STOPS, QUIET, up, pose, pop, moon, spark, facts };
+  // Banno's own year: the same games and pictures, and in place of ranks and awards received, the people of the year and what was given to them
+  const SELF = [stop('reel'), stop('frames'),
+    { id: 'people', when: (f) => f.me?.people > 0, async run(f) {
+      await up(.3); const M = f.me, c = S.put(`${moon()}<p class="lead">ปีนี้ Dump ของคุณมีคนอยู่ทั้งหมด</p><p class="huge"><b>0</b></p><p class="lead late">คน${M.fresh ? ` และได้รู้จักเพื่อนใหม่ <em>${M.fresh}</em> คน` : ''}</p>`, 'wide'); await S.beat(500); await S.guard(S.count($('b', c), 0, M.people, 2600)); land($('b', c)); Sound.win(); c.classList.add('told'); cameo('wow', 3000); await S.wait(4800); } },
+    stop('catch'), stop('partner'), stop('facts'),
+    { id: 'gave', when: (f) => !!f.me, async run(f) {
+      await up(.8); const M = f.me, L = [[M.dumps, 'Dump ที่ลงในปีนี้'], [M.cards, 'คนที่ได้รับการ์ดจากคุณ'], [M.awards, 'Banno Award ที่มอบให้เพื่อน ๆ'], [M.films, 'Wrapped ที่ทำให้ทุกคน']].filter(([v]) => v > 0), c = S.put(`<h2>สิ่งที่คุณส่งต่อในปีนี้</h2><div class="tiles n${L.length}">${L.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`, 'wide'); await S.beat(500);
+      for (const [i, n] of $$('.tiles div', c).entries()) { n.classList.add('on'); Sound.note(i + 1); pop(n, { n: 12, stars: 4, power: .7 }); await S.wait(950); } Sound.win(); cameo('joy', 3000); await S.wait(4200); } },
+    stop('dump'), stop('finale')];
+
+  return { STOPS, QUIET, SELF, up, pose, pop, moon, spark, facts };
 })();
