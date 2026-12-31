@@ -13,6 +13,15 @@
   "size": 67
  },
  "universes": 5,
+ "dump": {
+  "total_slots": 720,
+  "slots": 7,
+  "airtime": 1.0,
+  "rank": 16,
+  "total_people": 255,
+  "all_rank": 31,
+  "all_people": 283
+ },
  "achievements": [
   {
    "title": "Banno Award: รางวัลพ่อลูกอ่อน สาขาเอวา สาขาหักลาย",

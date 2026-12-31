@@ -194,7 +194,7 @@ def build(src, out, prefix):
         if am: f['award_day'] = am
 
         s = slots.get(pid, 0)
-        if total and not memorial:
+        if total and (s or not memorial):
             f['dump'] = {'total_slots': total, 'slots': s, 'airtime': round(s / total * 100, 1),
                          'rank': ranks.get(pid), 'total_people': side_size[pid in fam], 'all_rank': all_ranks.get(pid), 'all_people': len(slots), 'images': images.get(pid, [])[:8]}
             ps = pslots.get(pid)

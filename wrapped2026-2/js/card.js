@@ -43,7 +43,7 @@ const Card = (() => {
   // Banno in the picture, in front of a soft light: always behind the clock, the bars or the mountain, never under words
   const tint = (x, C, a, b, r) => { if (!C.moon) return; x.save(); x.globalCompositeOperation = 'color'; x.fillStyle = C.moon; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.restore(); };
   const fade = (c, a) => c.replace(/[\d.]+\)$/, a + ')');
-  const banno = async (x, C, cx, cy, w, pose) => { const g = x.createRadialGradient(cx, cy, w * .1, cx, cy, w * .66); g.addColorStop(0, C.glow); g.addColorStop(1, fade(C.glow, 0)); x.fillStyle = g; x.fillRect(cx - w, cy - w, w * 2, w * 2); if (C !== TONES.gold) return Rig.paint(x, cx, cy, w, pose);
+  const banno = async (x, C, cx, cy, w, pose) => { if (Rig.calm) pose = { ...pose, e: 'e1', m: 'm1' }; const g = x.createRadialGradient(cx, cy, w * .1, cx, cy, w * .66); g.addColorStop(0, C.glow); g.addColorStop(1, fade(C.glow, 0)); x.fillStyle = g; x.fillRect(cx - w, cy - w, w * 2, w * 2); if (C !== TONES.gold) return Rig.paint(x, cx, cy, w, pose);
     const im = await load('assets/gold-banno.webp'), k = w * 1.06; if (!im) return Rig.paint(x, cx, cy, w, pose); // the gold card has the gold Banno on it
     x.save(); x.translate(cx, cy); x.rotate((pose.rot || 0) * Math.PI / 180); x.shadowColor = 'rgba(255,214,90,.75)'; x.shadowBlur = 46; x.drawImage(im, -k * .53, -k * .55, k, k * im.height / im.width); x.restore(); };
   // the room that is left holds pictures of the year: first the ones not already on the page
@@ -57,8 +57,8 @@ const Card = (() => {
   const fit = (x, t, max, size, least = 40, face = T) => { let s = size; do { x.font = `600 ${s}px ${face}`; s -= 4; } while (x.measureText(t).width > max && s > least); return x.font; };
   // a New Year's card: the greeting stands at the foot of every summary
   function greeting(x, C, f, k) {
-    const wish = Data.wish(f, k);
-    text(x, 'Happy New Year 2027', 540, 1748, fit(x, 'Happy New Year 2027', 900, 74, 40, E), C.num, 900, C.pale ? {} : { glow: C.glow });
+    const mem = f.mode === 'memorial', big = mem ? 'In Loving Memory' : 'Happy New Year 2027', wish = mem ? 'ด้วยรักและระลึกถึงเสมอ' : Data.wish(f, k);
+    text(x, big, 540, 1748, fit(x, big, 900, 74, 40, E), C.num, 900, C.pale ? {} : { glow: C.glow });
     text(x, wish, 540, 1804, `500 36px ${T}`, C.ink, 920); const n = 'from Glory'; x.font = `600 32px ${E}`; const w = x.measureText(n).width / 2; text(x, n, 540, 1854, `600 32px ${E}`, C.num, 400);
     for (const d of [-1, 1]) { x.fillStyle = C.line; x.fillRect(540 + d * (w + 100) - 60, 1843, 120, 2); star(x, 540 + d * (w + 26), 1844, 11); }
   }

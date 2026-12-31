@@ -17,7 +17,7 @@ const Rig = (() => {
   R.at = (x, y, w) => { R.tw = null; R.x = px = x; R.y = py = y; R.w = w; };
   // fly to a place; arc bends the way there, spin turns head over heels
   R.fly = (x, y, w, ms = 900, { ease = 'io', arc = 0, spin = 0 } = {}) => new Promise((ok) => { R.tw && R.tw.ok(); if (Sky.RM) { ms = Math.min(ms, 350); arc = spin = 0; } R.tw = { x0: R.x, y0: R.y, w0: R.w, x, y, w, ms, t: 0, e: EASE[ease], arc, spin, ok }; });
-  R.feel = (m, ms) => { R.mood = m; if (!ms) back = m; moodT = ms ? ms / 1000 : 0; if (m === 'joy' || m === 'wow') R.squash(); };
+  R.feel = (m, ms) => { if (R.calm && m !== 'wave') m = 'idle'; R.mood = m; if (!ms) back = m; moodT = ms ? ms / 1000 : 0; if (m === 'joy' || m === 'wow') R.squash(); };
   R.squash = (v = 5) => { sqv += Sky.RM ? 0 : v; };
   R.frame = (dt) => {
     t += dt; if (moodT && (moodT -= dt) <= 0) { moodT = 0; R.mood = back; }
