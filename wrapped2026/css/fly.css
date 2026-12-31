@@ -18,7 +18,7 @@ em{font-style:normal;color:var(--gold);font-weight:600}
 .huge b{display:inline-block;font-weight:600}.huge small{font:500 .22em var(--th);letter-spacing:0;margin:0 .3em;color:#fff}
 .huge.big{font-size:clamp(100px,36vw,184px)}.huge.big small{font:500 .45em var(--num);margin:0 .08em 0 0;color:var(--gold)}
 .btn{border:0;border-radius:999px;background:linear-gradient(120deg,var(--cream),var(--gold));color:var(--night);font-weight:600;font-size:18px;line-height:1.35;padding:14px 28px;box-shadow:0 8px 30px rgba(255,216,115,.35),inset 0 1px 0 rgba(255,255,255,.8);cursor:pointer;transition:transform .16s var(--soft)}
-.btn:active{transform:scale(.965)}.btn.alt{background:rgba(24,30,92,.5);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}.btn small{display:block;font:400 14px/1.4 var(--th);opacity:.85}
+.btn:active{transform:scale(.95);filter:brightness(.9)}.link:active{opacity:.55}.wait{animation:wait .7s ease-in-out infinite alternate!important}@keyframes wait{from{opacity:1}to{opacity:.5}}.btn.alt{background:rgba(24,30,92,.5);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}.btn small{display:block;font:400 14px/1.4 var(--th);opacity:.85}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 .spk{width:1em;aspect-ratio:1;display:block;background:url(../assets/star.webp) center/contain no-repeat}#stars li:not(.on) .spk{background-image:url(../assets/star-off.webp)}
 
@@ -53,8 +53,8 @@ em{font-style:normal;color:var(--gold);font-weight:600}
 .card.land{padding:18px 22px calc(22px + env(safe-area-inset-bottom));gap:12px;overflow:hidden auto;justify-content:safe center}.eye{font:500 17px/1.5 var(--th);color:#e5e8ff}.land h1{font:600 clamp(38px,11.4vw,56px)/1.15 Cinzel,serif;color:var(--cream);text-shadow:0 0 34px rgba(255,216,115,.5),0 2px 14px rgba(6,10,44,.7)}
 form{width:100%;max-width:330px;display:flex;flex-direction:column;gap:12px;margin-top:6px}
 #nick{width:100%;padding:14px 20px;border:1px solid rgba(255,255,255,.6);border-radius:99px;background:rgba(255,255,255,.94);color:var(--night);font-weight:500;font-size:18px;text-align:center;-webkit-user-select:text;user-select:text;touch-action:manipulation;position:relative;z-index:2}.land form{width:100%;cursor:text}#nick::placeholder{color:#6a6590}
-.msg:empty,.hits:empty{display:none}.msg{font-weight:500;color:var(--cream);text-wrap:balance;text-shadow:0 1px 10px rgba(6,10,44,.9)}.hits{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.hits .btn{padding:9px 20px}
-.link{border:0;background:none;color:#fff;font-size:16px;padding:8px 12px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(255,255,255,.5);cursor:pointer;text-shadow:0 1px 10px rgba(6,10,44,.95)}
+.hits:empty{display:none}.msg{min-height:27px}.land .msg:empty+.hits:not(:empty){margin-top:-12px}.msg{font-weight:500;color:var(--cream);text-wrap:balance;text-shadow:0 1px 10px rgba(6,10,44,.9)}.hits{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.hits .btn{padding:9px 20px}
+.link{border:0;background:none;color:#fff;font-size:16px;min-height:48px;padding:8px 18px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(255,255,255,.5);cursor:pointer;text-shadow:0 1px 10px rgba(6,10,44,.95)}
 .fan{position:relative;width:min(74vw,300px,38dvh);aspect-ratio:1;margin-bottom:6px}.fan::before{content:"";position:absolute;inset:-8%;background:radial-gradient(closest-side,rgba(255,232,180,.45),rgba(160,170,255,.16) 66%,transparent)}
 .fan img{position:absolute;width:62%;left:19%;top:17%;filter:drop-shadow(0 10px 18px rgba(6,10,44,.45))}.fan img:nth-of-type(1){transform:translate(-36%,6%) rotate(-13deg) scale(.86)}.fan img:nth-of-type(2){transform:translate(36%,6%) rotate(13deg) scale(.86)}
 .fan i{position:absolute;left:10%;right:10%;top:50%;height:2px;background:linear-gradient(90deg,transparent,#fff4cf,transparent);box-shadow:0 0 18px 4px rgba(255,216,115,.55);animation:sweep 3.4s ease-in-out infinite}@keyframes sweep{0%,100%{transform:translateY(-110px);opacity:.2}50%{transform:translateY(110px);opacity:1}}
@@ -166,7 +166,7 @@ form{width:100%;max-width:330px;display:flex;flex-direction:column;gap:12px;marg
 .fan img{animation:hover 4.2s ease-in-out infinite}.fan img:nth-of-type(1){animation-delay:-1.4s}.fan img:nth-of-type(2){animation-delay:-2.8s}@keyframes hover{0%,100%{translate:0 4px;rotate:-2deg}50%{translate:0 -9px;rotate:2.5deg}}
 .arch .run{fill:none;stroke:#fffbe6;stroke-width:3;stroke-linecap:round;stroke-dasharray:110 1700;filter:drop-shadow(0 0 7px #ffd873);animation:run 5.2s linear infinite}.arch .r2{stroke-width:2;animation-delay:-2.6s}@keyframes run{from{stroke-dashoffset:110}to{stroke-dashoffset:-1300}}
 /* the first page: the cards stand in front of the clock */
-.land h1{font-size:clamp(32px,9.4vw,46px)}.front{position:relative;display:grid;place-items:center;width:min(78vw,38dvh,320px);aspect-ratio:1;flex:0 1 auto;margin:2px 0 4px}.front>*{grid-area:1/1}.front .moon{width:100%;margin:0}.front .fan{width:94%;margin:22% 0 0}.front .fan::before{display:none}.ways{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px}
+.land h1{font-size:clamp(32px,9.4vw,46px)}.front{position:relative;display:grid;place-items:center;width:min(78vw,37dvh,320px,max(96px,100dvh - 472px));aspect-ratio:1;flex:none;margin:2px 0 4px}.front>*{grid-area:1/1}.front .moon{width:100%;margin:0}.front .fan{width:94%;margin:22% 0 0}.front .fan::before{display:none}.ways{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px}
 @media (max-height:700px){.card.land{gap:8px}.front{width:min(70vw,33dvh)}}
 /* the camp's own card, held up */
 .mycard{position:relative;width:min(58vw,30dvh,260px);margin-bottom:4px}.mycard img{position:relative;display:block;width:100%;animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 12px 24px rgba(6,10,44,.45))}.mycard i{position:absolute;inset:-16%;background:radial-gradient(closest-side,rgba(255,226,140,.55),rgba(120,160,255,.2) 60%,transparent)}
@@ -191,3 +191,5 @@ form{width:100%;max-width:330px;display:flex;flex-direction:column;gap:12px;marg
 .keepframe>div{padding:12px;background:#f3eee2;box-shadow:inset 0 2px 10px rgba(0,0,0,.25)}.keepframe img{display:block;width:100%;aspect-ratio:1000/707;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .keep .name{font-size:32px}.card.far{justify-content:flex-end;padding-bottom:26dvh}
 @media (prefers-reduced-motion:reduce){.candle{animation:none}}
+/* the first page must never be taller than the screen: a page that can scroll a little eats taps */
+@media (max-height:860px){.land .front{width:min(78vw,320px,max(88px,(100dvh - 462px) * .86))}}

@@ -1,4 +1,4 @@
-/* one take, about twenty seconds, made to be recorded from a phone's screen: no buttons, no counters, words kept clear of Instagram's own bars */
+/* one take, about twenty seconds, in 9:16 for Instagram: no buttons, no counters, words kept clear of its own bars. render.mjs makes the film file from this page */
 body{cursor:pointer;overflow:hidden}#view,.sc{position:absolute;inset:0}.r-hit{pointer-events:none!important}
 #wall{position:fixed;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .sc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px;transition:opacity .18s}.sc.out{opacity:0}
@@ -23,8 +23,8 @@ body{cursor:pointer;overflow:hidden}#view,.sc{position:absolute;inset:0}.r-hit{p
 /* one hard cut for every year */
 .wash{position:absolute;left:50%;top:0;bottom:0;width:100vw;margin-left:-50vw;background:radial-gradient(120% 60% at 50% 46%,color-mix(in srgb,var(--c) 58%,transparent),color-mix(in srgb,var(--c) 46%,transparent) 60%,color-mix(in srgb,var(--c) 30%,rgba(6,10,44,.6)))}
 .yr2{position:absolute;left:0;right:0;top:9.5%;font-size:clamp(112px,min(39vw,22vh),205px);letter-spacing:-.03em;animation:slam .22s cubic-bezier(.2,1.3,.4,1) both}@keyframes slam{from{transform:scale(2.3);opacity:0}}
-.who{position:absolute;left:50%;top:49%;width:min(54vw,29vh,290px);padding:3.2vw 3.2vw 9vw;padding:min(3.2vw,13px) min(3.2vw,13px) min(9.5vw,40px);background:#fffaf0;border-radius:10px;box-shadow:0 18px 46px rgba(3,6,34,.55);translate:-50% -50%;rotate:var(--t);animation:inn .26s cubic-bezier(.2,1.5,.4,1) both,sway .5s .26s ease-in-out infinite alternate}.who img{display:block;width:100%;border-radius:5px;background:linear-gradient(color-mix(in srgb,var(--c) 62%,#fff),color-mix(in srgb,var(--c) 26%,#fff))}@keyframes inn{from{transform:translateX(var(--sx)) rotate(calc(var(--t)*5)) scale(.7);opacity:0}}@keyframes sway{to{transform:translateY(-9px) scale(1.03)}}
-.evt{position:absolute;left:16px;right:16px;top:68%;display:grid;gap:8px;justify-items:center}
+.who{position:absolute;left:50%;top:47.5%;width:min(54vw,29vh,290px);padding:3.2vw 3.2vw 9vw;padding:min(3.2vw,13px) min(3.2vw,13px) min(9.5vw,40px);background:#fffaf0;border-radius:10px;box-shadow:0 18px 46px rgba(3,6,34,.55);translate:-50% -50%;rotate:var(--t);animation:inn .26s cubic-bezier(.2,1.5,.4,1) both,sway .5s .26s ease-in-out infinite alternate}.who img{display:block;width:100%;border-radius:5px;background:linear-gradient(color-mix(in srgb,var(--c) 62%,#fff),color-mix(in srgb,var(--c) 26%,#fff))}@keyframes inn{from{transform:translateX(var(--sx)) rotate(calc(var(--t)*5)) scale(.7);opacity:0}}@keyframes sway{to{transform:translateY(-9px) scale(1.03)}}
+.evt{position:absolute;left:16px;right:16px;top:65.5%;display:grid;gap:8px;justify-items:center}
 .evt p{padding:9px 18px;border-radius:14px;background:#fffaf0;color:#1b1650;font-weight:600;font-size:clamp(22px,6.5vw,33px);line-height:1.28;box-shadow:0 8px 26px rgba(3,6,34,.45);rotate:-1.2deg;animation:pop .24s calc(.05s + var(--i)*.16s) cubic-bezier(.2,1.5,.4,1) both}.evt p+p{background:var(--gold);rotate:1deg}.evt.two p{font-size:clamp(19px,5.5vw,28px)}
 
 /* the lights are out */
@@ -32,5 +32,5 @@ body{cursor:pointer;overflow:hidden}#view,.sc{position:absolute;inset:0}.r-hit{p
 .top{position:absolute;left:12px;right:12px;top:9%}.y26{font-size:clamp(116px,min(41vw,23vh),215px);letter-spacing:-.03em;animation:slam .3s cubic-bezier(.2,1.5,.4,1) both}.top .big{font-size:clamp(28px,8.3vw,43px)}
 .sc .q2{font-size:clamp(190px,62vw,320px);margin-top:10px}
 .url{display:inline-block;margin-top:12px;padding:13px 18px;white-space:nowrap;border-radius:999px;background:linear-gradient(120deg,var(--cream),var(--gold));color:var(--night);font-weight:600;font-size:clamp(15px,4.25vw,21px);line-height:1.35;text-decoration:none;box-shadow:0 8px 34px rgba(255,216,115,.45);animation:pop .4s .35s cubic-bezier(.2,1.4,.4,1) both,beat .9s 1s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.05)}}
-.foot{position:absolute;left:12px;right:12px;top:72%}
+.foot{position:absolute;left:12px;right:12px;top:68%}
 @media(prefers-reduced-motion:reduce){.url,.who,.shake{animation:none}}

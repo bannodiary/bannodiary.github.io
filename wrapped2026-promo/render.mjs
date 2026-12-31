@@ -1,0 +1,41 @@
+// Makes banno-award-2026.mp4 (1080x1920, 30 fps, with sound) from play.html, one frame at a time on a clock of its own.
+//   node wrapped2026-promo/render.mjs [work folder]                 the film (needs Chrome and ffmpeg)
+//   node wrapped2026-promo/render.mjs [work folder] 1.0,4.5,9       only pictures at these seconds
+import { createServer } from 'node:http'; import { spawn } from 'node:child_process'; import { readFile, writeFile, mkdir } from 'node:fs/promises'; import { join, resolve, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url'; import { tmpdir } from 'node:os';
+const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, '..'), WORK = resolve(process.argv[2] || join(tmpdir(), 'banno-promo')), ONLY = (process.argv[3] || '').split(',').filter(Boolean).map(Number), FPS = 30, OUT = join(HERE, 'banno-award-2026.mp4');
+await mkdir(WORK, { recursive: true });
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
+const srv = createServer(async (q, r) => { const p = decodeURIComponent(q.url.split('?')[0]);
+  if (q.method === 'POST') { const b = []; for await (const c of q) b.push(c); await writeFile(join(WORK, 'sound.wav'), Buffer.concat(b)); r.end('ok'); return; }
+  const f = resolve(join(ROOT, p)); if (!f.startsWith(ROOT)) { r.writeHead(403).end(); return; } try { const d = await readFile(f); r.writeHead(200, { 'content-type': TYPE[extname(f)] || 'application/octet-stream' }).end(d); } catch { r.writeHead(404).end(); } });
+await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const PORT = srv.address().port;
+const chrome = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(WORK, 'chrome')}`, '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const wsu = await new Promise((ok, no) => { let s = ''; chrome.stderr.on('data', (d) => { s += d; const m = s.match(/ws:\/\/\S+/); if (m) ok(m[0]); }); chrome.on('exit', () => no(Error('Chrome closed: ' + s))); });
+const ws = new WebSocket(wsu); await new Promise((ok) => { ws.onopen = ok; }); let id = 0; const wait = new Map(), errs = [];
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { const [ok, no] = wait.get(d.id); wait.delete(d.id); d.error ? no(Error(d.error.message)) : ok(d.result); } else if (d.method === 'Runtime.exceptionThrown') errs.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text); };
+let sid; const cdp = (method, params = {}) => new Promise((ok, no) => { wait.set(++id, [ok, no]); ws.send(JSON.stringify({ id, method, params, sessionId: sid })); });
+const { targetId } = await cdp('Target.createTarget', { url: 'about:blank' }); sid = (await cdp('Target.attachToTarget', { targetId, flatten: true })).sessionId;
+const run = async (expression) => { const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
+// the page's clock, timers, animations and sound all follow T, which only moves when step() is called
+const CLOCK = () => { let T = 0, tid = 1e6, rafs = [], tos = []; const real = setTimeout.bind(window), born = new WeakMap(), O = window.OfflineAudioContext, SEC = 60; let ac = null;
+  performance.now = () => T; Date.now = () => 1.7e12 + T; window.requestAnimationFrame = (f) => { rafs.push(f); return ++tid; }; window.setTimeout = (f, ms = 0, ...a) => { tos.push({ id: ++tid, at: T + ms, f: () => f(...a) }); return tid; }; window.clearTimeout = (i) => { tos = tos.filter((x) => x.id !== i); };
+  window.AudioContext = function () { ac = new O(2, 48000 * SEC, 48000); Object.defineProperty(ac, 'currentTime', { get: () => T / 1000 }); ac.resume = async () => {}; return ac; };
+  window.STEP = async (ms) => { T += ms; for (const x of tos.filter((x) => x.at <= T)) { tos.splice(tos.indexOf(x), 1); x.f(); } const q = rafs; rafs = []; q.forEach((f) => f(T)); await new Promise((ok) => real(ok, 0));
+    for (const a of document.getAnimations()) { if (!born.has(a)) { born.set(a, T); a.pause(); } const t = T - born.get(a), end = a.effect.getComputedTiming().endTime; if (t >= end) a.finish(); else a.currentTime = t; } await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); };
+  window.REAL = (ms) => new Promise((ok) => real(ok, ms));
+  window.WAV = async (sec) => { const b = await ac.startRendering(), n = Math.min(b.length, Math.round(sec * 48000)), v = new DataView(new ArrayBuffer(44 + n * 8)), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, 36 + n * 8, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 3, true); v.setUint16(22, 2, true); v.setUint32(24, 48000, true); v.setUint32(28, 384000, true); v.setUint16(32, 8, true); v.setUint16(34, 32, true); w(36, 'data'); v.setUint32(40, n * 8, true); const L = b.getChannelData(0), R = b.getChannelData(1); for (let i = 0; i < n; i++) { v.setFloat32(44 + i * 8, L[i], true); v.setFloat32(48 + i * 8, R[i], true); } await fetch('/sound', { method: 'POST', body: v.buffer }); }; };
+try {
+  await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Emulation.setDeviceMetricsOverride', { width: 432, height: 768, deviceScaleFactor: 2.5, mobile: false }); await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(${CLOCK})()` });
+  await cdp('Page.navigate', { url: `http://127.0.0.1:${PORT}/wrapped2026-promo/play.html` }); await run('new Promise(ok => document.readyState === "complete" ? ok() : addEventListener("load", ok))');
+  await run(`(async () => { await Promise.all(['600 40px Cinzel', '500 40px Cinzel', '400 20px "IBM Plex Sans Thai"', '600 20px "IBM Plex Sans Thai"'].map(f => document.fonts.load(f, 'กลับมา Banno 2026'))); await REAL(1500); for (let i = 0; i < 60; i++) await STEP(1000 / 60); })()`);
+  if (!(await run('document.body.innerText')).includes('แตะจอเพื่อเริ่ม')) throw Error('the page did not get ready');
+  await run('window.T0 = performance.now() / 1000; Promo.play().then(() => { window.DONE = 1; }); REAL(2500)');
+  const shot = async () => Buffer.from((await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 98, optimizeForSpeed: true })).data, 'base64');
+  let n = 0, enc = null, encDone; const silent = join(WORK, 'silent.mp4');
+  if (!ONLY.length) { enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', String(FPS), '-i', '-', '-vf', 'scale=1080:1920:in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-maxrate', '7M', '-bufsize', '12M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', silent], { stdio: ['pipe', 'inherit', 'inherit'] }); encDone = new Promise((ok, no) => enc.on('exit', (c) => (c ? no(Error('ffmpeg ' + c)) : ok()))); }
+  for (; n < FPS * 45 && !(await run('window.DONE')); n++) { await run(`STEP(1000 / 60).then(() => STEP(1000 / 60))`); const s = (n + 1) / FPS;
+    if (enc) { if (!enc.stdin.write(await shot())) await new Promise((ok) => enc.stdin.once('drain', ok)); } else for (const o of ONLY) if (Math.abs(o - s) < .5 / FPS) await writeFile(join(WORK, `at-${o}.jpg`), await shot()); }
+  const sec = n / FPS; console.log(`${n} frames, ${sec.toFixed(2)} s`); if (errs.length) console.log('page errors:', errs);
+  if (enc) { enc.stdin.end(); await encDone; const T0 = await run('T0'); await run(`WAV(${T0 + sec})`);
+    await new Promise((ok, no) => spawn('ffmpeg', ['-y', '-v', 'error', '-i', silent, '-ss', String(T0), '-i', join(WORK, 'sound.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', `loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=out:st=${(sec - 1.2).toFixed(2)}:d=1.2`, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-t', sec.toFixed(3), '-movflags', '+faststart', OUT], { stdio: 'inherit' }).on('exit', (c) => (c ? no(Error('ffmpeg ' + c)) : ok()))); console.log('made', OUT); }
+} finally { ws.close(); chrome.kill(); srv.close(); }

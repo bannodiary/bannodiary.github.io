@@ -2,31 +2,37 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Banno Award · จากโปสการ์ดสู่ Wrapped 2026</title>
 <meta name="description" content="ย้อนดู Banno Award ทุกปี แล้วไปเปิด Wrapped 2026 ของคุณ">
 <meta name="robots" content="noindex">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Banno Award">
 <meta name="theme-color" content="#060b2c">
-<base href="../wrapped2026/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/fly.css?v=24">
-<link rel="stylesheet" href="../wrapped2026-promo/promo.css?v=5">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* the film in Instagram's own shape (9:16), and one button under it */
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:grid;justify-items:center;align-content:center;gap:14px;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 0 max(12px,env(safe-area-inset-bottom));background:#060b2c;color:#fffaf0;font:16px/1.5 "IBM Plex Sans Thai","Leelawadee UI",Thonburi,sans-serif;overflow:hidden}
+iframe{display:block;border:0;border-radius:14px;background:#0b1450;aspect-ratio:9/16;width:min(100vw,(100vh - 112px)*9/16);width:min(100vw,(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*9/16)}
+#get{position:relative;overflow:hidden;display:grid;place-items:center;min-width:264px;min-height:52px;padding:0 26px;border-radius:999px;background:linear-gradient(120deg,#fff6da,#ffd873);color:#101447;font-weight:600;font-size:18px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+#get:focus-visible{outline:3px solid #fff;outline-offset:3px}#get i{position:absolute;inset:0;background:#fff;opacity:.55;transform:scaleX(var(--p,0));transform-origin:0 0}#get span{position:relative}
+#tip{margin:-6px 0 0;min-height:24px;font-size:14px;color:#c3cbf5;text-align:center}
+</style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
-<main id="stage">
-  <div id="view"></div>
-  <div id="say" hidden><p></p></div>
-  <div id="rig" class="gone"></div>
-</main>
-<div id="grain" aria-hidden="true"></div>
-<div id="flash" aria-hidden="true"></div>
-<script src="js/sky.js?v=5"></script>
-<script src="js/sound.js?v=8"></script>
-<script src="js/stage.js?v=16"></script>
-<script src="js/rig.js?v=18"></script>
-<script src="../wrapped2026-promo/promo.js?v=6"></script>
+<iframe src="play.html?v=8" title="คลิป Banno Award 2026" allow="autoplay"></iframe>
+<a id="get" href="banno-award-2026.mp4?v=1" download="banno-award-2026.mp4"><i></i><span>โหลดวิดีโอ</span></a>
+<p id="tip" role="status">วิดีโอ 9:16 สำหรับ Story และ Reels</p>
+<script>
+// iPhone: a plain download goes to Files, so the film is fetched here and handed to the share sheet, which can put it in Photos
+{ const a = document.getElementById('get'), t = a.querySelector('span'), tip = document.getElementById('tip'), ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); let file = null, busy = false;
+  const can = () => { try { return ios && !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.mp4', { type: 'video/mp4' })] }); } catch { return false; } };
+  const save = async () => { try { await navigator.share({ files: [file] }); tip.textContent = 'ถ้ากดบันทึกวิดีโอแล้ว คลิปจะอยู่ในแอปรูปภาพ'; } catch (e) { if (e.name !== 'AbortError') tip.textContent = 'พร้อมแล้ว แตะปุ่มอีกครั้ง แล้วเลือกบันทึกวิดีโอ'; } };
+  if (can()) a.addEventListener('click', async (e) => { e.preventDefault(); if (file) return save(); if (busy) return; busy = true;
+    try { const r = await fetch(a.href); if (!r.ok) throw 0; const all = +r.headers.get('content-length') || 0, rd = r.body.getReader(), got = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; got.push(value); n += value.length; if (all) { const p = Math.min(1, n / all); a.style.setProperty('--p', p); t.textContent = `กำลังโหลด ${Math.round(p * 100)}%`; } }
+      file = new File(got, 'banno-award-2026.mp4', { type: 'video/mp4' }); t.textContent = 'บันทึกลงรูปภาพ'; await save(); }
+    catch { t.textContent = 'โหลดวิดีโอ'; tip.textContent = 'โหลดไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วแตะอีกครั้ง'; }
+    a.style.setProperty('--p', 0); busy = false; }); }
+</script>
 </body>
 </html>

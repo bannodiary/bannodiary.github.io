@@ -17,12 +17,12 @@
     if (wall.got) { paintGot(); return; }
     cv.style.opacity = wall.on; if (wall.on < .01) return; wall.t += dt; wall.y += dt * wall.speed * (quiet ? .25 : 1);
     g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h);
-    const cols = Math.max(8, Math.round(w / 56)), s = w / cols, rows = Math.ceil(h / s) + 1, p = wall.pull, cx = w / 2, cy = h * .5;
+    const cols = Math.max(8, Math.round(w / 56)), s = w / cols, rows = Math.ceil(h / s) + 1, p = wall.pull, cx = w / 2, cy = h * .5, G1 = wall.tight ? -.3 : 1; // tight: no gaps, or the fireworks behind shine through them as bright squares
     for (let c = 0; c < cols; c++) { const off = wall.y * s * (c % 2 ? 1 : -1) * (.8 + rnd(c) * .5), base = Math.floor(off / s), fr = off - base * s;
       for (let r = -1; r < rows; r++) { if (p >= 1) continue; const n = (((r - base) * 7 + c * 31) % N + N) % N, id = n, sh = flat[Math.floor(n / 96)]; if (!sh) continue;
         const q = rnd(id * 3.3 + c), a = wall.lit >= 1 ? 1 : q < wall.lit ? 1 : 0; if (!a) continue;
         let x = c * s, y = r * s + fr, z = s; if (p) { const e = Math.min(1, Math.max(0, p * 1.5 - q * .5)), f = e * e, d = 1 - f, an = f * 2.6, dx = (x + s / 2 - cx) * d, dy = (y + s / 2 - cy) * d; x = cx + dx * Math.cos(an) - dy * Math.sin(an); y = cy + dx * Math.sin(an) + dy * Math.cos(an); z = s * (1 - f * .86); x -= z / 2; y -= z / 2; }
-        const m = n % 96; g.drawImage(sh, (m % 12) * T + 1, Math.floor(m / 12) * T + 1, T - 2, T - 2, x + 1, y + 1, z - 2, z - 2); } }
+        const m = n % 96; g.drawImage(sh, (m % 12) * T + 1, Math.floor(m / 12) * T + 1, T - 2, T - 2, x + G1, y + G1, z - G1 * 2, z - G1 * 2); } }
     if (wall.dim && p < 1) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(8,12,62,${wall.dim * (1 - p * .8)})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
   }
   // this year's cards, one small square each, in the order they were given
@@ -46,7 +46,7 @@
 
   let playing = false;
   async function play() {
-    if (playing) return; playing = true; S.stop(); Sound.start(); Sound.lift(1); Sky.clear(); Sky.swirl(0); Sky.rise(.12, 500); Rig.show(false); Rig.rot = 0; Rig.feel('idle'); wall.to = {}; go({ got: 0, on: 0, speed: 1, lit: 1, pull: 0, dim: .5 });
+    if (playing) return; playing = true; S.stop(); Sound.start(); Sound.lift(1); Sky.clear(); Sky.swirl(0); Sky.rise(.12, 500); Rig.show(false); Rig.rot = 0; Rig.feel('idle'); wall.to = {}; go({ got: 0, on: 0, speed: 1, lit: 1, pull: 0, dim: .5, tight: 0 });
     // 1. it is back; everyone who got one this year, faster and faster; all of them run into one card, and something inside wants out
     let c = put('<div class="pcore"><p class="big pop">กลับมาแล้ว</p><p class="num back pop" style="--i:2">Banno Award<br><b>2026</b></p></div>', '', true); hit(.8); Sound.note(1); Sky.burst(innerWidth / 2, H() * .5, { n: 50, power: 2, stars: 16, paper: 20 }); await S.beat(1350);
     c = put('<div class="pcore"><p class="big pop">และโฉมหน้าผู้ได้รับ<br>รางวัลทั้งหมด<br>ในปีนี้คือ...</p></div>', '', true); Sound.whoosh(.35); Sound.charge(1.2); go({ got: 1, on: 1, n: 0, cy: .54 }); await S.beat(1250); c = put('', '', true);
@@ -66,8 +66,8 @@
     // 3. everybody runs into one star, and it opens on today
     c = put('', '', true); go({ speed: -9, dim: 0 }, 250); await S.beat(260); Sky.swirl(1, innerWidth / 2, H() * .5); go({ pull: 1 }, 800); Sound.whoosh(.9); await S.beat(820); go({ on: 0, pull: 0 }); Sound.lift(2); Sky.rise(.9, 900); Sound.boom(); Sky.swirl(0); await S.beat(60);
     // 4. go and open yours
-    go({ on: .6, speed: .7, dim: .62 }, 300); hit(1.4); flash(.8, 400); Sound.win(); Rig.at(W() / 2, H() * 1.3, W() * .5); Rig.show(true); Rig.feel('wave'); Rig.fly(W() / 2, H() * .47, Math.min(W() * .84, H() * .4), 480, { ease: 'back' });
-    c = put(`<div class="top" style="top:11%"><p class="big pop">ของคุณรออยู่ในนี้</p><p class="lead2 pop" style="--i:2">Wrapped Banno Award 2026</p></div><div class="foot"><p class="lead2 pop" style="--i:2">พิมพ์ชื่อเล่นแล้วเปิดดูเลย</p><a class="url" href="${home}">bannodiary.github.io/wrapped2026</a></div>`, '', true); Sky.burst(innerWidth / 2, H() * .3, { n: 80, power: 2, stars: 20, paper: 40 });
+    go({ tight: 1 }); go({ on: .6, speed: .7, dim: .62 }, 300); hit(1.4); flash(.8, 400); Sound.win(); Rig.at(W() / 2, H() * 1.3, W() * .5); Rig.show(true); Rig.feel('wave'); Rig.fly(W() / 2, H() * .45, Math.min(W() * .84, H() * .4), 480, { ease: 'back' });
+    c = put(`<div class="top" style="top:11%"><p class="big pop">ของคุณรออยู่ในนี้</p><p class="lead2 pop" style="--i:2">Wrapped Banno Award 2026</p></div><div class="foot"><p class="lead2 pop" style="--i:2">พิมพ์ชื่อเล่นแล้วเปิดดูเลย</p><a class="url" target="_top" href="${home}">bannodiary.github.io/wrapped2026</a></div>`, '', true); Sky.burst(innerWidth / 2, H() * .3, { n: 80, power: 2, stars: 20, paper: 40 });
     for (let k = 0; k < 6; k++) { Sky.firework(innerWidth / 2 + (k % 2 ? 1 : -1) * Math.min(innerWidth, 520) * (.26 + Math.random() * .14), H() * (.1 + Math.random() * .16), k, .85); await S.beat(800); }
     playing = false;
   }
